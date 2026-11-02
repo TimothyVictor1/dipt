@@ -17,6 +17,7 @@ from dipt.agents.categorisation_agent import _PROMPT_TEMPLATE as _CATEGORISE_PRO
 from dipt.agents.qa_agent import _PROMPT_TEMPLATE as _QA_PROMPT
 from dipt.agents.quality_gate import _PROMPT_TEMPLATE as _QUALITY_GATE_PROMPT
 from dipt.agents.scoring_agent import _PROMPT_TEMPLATE as _SCORING_PROMPT
+from dipt.agents.selection_agent import _PROMPT_TEMPLATE as _SELECTION_PROMPT
 from dipt.agents.share_agent import _PROMPT_TEMPLATE as _PROMOTE_PROMPT
 from dipt.agents.summarisation_agent import _PROMPT_TEMPLATE as _SUMMARISE_PROMPT
 from dipt.config import Settings, get_settings
@@ -41,6 +42,7 @@ STATUS_ORDER: tuple[str, ...] = (
 # Agent key -> (human label, module-default prompt, required format fields).
 AGENT_PROMPTS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "quality_gate": ("Quality gate", _QUALITY_GATE_PROMPT, ("content",)),
+    "selection": ("SE selection", _SELECTION_PROMPT, ("content",)),
     "categorisation": (
         "Categorisation",
         _CATEGORISE_PROMPT,
@@ -91,8 +93,10 @@ def get_repository() -> PaperRepository:
 # Model stages, in pipeline order, with a human label for each.
 MODEL_STAGES: tuple[tuple[str, str], ...] = (
     ("quality_gate", "Quality gate"),
+    ("selection", "SE selection"),
     ("categorisation", "Categorisation"),
-    ("summarisation", "Summarisation"),
+    ("summarisation", "Summarisation (combine)"),
+    ("summarisation_section", "Summarisation (per section)"),
     ("scoring", "Scoring"),
     ("qa", "QA review"),
     ("promote", "Share post"),

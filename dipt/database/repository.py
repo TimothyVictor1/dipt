@@ -171,6 +171,122 @@ class PaperRepository:
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
 
+    def save_summary_run(
+        self,
+        paper_id: int,
+        strategy: str,
+        chars_total: int,
+        chars_read: int,
+        model_section: str | None,
+        model_combine: str | None,
+        sections: Sequence[tuple[int, str, int, int, str]] = (),
+        superseded_summary_text: str | None = None,
+    ) -> int:
+        """Record how a summary was produced, and from how much of the paper.
+
+        Coverage is stored rather than recomputed so the improvement over the
+        old head-and-tail excerpt is a fact in the database instead of a claim
+        in a commit message. The previous summary is kept verbatim, so
+        re-summarising a paper never destroys what was there before.
+
+        The run and its sections are written in one transaction: a half
+        recorded run would misreport coverage.
+
+        Args:
+            paper_id: The paper summarised.
+            strategy: ``head_tail``, ``sectioned`` or ``abstract_only``.
+            chars_total: Length of the paper's extracted text.
+            chars_read: Characters actually sent to a model.
+            model_section: Model used for the per-section pass, if any.
+            model_combine: Model used to combine the parts.
+            sections: Tuples of
+                ``(index, label, char_start, char_end, partial_summary)``.
+            superseded_summary_text: The summary this run replaces, if any.
+
+        Returns:
+            The id of the inserted run.
+
+        Raises:
+            RepositoryError: If the insert fails.
+        """
+        coverage = min(chars_read / chars_total, 1.0) if chars_total else None
+        run_sql = """
+            INSERT INTO dipt_app.summary_runs
+                (paper_id, strategy, sections_count, chars_total, chars_read,
+                 coverage, model_section, model_combine,
+                 superseded_summary_text)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """
+        section_sql = """
+            INSERT INTO dipt_app.summary_sections
+                (summary_run_id, section_index, section_label,
+                 char_start, char_end, partial_summary)
+            VALUES (%s, %s, %s, %s, %s, %s)
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        run_sql,
+                        (
+                            paper_id,
+                            strategy,
+                            len(sections),
+                            chars_total,
+                            chars_read,
+                            coverage,
+                            model_section,
+                            model_combine,
+                            superseded_summary_text,
+                        ),
+                    )
+                    run_id = cur.fetchone()[0]
+                    for index, label, start, end, partial in sections:
+                        cur.execute(
+                            section_sql,
+                            (run_id, index, label, start, end, partial),
+                        )
+            return run_id
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to save the summary run for paper {paper_id}: {exc}"
+            ) from exc
+
+    def summary_coverage_stats(self) -> list[dict]:
+        """Return coverage figures per summarisation strategy.
+
+        Returns:
+            One row per strategy with the run count and the mean, median and
+            lowest coverage it achieved.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT strategy,
+                   COUNT(*) AS runs,
+                   AVG(coverage) AS mean_coverage,
+                   PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY coverage)
+                       AS median_coverage,
+                   MIN(coverage) AS min_coverage,
+                   AVG(sections_count) AS mean_sections
+            FROM dipt_app.summary_runs
+            GROUP BY strategy
+            ORDER BY strategy
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to read summary coverage stats: {exc}"
+            ) from exc
+
     def save_selection_decision(
         self,
         paper_id: int,

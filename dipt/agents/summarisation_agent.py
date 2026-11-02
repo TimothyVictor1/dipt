@@ -23,6 +23,7 @@ from dipt.database.repository import PaperRepository
 from dipt.exceptions import LLMError, RepositoryError
 from dipt.models.schemas import PaperStatus, PaperSummary
 from dipt.text_excerpt import head_tail_excerpt
+from dipt.text_sections import Section, split_sections
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,23 @@ _NUM_CTX: Final[int] = 16384
 # reproducible for the provenance record to be worth anything.
 _TEMPERATURE: Final[float] = 0.0
 _SEED: Final[int] = 20260101
+
+# ── sectioned summarisation ──────────────────────────────────────────────
+# Longest section handed to the model in one call. Larger sections mean fewer
+# calls per paper, which matters because a long paper produces eight or nine
+# of them.
+_SECTION_TARGET_CHARS: Final[int] = 20000
+# 20,000 characters is roughly 5,000 tokens, leaving room for the scaffold and
+# the notes.
+_SECTION_NUM_CTX: Final[int] = 16384
+# Three to six bullet points per section.
+_SECTION_MAX_OUTPUT_TOKENS: Final[int] = 400
+# The combine step reads every section's notes at once.
+_COMBINE_NUM_CTX: Final[int] = 16384
+_SECTION_DELAY_SECONDS: Final[float] = 0.5
+# What a section model replies when a section carries nothing worth keeping,
+# such as a reference list that survived the body cut.
+_NOTHING_MARKER: Final[str] = "NOTHING"
 
 _SECTION_NAMES: Final[tuple[str, ...]] = (
     "research_problem",
@@ -65,6 +83,67 @@ Return ONLY a JSON object with exactly these four string keys, in this order:
 
 Each value must be two to three factual sentences. Do not invent results that
 are not in the text. Return the JSON object and nothing else."""
+
+_SECTION_PROMPT_TEMPLATE = """You are reading one section of a Software \
+Engineering research paper, in order to summarise the whole paper later.
+
+Paper title: {title}
+Section: {label}
+
+SECTION TEXT:
+{content}
+
+List the factual content of this section that a summary of the paper would
+need, as 3 to 6 short bullet points. Cover whichever of these the section
+actually contains: the problem addressed, how the work was carried out,
+results and numbers, and what it means for practitioners.
+
+Record only what this section states. Do not infer, do not speculate, and do
+not repeat the section heading. If the section carries nothing of substance,
+such as a reference list or an acknowledgement, reply with exactly: NOTHING."""
+
+_COMBINE_PROMPT_TEMPLATE = """You are an expert Software Engineering research \
+analyst.
+
+Below are notes taken from every section of one paper, in order. Together they
+cover the whole paper.
+
+Paper title: {title}
+
+SECTION NOTES:
+{content}
+
+Write a single summary of the paper for a busy industry reader.
+
+Return ONLY a JSON object with exactly these four string keys, in this order:
+- "research_problem": the gap or question the paper addresses
+- "methodology": how the work was carried out
+- "key_findings": the main results and contributions
+- "industrial_implications": why a practitioner should care
+
+Each value must be two to three factual sentences. Use only what the notes
+state. Do not invent results. Return the JSON object and nothing else."""
+
+
+@dataclass
+class _Generation:
+    """A produced summary together with how it was produced.
+
+    Attributes:
+        summary: The four-part summary.
+        strategy: ``sectioned``, ``head_tail`` or ``abstract_only``.
+        chars_total: Length of the paper's extracted text.
+        chars_read: Characters actually sent to a model.
+        sections: Per-section records, empty for a single-call summary.
+        model_section: Model used for the section pass, if there was one.
+    """
+
+    summary: PaperSummary
+    strategy: str
+    chars_total: int
+    chars_read: int
+    sections: list[tuple[int, str, int, int, str]]
+    model_section: str | None
 
 
 @dataclass
@@ -97,11 +176,21 @@ class SummarisationAgent:
         repository: PaperRepository,
         model: str,
         prompt_template: str | None = None,
+        section_model: str | None = None,
+        sectioned: bool = True,
     ) -> None:
         self._client = client
         self._repo = repository
         self._model = model
         self._prompt_template = prompt_template or _PROMPT_TEMPLATE
+        # The per-section pass is extraction and runs many times per paper, so
+        # it is worth a fast model. The combine pass is synthesis and runs
+        # once, so it keeps the quality model. Defaulting to the same model
+        # means behaviour does not change unless a section model is chosen.
+        self._section_model = section_model or model
+        self._sectioned = sectioned
+        self._section_prompt_template = _SECTION_PROMPT_TEMPLATE
+        self._combine_prompt_template = _COMBINE_PROMPT_TEMPLATE
 
     def run(self, limit: int | None = None) -> SummarisationSummary:
         """Summarise all papers currently in the ``categorised`` state.
@@ -154,15 +243,27 @@ class SummarisationAgent:
             The persisted :class:`PaperSummary`, or ``None`` if no usable
             summary could be generated or saved.
         """
-        result = self._generate(paper)
-        if result is None:
+        generation = self._generate(paper)
+        if generation is None:
             return None
+
+        result = generation.summary
+
+        # Read the summary this one replaces before overwriting it, so the
+        # earlier reading of the paper is preserved rather than lost.
+        try:
+            superseded = self._repo.get_summary(paper["id"])
+        except RepositoryError:
+            superseded = None
 
         try:
             self._repo.save_summary(paper["id"], result.to_text(), self._model)
         except RepositoryError:
             logger.exception("Failed to save summary for paper %d", paper["id"])
             return None
+
+        self._record_run(paper["id"], generation, superseded)
+
         provenance.record(
             "summarisation",
             paper["id"],
@@ -171,19 +272,82 @@ class SummarisationAgent:
             temperature=_TEMPERATURE,
             seed=_SEED,
             num_ctx=_NUM_CTX,
-            excerpt_chars=_MAX_TEXT_CHARS,
+            excerpt_chars=generation.chars_read,
         )
         return result
 
-    def _generate(self, paper: dict) -> PaperSummary | None:
-        """Call the LLM and parse its response into a summary.
+    def _record_run(
+        self,
+        paper_id: int,
+        generation: _Generation,
+        superseded: str | None,
+    ) -> None:
+        """Record how much of the paper was read, tolerating a write failure.
+
+        Losing this record costs the coverage measurement, not the summary, so
+        it must never fail the run that produced it.
+
+        Args:
+            paper_id: The paper summarised.
+            generation: What was produced and how.
+            superseded: The summary this run replaced, if any.
+        """
+        try:
+            self._repo.save_summary_run(
+                paper_id=paper_id,
+                strategy=generation.strategy,
+                chars_total=generation.chars_total,
+                chars_read=generation.chars_read,
+                model_section=generation.model_section,
+                model_combine=self._model,
+                sections=generation.sections,
+                superseded_summary_text=superseded,
+            )
+        except RepositoryError:
+            logger.warning(
+                "Could not record the summary run for paper %d", paper_id
+            )
+
+    def _generate(self, paper: dict) -> _Generation | None:
+        """Produce a summary, choosing a strategy to suit the paper's length.
+
+        A paper that fits inside the excerpt budget gains nothing from being
+        split, so it takes the single-call path. Anything longer is read
+        section by section, because the head-and-tail excerpt discards the
+        middle, and the middle is where the methodology and the results are.
 
         Args:
             paper: A paper row dict.
 
         Returns:
-            A populated :class:`PaperSummary`, or ``None`` on failure or an
-            empty response.
+            A :class:`_Generation` carrying the summary and how it was made,
+            or ``None`` on failure.
+        """
+        full_text = self._read_full_text(paper)
+
+        if self._sectioned and full_text and len(full_text) > _MAX_TEXT_CHARS:
+            generation = self._generate_sectioned(paper, full_text)
+            if generation is not None:
+                return generation
+            logger.warning(
+                "Sectioned summarisation produced nothing usable for paper "
+                "%s; falling back to a single excerpt call.",
+                paper.get("id"),
+            )
+
+        return self._generate_single_call(paper, full_text)
+
+    def _generate_single_call(
+        self, paper: dict, full_text: str | None
+    ) -> _Generation | None:
+        """Summarise in one call from an excerpt, the original behaviour.
+
+        Args:
+            paper: A paper row dict.
+            full_text: The paper's extracted text, if any.
+
+        Returns:
+            A :class:`_Generation`, or ``None`` on failure.
         """
         content = self._prepare_content(paper)
         prompt = self._prompt_template.format(content=content)
@@ -202,7 +366,172 @@ class SummarisationAgent:
             logger.exception("LLM summarisation call failed")
             return None
 
+        summary = self._parse_response(response)
+        if summary is None:
+            return None
+
+        total = len(full_text) if full_text else 0
+        return _Generation(
+            summary=summary,
+            strategy="head_tail" if full_text else "abstract_only",
+            chars_total=total,
+            chars_read=min(total, _MAX_TEXT_CHARS),
+            sections=[],
+            model_section=None,
+        )
+
+    def _generate_sectioned(
+        self, paper: dict, full_text: str
+    ) -> _Generation | None:
+        """Summarise section by section, then combine into the four parts.
+
+        Every section that yields notes is kept, so when a combined summary
+        looks wrong it is possible to tell whether the section pass or the
+        combine pass caused it.
+
+        A section the model cannot digest is skipped rather than abandoning
+        the paper: losing one section of a 10 section paper is far better than
+        falling back to reading only a third of it.
+
+        Args:
+            paper: A paper row dict.
+            full_text: The paper's extracted text.
+
+        Returns:
+            A :class:`_Generation`, or ``None`` if nothing usable came back.
+        """
+        sections = split_sections(full_text, target_chars=_SECTION_TARGET_CHARS)
+        if len(sections) < 2:
+            return None
+
+        title = paper["title"]
+        notes: list[str] = []
+        recorded: list[tuple[int, str, int, int, str]] = []
+        chars_read = 0
+
+        for section in sections:
+            partial = self._digest_section(title, section)
+            if partial is None:
+                continue
+            chars_read += section.length
+            if partial == _NOTHING_MARKER:
+                continue
+            notes.append(f"--- {section.label} ---\n{partial}")
+            recorded.append(
+                (
+                    section.index,
+                    section.label,
+                    section.start,
+                    section.end,
+                    partial,
+                )
+            )
+            time.sleep(_SECTION_DELAY_SECONDS)
+
+        if not notes:
+            return None
+
+        summary = self._combine_notes(title, notes)
+        if summary is None:
+            return None
+
+        return _Generation(
+            summary=summary,
+            strategy="sectioned",
+            chars_total=len(full_text),
+            chars_read=chars_read,
+            sections=recorded,
+            model_section=self._section_model,
+        )
+
+    def _digest_section(self, title: str, section: Section) -> str | None:
+        """Extract the summary-relevant facts from one section.
+
+        Args:
+            title: The paper title, for context.
+            section: The section to read.
+
+        Returns:
+            The notes, the :data:`_NOTHING_MARKER` for a section with no
+            substance, or ``None`` if the model call failed.
+        """
+        prompt = self._section_prompt_template.format(
+            title=title,
+            label=section.label,
+            content=section.text,
+        )
+        try:
+            response = self._client.chat(
+                self._section_model,
+                prompt,
+                temperature=_TEMPERATURE,
+                max_tokens=_SECTION_MAX_OUTPUT_TOKENS,
+                num_ctx=_SECTION_NUM_CTX,
+                seed=_SEED,
+            )
+        except LLMError:
+            logger.warning(
+                "Section '%s' could not be read; skipping it.", section.label
+            )
+            return None
+
+        text = (response or "").strip()
+        if not text:
+            return None
+        if text.upper().startswith(_NOTHING_MARKER):
+            return _NOTHING_MARKER
+        return text
+
+    def _combine_notes(self, title: str, notes: list[str]) -> PaperSummary | None:
+        """Combine per-section notes into the four-part summary.
+
+        Args:
+            title: The paper title.
+            notes: Per-section notes, in document order.
+
+        Returns:
+            The combined summary, or ``None`` on failure.
+        """
+        prompt = self._combine_prompt_template.format(
+            title=title,
+            content="\n\n".join(notes),
+        )
+        try:
+            response = self._client.chat(
+                self._model,
+                prompt,
+                temperature=_TEMPERATURE,
+                max_tokens=_MAX_OUTPUT_TOKENS,
+                num_ctx=_COMBINE_NUM_CTX,
+                seed=_SEED,
+                json_mode=True,
+            )
+        except LLMError:
+            logger.exception("Combining section notes failed")
+            return None
+
         return self._parse_response(response)
+
+    def _read_full_text(self, paper: dict) -> str | None:
+        """Return the paper's extracted text, or ``None`` if unavailable.
+
+        Args:
+            paper: A paper row dict.
+
+        Returns:
+            The text, or ``None`` when there is no readable file.
+        """
+        text_path = paper.get("full_text_path")
+        if not text_path:
+            return None
+        path = Path(text_path)
+        if not path.exists():
+            return None
+        try:
+            return path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            logger.warning("Could not read text file %s", text_path)
+            return None
 
     def _prepare_content(self, paper: dict) -> str:
         """Build the paper content block for the prompt.

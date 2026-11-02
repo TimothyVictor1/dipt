@@ -74,3 +74,14 @@ def test_stage_setting_maps_every_stage() -> None:
     for stage, attr in model_store.STAGE_SETTING.items():
         assert hasattr(Settings, "model_fields")
         assert attr in Settings.model_fields, (stage, attr)
+
+
+def test_model_stages_match_the_dashboard_selector() -> None:
+    """Every overridable stage must be offered in the dashboard.
+
+    A stage missing here is invisible to the operator, which defeats the point
+    of making the models configurable without a code change.
+    """
+    from dashboard.data import MODEL_STAGES
+
+    assert {stage for stage, _ in MODEL_STAGES} == set(model_store.STAGES)

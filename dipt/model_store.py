@@ -25,8 +25,10 @@ logger = logging.getLogger(__name__)
 #: ``.env`` default for each.
 STAGE_SETTING: Final[dict[str, str]] = {
     "quality_gate": "model_quality_gate",
+    "selection": "model_selection",
     "categorisation": "model_categorisation",
     "summarisation": "model_summarisation",
+    "summarisation_section": "model_summarisation_section",
     "scoring": "model_scoring",
     "qa": "model_qa",
     "promote": "model_promote",

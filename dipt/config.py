@@ -49,8 +49,13 @@ class Settings(BaseSettings):
         db_pool_max: Maximum connections held by the pool.
         ollama_base_url: Base URL of the local Ollama server.
         model_quality_gate: Model used for the SE-relevance gate.
+        model_selection: Model used for the graded full-text Software
+            Engineering selection classifier.
         model_categorisation: Model used for categorisation.
-        model_summarisation: Model used for summarisation.
+        model_summarisation: Model used for summarisation, and for
+            combining section notes on a long paper.
+        model_summarisation_section: Model used for the per-section pass
+            when a long paper is summarised section by section.
         model_scoring: Model used for industrial-relevance scoring.
         model_qa: Model used for the QA consistency check.
         model_promote: Model used to draft the shareable social post.
@@ -86,8 +91,16 @@ class Settings(BaseSettings):
     # Ollama / models
     ollama_base_url: str = Field(default="http://localhost:11434")
     model_quality_gate: str = Field(default="qwen3.6:35b-a3b")
+    # The graded full-text selection classifier. Kept separate from the gate
+    # so the two can be moved to different model families: a checker that
+    # shares a family with the thing it checks shares its blind spots.
+    model_selection: str = Field(default="qwen3.6:35b-a3b")
     model_categorisation: str = Field(default="qwen3.6:35b-a3b")
     model_summarisation: str = Field(default="llama3.1:70b")
+    # The per-section pass of a long paper runs eight or nine times per paper
+    # and is extraction rather than synthesis, so it defaults to the fast
+    # sparse model. The combine pass keeps model_summarisation.
+    model_summarisation_section: str = Field(default="qwen3.6:35b-a3b")
     model_scoring: str = Field(default="deepseek-r1:70b")
     model_qa: str = Field(default="gemma3:27b")
     model_promote: str = Field(default="qwen3.6:35b-a3b")

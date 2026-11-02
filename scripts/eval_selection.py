@@ -44,6 +44,7 @@ import argparse
 import csv
 import itertools
 import logging
+import random
 import statistics
 import sys
 import time
@@ -83,17 +84,33 @@ _GOLD_FIELDS: Final[tuple[str, ...]] = (
 )
 
 
-def _load_sample(repo: PaperRepository, sample: int) -> list[dict]:
-    """Return a sample of papers that have been parsed.
+def _load_sample(repo: PaperRepository, sample: int, seed: int) -> list[dict]:
+    """Return a random sample of parsed papers.
+
+    Sampling randomly rather than taking the first N matters more than it
+    looks. The queue is ordered by source and then by id, so the first few
+    papers are all recent arXiv cs.SE submissions, which are almost all
+    genuinely Software Engineering. On a sample with no negatives in it, a
+    classifier that answered "core_se" to everything would score perfectly,
+    which is the exact failure this comparison exists to detect.
+
+    The seed is fixed so a re-run compares models over the same papers.
 
     Args:
         repo: Repository to read from.
         sample: How many papers to take.
+        seed: Seed for the draw.
 
     Returns:
-        Paper row dicts.
+        Paper row dicts, ordered by id for stable reporting.
     """
-    return repo.fetch_papers_by_status([PaperStatus.PARSED], limit=sample)
+    pool = repo.fetch_papers_by_status([PaperStatus.PARSED])
+    if len(pool) <= sample:
+        return pool
+    # Not a security decision: a seeded draw is wanted here precisely
+    # because it must be reproducible across runs.
+    drawn = random.Random(seed).sample(pool, sample)  # noqa: S311
+    return sorted(drawn, key=lambda paper: paper["id"])
 
 
 def write_gold_template(papers: list[dict], path: Path = _GOLD_PATH) -> Path:
@@ -301,6 +318,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Comma-separated model tags to compare.",
     )
     parser.add_argument(
+        "--seed",
+        type=int,
+        default=20260101,
+        help="Seed for the random sample, so re-runs compare the same papers.",
+    )
+    parser.add_argument(
         "--write-gold",
         action="store_true",
         help=(
@@ -319,7 +342,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         pool = ConnectionPool(settings)
         repo = PaperRepository(pool)
-        papers = _load_sample(repo, args.sample)
+        papers = _load_sample(repo, args.sample, args.seed)
     except DIPTError as exc:
         logger.error("Could not load a sample: %s", exc)
         return 1

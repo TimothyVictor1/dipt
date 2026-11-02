@@ -38,6 +38,7 @@ from dipt.agents.parser_agent import ParserAgent
 from dipt.agents.qa_agent import QAAgent
 from dipt.agents.quality_gate import QualityGate
 from dipt.agents.scoring_agent import ScoringAgent
+from dipt.agents.selection_agent import SelectionAgent
 from dipt.agents.share_agent import SharePostAgent
 from dipt.agents.summarisation_agent import SummarisationAgent
 from dipt.config import Settings, get_settings
@@ -161,6 +162,16 @@ class Pipeline:
             self._repo,
             self._model("summarisation"),
             prompt_template=self._prompt("summarisation"),
+            section_model=self._model("summarisation_section"),
+        )
+
+    def _build_selector(self) -> SelectionAgent:
+        """Construct the graded Software Engineering selection agent."""
+        return SelectionAgent(
+            self._llm,
+            self._repo,
+            self._model("selection"),
+            prompt_template=self._prompt("selection"),
         )
 
     def _build_scorer(self) -> ScoringAgent:
