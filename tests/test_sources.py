@@ -11,6 +11,7 @@ from dipt.exceptions import SourceParseError
 from dipt.models.schemas import PaperSource
 from dipt.sources.openalex import (
     OpenAlexSource,
+    _best_pdf_url,
     _reconstruct_abstract,
     _should_skip,
 )
@@ -43,6 +44,109 @@ def test_should_not_skip_real_title() -> None:
     assert _should_skip("An Empirical Study of Refactoring Practices") is False
 
 
+def test_best_pdf_url_prefers_primary_location() -> None:
+    """The version of record wins when it carries a PDF link."""
+    raw = {
+        "primary_location": {"pdf_url": "https://example.com/vor.pdf"},
+        "best_oa_location": {"pdf_url": "https://example.com/oa.pdf"},
+        "open_access": {"oa_url": "https://example.com/landing"},
+    }
+    assert _best_pdf_url(raw) == "https://example.com/vor.pdf"
+
+
+def test_best_pdf_url_falls_back_to_best_oa_location() -> None:
+    """A paywalled version of record should fall through to the OA copy.
+
+    This is the case that left 127 journal papers stuck at ``no_pdf``.
+    """
+    raw = {
+        "primary_location": {"pdf_url": None},
+        "best_oa_location": {"pdf_url": "https://example.com/oa.pdf"},
+        "open_access": {"oa_url": "https://example.com/landing"},
+    }
+    assert _best_pdf_url(raw) == "https://example.com/oa.pdf"
+
+
+def test_best_pdf_url_prefers_a_direct_link_over_a_doi_resolver() -> None:
+    """A repository copy beats a DOI redirect even when the DOI ranks higher.
+
+    A doi.org link to a commercial publisher answers HTTP 202 with a bot
+    interstitial and no document, so it never parses. The same paper's arXiv
+    copy does. Scanning ``locations`` for it roughly doubles the number of
+    recoverable papers.
+    """
+    raw = {
+        "primary_location": {"pdf_url": None},
+        "best_oa_location": {"pdf_url": "https://doi.org/10.1109/tse.2026.1"},
+        "locations": [
+            {"pdf_url": "https://doi.org/10.1109/tse.2026.1"},
+            {"pdf_url": "https://arxiv.org/pdf/2410.06107"},
+        ],
+    }
+    assert _best_pdf_url(raw) == "https://arxiv.org/pdf/2410.06107"
+
+
+def test_best_pdf_url_keeps_a_doi_resolver_as_last_resort() -> None:
+    """With nothing more direct available, the DOI link is still returned."""
+    raw = {
+        "best_oa_location": {"pdf_url": "https://doi.org/10.1109/tse.2026.2"},
+        "locations": [{"pdf_url": "https://doi.org/10.1109/tse.2026.2"}],
+    }
+    assert _best_pdf_url(raw) == "https://doi.org/10.1109/tse.2026.2"
+
+
+def test_best_pdf_url_scans_locations_when_both_summaries_are_empty() -> None:
+    """``locations`` alone is enough to recover a link."""
+    raw = {
+        "primary_location": {},
+        "best_oa_location": {},
+        "locations": [{"pdf_url": "https://link.springer.com/content/x.pdf"}],
+    }
+    assert _best_pdf_url(raw) == "https://link.springer.com/content/x.pdf"
+
+
+def test_best_pdf_url_tolerates_null_entries_in_locations() -> None:
+    """A null element in the locations array must not raise."""
+    raw = {
+        "locations": [None, {"pdf_url": None}, {"pdf_url": "https://e.com/a.pdf"}],
+    }
+    assert _best_pdf_url(raw) == "https://e.com/a.pdf"
+
+
+def test_best_pdf_url_falls_back_to_open_access_url() -> None:
+    """With neither location carrying a PDF, the OA url is the last resort."""
+    raw = {
+        "primary_location": {},
+        "best_oa_location": {"pdf_url": ""},
+        "open_access": {"oa_url": "https://example.com/landing"},
+    }
+    assert _best_pdf_url(raw) == "https://example.com/landing"
+
+
+def test_best_pdf_url_returns_empty_when_nothing_available() -> None:
+    """No link anywhere should yield an empty string, not None."""
+    assert _best_pdf_url({}) == ""
+    assert (
+        _best_pdf_url(
+            {
+                "primary_location": None,
+                "best_oa_location": None,
+                "open_access": None,
+            }
+        )
+        == ""
+    )
+
+
+def test_best_pdf_url_ignores_whitespace_only_links() -> None:
+    """A blank link must not shadow a usable one further down the chain."""
+    raw = {
+        "primary_location": {"pdf_url": "   "},
+        "best_oa_location": {"pdf_url": "https://example.com/oa.pdf"},
+    }
+    assert _best_pdf_url(raw) == "https://example.com/oa.pdf"
+
+
 def _make_source() -> OpenAlexSource:
     """Construct a source with test-friendly parameters."""
     return OpenAlexSource(
@@ -72,6 +176,26 @@ def test_parse_record_produces_valid_record() -> None:
     assert record.doi == "10.1000/xyz"
     assert record.authors == ["Ada Lovelace"]
     assert record.pdf_url == "https://example.com/p.pdf"
+
+
+def test_parse_record_uses_open_access_copy_when_paywalled() -> None:
+    """A work whose version of record has no PDF should still yield a link."""
+    source = _make_source()
+    raw = {
+        "id": "https://openalex.org/W456",
+        "title": "An Empirical Study of Technical Debt",
+        "abstract_inverted_index": {"Technical": [0], "debt": [1]},
+        "authorships": [{"author": {"display_name": "Grace Hopper"}}],
+        "doi": "https://doi.org/10.1000/abc",
+        "publication_date": "2026-06-01",
+        "primary_location": {"pdf_url": None},
+        "best_oa_location": {"pdf_url": "https://example.com/oa.pdf"},
+    }
+
+    record = source._parse_record(raw)
+
+    assert record is not None
+    assert record.pdf_url == "https://example.com/oa.pdf"
 
 
 def test_parse_record_skips_metadata_title() -> None:

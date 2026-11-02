@@ -60,6 +60,79 @@ _SKIP_TITLES: Final[frozenset[str]] = frozenset(
 )
 
 
+def _is_doi_resolver(url: str) -> bool:
+    """Return whether ``url`` only resolves a DOI rather than serving a file.
+
+    A ``doi.org`` address redirects to the publisher's landing page. For the
+    large commercial publishers that page is a bot interstitial which answers
+    HTTP 202 with no document, so such a link almost never yields a PDF. It is
+    still worth keeping as a last resort, but anything more direct beats it.
+
+    Args:
+        url: The candidate link.
+
+    Returns:
+        ``True`` if the link is a DOI resolver address.
+    """
+    return "doi.org/" in url.lower()
+
+
+def _best_pdf_url(raw: dict) -> str:
+    """Return the most likely usable PDF link for an OpenAlex work.
+
+    OpenAlex describes a work's copies in several places and they disagree
+    often. ``primary_location`` is the version of record, which for a hybrid
+    journal is the paywalled publisher copy and frequently carries no
+    ``pdf_url`` at all. An open access copy, where one exists, may be
+    described by ``best_oa_location``, by one of the entries in ``locations``,
+    or only by ``open_access.oa_url``.
+
+    Reading ``primary_location`` alone left 127 of 214 fetched journal papers
+    with no link and therefore stuck at ``no_pdf`` permanently, which is why
+    this source had never produced an approved paper despite being the only
+    one filtered to verified Software Engineering venues.
+
+    Candidates are gathered in descending order of authority and then the
+    first that is not a bare DOI resolver wins, because a DOI redirect to a
+    commercial publisher reliably fails while the author's repository or arXiv
+    copy of the same paper reliably works. Scanning ``locations`` for that
+    copy roughly doubles the number of recoverable papers.
+
+    A returned link is not guaranteed to be a PDF. That is safe: the parser
+    verifies the ``%PDF`` magic bytes before trusting a download, so a landing
+    page fails closed to ``no_pdf`` exactly as a missing link does.
+
+    Args:
+        raw: A single OpenAlex work object.
+
+    Returns:
+        The best usable URL found, or an empty string if there is none.
+    """
+    candidates: list[str] = []
+
+    for location_key in ("primary_location", "best_oa_location"):
+        location = raw.get(location_key) or {}
+        candidate = (location.get("pdf_url") or "").strip()
+        if candidate:
+            candidates.append(candidate)
+
+    for location in raw.get("locations") or []:
+        candidate = ((location or {}).get("pdf_url") or "").strip()
+        if candidate:
+            candidates.append(candidate)
+
+    open_access = raw.get("open_access") or {}
+    oa_url = (open_access.get("oa_url") or "").strip()
+    if oa_url:
+        candidates.append(oa_url)
+
+    for candidate in candidates:
+        if not _is_doi_resolver(candidate):
+            return candidate
+
+    return candidates[0] if candidates else ""
+
+
 def _reconstruct_abstract(inverted_index: dict[str, list[int]] | None) -> str:
     """Rebuild an abstract string from OpenAlex's inverted-index format.
 
@@ -128,7 +201,8 @@ class OpenAlexSource(PaperSourceFetcher):
             "mailto": self._contact_email,
             "select": (
                 "id,title,abstract_inverted_index,authorships,"
-                "doi,publication_date,primary_location"
+                "doi,publication_date,primary_location,"
+                "best_oa_location,open_access,locations"
             ),
         }
 
@@ -182,8 +256,7 @@ class OpenAlexSource(PaperSourceFetcher):
         doi = raw.get("doi") or ""
         doi = doi.replace("https://doi.org/", "").strip() or None
 
-        primary_location = raw.get("primary_location") or {}
-        pdf_url = primary_location.get("pdf_url") or ""
+        pdf_url = _best_pdf_url(raw)
 
         try:
             return PaperRecord(

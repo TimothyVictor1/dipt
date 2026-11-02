@@ -169,6 +169,85 @@ class PaperRepository:
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
 
+    def fetch_papers_missing_pdf_url(
+        self,
+        source: str,
+        limit: int | None = None,
+    ) -> list[dict]:
+        """Return papers from ``source`` that hold no PDF link.
+
+        These are papers the fetcher admitted but the parser could never
+        download, because no usable link was ever stored. They sit at
+        ``no_pdf`` forever: the parser cannot retry what it has no address
+        for. Recovering them means asking the source again for a better link,
+        which is what :mod:`scripts.backfill_openalex_pdfs` does.
+
+        Args:
+            source: Source name to match, for example ``"openalex"``.
+            limit: Optional maximum number of rows to return.
+
+        Returns:
+            A list of dict rows with keys ``id``, ``source_id``, ``title``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT id, source_id, title
+            FROM papers
+            WHERE source = %s
+              AND status = %s
+              AND (pdf_url IS NULL OR btrim(pdf_url) = '')
+            ORDER BY id ASC
+        """
+        params: list = [source, PaperStatus.NO_PDF.value]
+        if limit is not None:
+            sql += " LIMIT %s"
+            params.append(limit)
+
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, tuple(params))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to fetch papers missing a PDF url: {exc}"
+            ) from exc
+
+    def set_pdf_url_and_status(
+        self,
+        paper_id: int,
+        pdf_url: str,
+        status: PaperStatus,
+    ) -> None:
+        """Store a recovered PDF link and move the paper back into the flow.
+
+        Only these two columns change. Nothing already extracted or judged
+        about the paper is touched.
+
+        Args:
+            paper_id: The paper to update.
+            pdf_url: The recovered link.
+            status: The status to set, normally
+                :attr:`~dipt.models.schemas.PaperStatus.FETCHED` so the parser
+                picks the paper up on its next run.
+
+        Raises:
+            RepositoryError: If the update fails.
+        """
+        sql = "UPDATE papers SET pdf_url = %s, status = %s WHERE id = %s"
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (pdf_url, status.value, paper_id))
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to set the pdf url for paper {paper_id}: {exc}"
+            ) from exc
+
     def count_by_status(self) -> dict[str, int]:
         """Return a mapping of status to paper count.
 
@@ -809,16 +888,6 @@ class PaperRepository:
     # ── Fetch log (scheduler support table) ────────────────────────────
     _SUPPORT_TABLES: Sequence[str] = ("fetch_log",)
 
-    _SUPPORT_DDL: str = """
-        CREATE TABLE IF NOT EXISTS fetch_log (
-            id           SERIAL PRIMARY KEY,
-            started_at   TIMESTAMP NOT NULL,
-            finished_at  TIMESTAMP,
-            papers_saved INTEGER NOT NULL DEFAULT 0,
-            status       VARCHAR(16) NOT NULL DEFAULT 'running'
-        );
-    """
-
     def support_tables_present(self) -> bool:
         """Return whether the ``fetch_log`` scheduler table exists.
 
@@ -829,8 +898,8 @@ class PaperRepository:
             RepositoryError: If the catalogue query fails.
         """
         sql = """
-            SELECT COUNT(*) FROM information_schema.tables
-            WHERE table_schema = 'public' AND table_name = ANY(%s)
+            SELECT COUNT(*) FROM unnest(%s::text[]) AS t(name)
+            WHERE to_regclass(t.name) IS NOT NULL
         """
         try:
             with self._pool.connection() as conn:
@@ -846,54 +915,42 @@ class PaperRepository:
         """Ensure the ``fetch_log`` scheduler table exists.
 
         ``fetch_log`` holds one row per pipeline run so the scheduler can fetch
-        only papers newer than the last successful run. If it is missing this
-        tries to create it, which needs CREATE on schema ``public``; the
-        application role may not hold that, in which case the operator applies
-        ``migrations/001_support_tables.sql`` once as the database owner. This
-        never raises for a privilege problem: an unprivileged start-up just
-        loses incremental fetch and run history.
+        only papers newer than the last successful run. It lives in schema
+        ``dipt_app`` and is created by
+        ``migrations/002_dipt_app_schema.sql``, which the application role can
+        apply itself.
+
+        This only reports presence. It deliberately issues no DDL: schema
+        changes belong in a migration that can be reviewed, not in a start-up
+        side effect. A missing table is not fatal either, it just costs
+        incremental fetch and run history.
 
         (Agent prompt overrides do **not** need this table - they live in
         ``config/agent_prompts/`` via :mod:`dipt.prompt_store`.)
 
         Returns:
-            ``True`` if the table is present afterwards, ``False`` otherwise.
+            ``True`` if the table is present, ``False`` otherwise.
         """
         try:
             with self._pool.connection() as conn:
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        SELECT COUNT(*) FROM information_schema.tables
-                        WHERE table_schema = 'public'
-                          AND table_name = ANY(%s)
+                        SELECT COUNT(*) FROM unnest(%s::text[]) AS t(name)
+                        WHERE to_regclass(t.name) IS NOT NULL
                         """,
                         (list(self._SUPPORT_TABLES),),
                     )
                     if cur.fetchone()[0] == len(self._SUPPORT_TABLES):
                         return True
-
-                    # Only attempt the DDL if this role can actually create in
-                    # schema public; otherwise a failed CREATE would surface a
-                    # noisy rollback for an entirely expected condition.
-                    cur.execute(
-                        "SELECT has_schema_privilege("
-                        "current_user, 'public', 'CREATE')"
-                    )
-                    if not cur.fetchone()[0]:
-                        logger.warning(
-                            "fetch_log is missing and this role cannot create "
-                            "it. Apply migrations/001_support_tables.sql as the "
-                            "database owner to enable incremental fetch and "
-                            "run history."
-                        )
-                        return False
-
-                    cur.execute(self._SUPPORT_DDL)
-            logger.info("Created support table: fetch_log")
-            return True
+            logger.warning(
+                "fetch_log is missing. Apply "
+                "migrations/002_dipt_app_schema.sql to enable incremental "
+                "fetch and run history."
+            )
+            return False
         except psycopg2.Error as exc:
-            logger.warning("Could not ensure fetch_log table: %s", exc)
+            logger.warning("Could not check for the fetch_log table: %s", exc)
             return False
 
     # ── Fetch log (scheduler) ──────────────────────────────────────────

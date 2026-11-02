@@ -21,6 +21,16 @@ from dipt.exceptions import ConnectionPoolError
 
 logger = logging.getLogger(__name__)
 
+#: Schemas every pooled connection can see, in resolution order.
+#:
+#: The six original tables live in ``public`` and are owned by ``postgres``.
+#: Everything added since lives in ``dipt_app``, which the application role
+#: owns, because that role holds no CREATE on ``public``. Setting the search
+#: path here means SQL elsewhere refers to a table by its bare name and does
+#: not need to know which schema it sits in. ``public`` comes first so an
+#: original table always wins a name collision.
+_SEARCH_PATH: str = "public,dipt_app"
+
 
 class ConnectionPool:
     """Thread-safe wrapper around :class:`psycopg2.pool.ThreadedConnectionPool`.
@@ -39,6 +49,7 @@ class ConnectionPool:
                 minconn=settings.db_pool_min,
                 maxconn=settings.db_pool_max,
                 dsn=settings.database_dsn,
+                options=f"-c search_path={_SEARCH_PATH}",
             )
         except psycopg2.Error as exc:
             raise ConnectionPoolError(
