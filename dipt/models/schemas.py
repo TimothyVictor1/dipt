@@ -25,6 +25,11 @@ class PaperStatus(str, Enum):
     SCORED = "scored"
     APPROVED = "approved"
     REJECTED = "rejected"
+    #: Judged not close enough to Software Engineering by the selection agent.
+    #: The paper keeps its row, its extracted text and its recorded reason, so
+    #: an exclusion can be reviewed and reversed. This is distinct from
+    #: ``REJECTED``, which the quality gate applies before a paper is stored.
+    EXCLUDED = "excluded"
 
 
 class PaperSource(str, Enum):
@@ -110,6 +115,92 @@ class CategoryAssignment(BaseModel):
     category_id: int
     category_name: str
     confidence: float = Field(..., ge=0.0, le=1.0)
+
+
+class RelevanceClass(str, Enum):
+    """How close to Software Engineering a paper sits.
+
+    The quality gate answers yes or no, which cannot express the distinction
+    the review asked for: whether a paper is Software Engineering proper, or
+    ordinary computer science that happens to mention software. These four
+    grades can, and they are ordered from closest to furthest.
+    """
+
+    CORE_SE = "core_se"
+    SE_ADJACENT = "se_adjacent"
+    GENERAL_CS = "general_cs"
+    NOT_SE = "not_se"
+
+    @property
+    def rank(self) -> int:
+        """Return the grade's position, 0 being closest to Software Engineering.
+
+        Returns:
+            An integer suitable for threshold comparisons.
+        """
+        return _RELEVANCE_ORDER.index(self)
+
+    def meets(self, threshold: RelevanceClass) -> bool:
+        """Return whether this grade is at least as close as ``threshold``.
+
+        Args:
+            threshold: The minimum acceptable grade.
+
+        Returns:
+            ``True`` if this grade is the threshold or closer to SE.
+        """
+        return self.rank <= threshold.rank
+
+
+#: Grades from closest to Software Engineering to furthest from it.
+_RELEVANCE_ORDER: tuple[RelevanceClass, ...] = (
+    RelevanceClass.CORE_SE,
+    RelevanceClass.SE_ADJACENT,
+    RelevanceClass.GENERAL_CS,
+    RelevanceClass.NOT_SE,
+)
+
+
+class SEExtent(str, Enum):
+    """How much of a paper is actually about Software Engineering."""
+
+    NONE = "none"
+    MINOR = "minor"
+    SUBSTANTIAL = "substantial"
+    MAIN_FOCUS = "main_focus"
+
+
+class SelectionStage(str, Enum):
+    """Which step in the pipeline produced a selection decision.
+
+    ``GATE`` is the cheap title-and-abstract check at fetch time. ``FULL_TEXT``
+    is the graded classifier that runs once the PDF has been read.
+    ``CHECKER`` is a second opinion on a decision already made, from a model of
+    a different family. ``HUMAN`` is an operator override.
+    """
+
+    GATE = "gate"
+    FULL_TEXT = "full_text"
+    CHECKER = "checker"
+    HUMAN = "human"
+
+
+class SelectionDecision(BaseModel):
+    """A graded judgement about whether a paper belongs in the corpus.
+
+    Attributes:
+        relevance_class: How close to Software Engineering the paper sits.
+        se_extent: How much of the paper is Software Engineering.
+        se_topics: Named Software Engineering topics the paper addresses.
+        reason: One or two sentences justifying the grade.
+        confidence: The model's stated confidence, 0.0 to 1.0.
+    """
+
+    relevance_class: RelevanceClass
+    se_extent: SEExtent = SEExtent.NONE
+    se_topics: list[str] = Field(default_factory=list)
+    reason: str = ""
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class PaperSummary(BaseModel):

@@ -20,6 +20,8 @@ from dipt.models.schemas import (
     CategoryAssignment,
     PaperRecord,
     PaperStatus,
+    SelectionDecision,
+    SelectionStage,
 )
 
 logger = logging.getLogger(__name__)
@@ -168,6 +170,164 @@ class PaperRepository:
             return [dict(zip(columns, row, strict=True)) for row in rows]
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
+
+    def save_selection_decision(
+        self,
+        paper_id: int,
+        stage: SelectionStage,
+        model: str,
+        decision: SelectionDecision,
+        run_label: str | None = None,
+        human_override: bool = False,
+        overridden_by: str | None = None,
+    ) -> int:
+        """Append a selection judgement for a paper.
+
+        Decisions accumulate rather than replace. Keeping the disagreements is
+        the point: it is what lets the before and after comparison be a query
+        over recorded evidence instead of a remembered number.
+
+        Args:
+            paper_id: The paper judged.
+            stage: Which step produced the judgement.
+            model: Model tag that produced it, or the operator's name for a
+                human override.
+            decision: The judgement itself.
+            run_label: Groups decisions made in one pass.
+            human_override: Whether an operator set this by hand.
+            overridden_by: Who set it, when ``human_override`` is true.
+
+        Returns:
+            The id of the inserted row.
+
+        Raises:
+            RepositoryError: If the insert fails.
+        """
+        sql = """
+            INSERT INTO dipt_app.selection_decisions
+                (paper_id, stage, model, relevance_class, se_extent,
+                 se_topics, reason, confidence, run_label,
+                 human_override, overridden_by)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (
+                            paper_id,
+                            stage.value,
+                            model,
+                            decision.relevance_class.value,
+                            decision.se_extent.value,
+                            decision.se_topics,
+                            decision.reason,
+                            decision.confidence,
+                            run_label,
+                            human_override,
+                            overridden_by,
+                        ),
+                    )
+                    return cur.fetchone()[0]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to save a selection decision for paper {paper_id}: {exc}"
+            ) from exc
+
+    def selection_distribution(
+        self,
+        run_label: str | None = None,
+        stage: SelectionStage | None = None,
+    ) -> dict[str, int]:
+        """Return a count of papers per relevance grade.
+
+        Counts the most recent decision per paper within the matching set, so
+        a paper re-graded twice is counted once.
+
+        Args:
+            run_label: Restrict to one run, or ``None`` for all of them.
+            stage: Restrict to one stage, or ``None`` for all of them.
+
+        Returns:
+            A mapping of relevance grade to paper count.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT relevance_class, COUNT(*)
+            FROM (
+                SELECT DISTINCT ON (paper_id) paper_id, relevance_class
+                FROM dipt_app.selection_decisions
+                WHERE (%s::text IS NULL OR run_label = %s)
+                  AND (%s::text IS NULL OR stage = %s)
+                ORDER BY paper_id, decided_at DESC
+            ) AS latest
+            GROUP BY relevance_class
+        """
+        stage_value = stage.value if stage else None
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (run_label, run_label, stage_value, stage_value),
+                    )
+                    return {row[0]: row[1] for row in cur.fetchall()}
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to read the selection distribution: {exc}"
+            ) from exc
+
+    def latest_selection_decisions(
+        self,
+        limit: int | None = None,
+        relevance_class: str | None = None,
+    ) -> list[dict]:
+        """Return the most recent decision for each paper.
+
+        Args:
+            limit: Maximum rows to return.
+            relevance_class: Restrict to one grade, or ``None`` for all.
+
+        Returns:
+            A list of dict rows carrying the paper title alongside the grade.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT latest.paper_id, p.title, p.status, latest.relevance_class,
+                   latest.se_extent, latest.se_topics, latest.reason,
+                   latest.confidence, latest.model, latest.stage,
+                   latest.decided_at
+            FROM (
+                SELECT DISTINCT ON (paper_id) *
+                FROM dipt_app.selection_decisions
+                ORDER BY paper_id, decided_at DESC
+            ) AS latest
+            JOIN papers p ON p.id = latest.paper_id
+            WHERE (%s::text IS NULL OR latest.relevance_class = %s)
+            ORDER BY latest.decided_at DESC
+        """
+        params: list = [relevance_class, relevance_class]
+        if limit is not None:
+            sql += " LIMIT %s"
+            params.append(limit)
+
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, tuple(params))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to list selection decisions: {exc}"
+            ) from exc
 
     def fetch_papers_missing_pdf_url(
         self,
