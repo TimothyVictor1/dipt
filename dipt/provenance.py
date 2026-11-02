@@ -29,7 +29,15 @@ _STORE_DIR: Final[Path] = (
 )
 #: Stages that record provenance, each written to its own file.
 STAGES: Final[frozenset[str]] = frozenset(
-    {"categorisation", "summarisation", "scoring", "qa", "promote", "selection"}
+    {
+        "categorisation",
+        "summarisation",
+        "scoring",
+        "qa",
+        "promote",
+        "selection",
+        "trl",
+    }
 )
 
 

@@ -253,6 +253,28 @@ class PaperSummary(BaseModel):
         )
 
 
+class TRLAssessment(BaseModel):
+    """A Technology Readiness Level judgement for a paper.
+
+    TRL is a published nine-point scale, originally from NASA and now defined
+    for European research funding, which makes it the opposite of the
+    industrial relevance score: that one was devised for this project and
+    cannot be defended by citation, while this one can. Carrying both is the
+    point. Two scores that disagree say something a single unvalidated score
+    cannot.
+
+    Attributes:
+        trl: The level, 1 to 9.
+        evidence: A quoted or closely paraphrased passage from the paper that
+            justifies the level, so the judgement can be checked.
+        confidence: The model's stated confidence, 0.0 to 1.0.
+    """
+
+    trl: int = Field(..., ge=1, le=9)
+    evidence: str = ""
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
 class PaperScore(BaseModel):
     """An industrial-relevance score for a paper.
 

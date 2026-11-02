@@ -22,6 +22,7 @@ from dipt.models.schemas import (
     PaperStatus,
     SelectionDecision,
     SelectionStage,
+    TRLAssessment,
 )
 
 logger = logging.getLogger(__name__)
@@ -170,6 +171,148 @@ class PaperRepository:
             return [dict(zip(columns, row, strict=True)) for row in rows]
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
+
+    def save_trl_assessment(
+        self,
+        paper_id: int,
+        assessment: TRLAssessment,
+        model: str,
+        rubric_version: str,
+    ) -> int:
+        """Store a Technology Readiness Level judgement.
+
+        Written to its own table, never onto ``scores``. The relevance score
+        and the readiness level are independent readings and must stay
+        independently auditable: a malformed TRL answer cannot damage a
+        relevance score it never shares a row with.
+
+        ``rubric_version`` is stored because assessments made under different
+        level definitions are not comparable.
+
+        Args:
+            paper_id: The paper assessed.
+            assessment: The judgement.
+            model: Model tag that produced it.
+            rubric_version: Version of the rubric in force.
+
+        Returns:
+            The id of the inserted row.
+
+        Raises:
+            RepositoryError: If the insert fails.
+        """
+        sql = """
+            INSERT INTO dipt_app.trl_assessments
+                (paper_id, trl, evidence, confidence, model, rubric_version)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (
+                            paper_id,
+                            assessment.trl,
+                            assessment.evidence,
+                            assessment.confidence,
+                            model,
+                            rubric_version,
+                        ),
+                    )
+                    return cur.fetchone()[0]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to save the TRL for paper {paper_id}: {exc}"
+            ) from exc
+
+    def fetch_papers_without_trl(self, limit: int | None = None) -> list[dict]:
+        """Return summarised papers that have no readiness level yet.
+
+        Args:
+            limit: Maximum rows to return.
+
+        Returns:
+            Dict rows with ``id`` and ``title``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id, p.title
+            FROM papers p
+            JOIN summaries s ON s.paper_id = p.id
+            WHERE NOT EXISTS (
+                SELECT 1 FROM dipt_app.trl_assessments t
+                WHERE t.paper_id = p.id
+            )
+            ORDER BY p.id ASC
+        """
+        params: list = []
+        if limit is not None:
+            sql += " LIMIT %s"
+            params.append(limit)
+
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, tuple(params))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to list papers without a TRL: {exc}"
+            ) from exc
+
+    def two_score_comparison(self) -> list[dict]:
+        """Return both scores side by side for every paper that has both.
+
+        This is what makes carrying two scores worth the model time: the rows
+        where they disagree. A paper with high industrial relevance at TRL 2
+        matters to practitioners but is nowhere near deployable, and a single
+        unvalidated score cannot express that.
+
+        Uses the most recent assessment per paper.
+
+        Returns:
+            Dict rows with ``paper_id``, ``title``, ``relevance_score``,
+            ``trl``, ``trl_evidence`` and ``status``, ordered by the widest
+            disagreement first.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id AS paper_id,
+                   p.title,
+                   p.status,
+                   sc.relevance_score,
+                   t.trl,
+                   t.evidence AS trl_evidence,
+                   ABS((sc.relevance_score / 10.0) - (t.trl / 9.0))
+                       AS normalised_gap
+            FROM papers p
+            JOIN scores sc ON sc.paper_id = p.id
+            JOIN (
+                SELECT DISTINCT ON (paper_id) paper_id, trl, evidence
+                FROM dipt_app.trl_assessments
+                ORDER BY paper_id, assessed_at DESC
+            ) t ON t.paper_id = p.id
+            ORDER BY normalised_gap DESC
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to compare the two scores: {exc}"
+            ) from exc
 
     def save_summary_run(
         self,
