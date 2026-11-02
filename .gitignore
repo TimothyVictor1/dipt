@@ -31,3 +31,5 @@ Thumbs.db
 .idea/
 .vscode/
 config/provenance/
+backups/
+.coverage

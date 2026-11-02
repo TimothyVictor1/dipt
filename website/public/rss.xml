@@ -4,7 +4,7 @@
     <title>DIPT - SE Research Monitor</title>
     <link>https://dipt.pages.dev</link>
     <description>Newly approved Software Engineering research, summarised and scored for industrial relevance.</description>
-    <lastBuildDate>Tue, 13 Oct 2026 13:45:58 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 14 Oct 2026 06:11:57 +0000</lastBuildDate>
     <item>
       <title>Kerncap: Automated Kernel Extraction and Isolation for AMD GPUs</title>
       <link>https://dipt.pages.dev/papers/942</link>
@@ -18,6 +18,13 @@
       <guid isPermaLink="true">https://dipt.pages.dev/papers/946</guid>
       <description>Practitioners can deploy local small models as functional agents by using TSCG to overcome JSON parsing limitations, effectively democratizing agentic capabilities. The tool offers a zero-dependency TypeScript implementation with specific optimization profiles tailored to different model architectures, ensuring reliable performance without requiring expensive frontier API calls.</description>
       <pubDate>Mon, 04 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Towards Robust LLM Post-Training: Automatic Failure Management for Reinforcement Fine-Tuning</title>
+      <link>https://dipt.pages.dev/papers/955</link>
+      <guid isPermaLink="true">https://dipt.pages.dev/papers/955</guid>
+      <description>Practitioners should care because RFT-FM reduces reliance on human experts for failure management, making the process more scalable and efficient.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Mitigating False Positives in Static Memory Safety Analysis of Rust Programs via Reinforcement Learning</title>
@@ -95,6 +102,13 @@
       <guid isPermaLink="true">https://dipt.pages.dev/papers/927</guid>
       <description>Practitioners can leverage this roadmap to understand how to integrate foundation models with established search-based optimization techniques for improved automation and decision-making. It offers guidance on addressing current limitations in AI-driven software engineering through hybrid approaches. The insights help industries anticipate future trends and opportunities in areas such as automated testing, code generation, and system design.</description>
       <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>When Context Hurts: The Crossover Effect of Knowledge Transfer on Multi-Agent Design Exploration</title>
+      <link>https://dipt.pages.dev/papers/954</link>
+      <guid isPermaLink="true">https://dipt.pages.dev/papers/954</guid>
+      <description>Practitioners should care because the research reveals that while context can help in some design tasks by narrowing the search space, it can also hinder exploration in others by anchoring agents to specific solutions, affecting the overall design space exploration quality.</description>
+      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Lightweight Vulnerability Detection from Code Metrics and Token Features</title>

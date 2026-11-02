@@ -2,17 +2,22 @@
   {
     "name": "AI for Software Engineering (AI4SE)",
     "slug": "ai-for-software-engineering-ai4se",
-    "count": 17
+    "count": 19
   },
   {
     "name": "Large Language Models for Code (LLM4Code)",
     "slug": "large-language-models-for-code-llm4code",
-    "count": 14
+    "count": 16
   },
   {
     "name": "Empirical Software Engineering",
     "slug": "empirical-software-engineering",
     "count": 8
+  },
+  {
+    "name": "Software Engineering Models and Methods",
+    "slug": "software-engineering-models-and-methods",
+    "count": 4
   },
   {
     "name": "Software Security",
@@ -23,11 +28,6 @@
     "name": "Software Vulnerability Management (SVM)",
     "slug": "software-vulnerability-management-svm",
     "count": 4
-  },
-  {
-    "name": "Software Engineering Models and Methods",
-    "slug": "software-engineering-models-and-methods",
-    "count": 3
   },
   {
     "name": "Software Engineering for AI (SE4AI)",
@@ -117,6 +117,11 @@
   {
     "name": "Software Architecture Trends (SATrends)",
     "slug": "software-architecture-trends-satrends",
+    "count": 1
+  },
+  {
+    "name": "Software Design",
+    "slug": "software-design",
     "count": 1
   },
   {

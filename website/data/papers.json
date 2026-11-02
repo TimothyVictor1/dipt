@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-10-13T13:45:58.573819+00:00",
-  "count": 28,
+  "generated_at": "2026-10-14T06:11:57.447417+00:00",
+  "count": 30,
   "papers": [
     {
       "id": 942,
@@ -32,7 +32,7 @@
         "software-engineering-for-ai-se4ai",
         "large-language-models-for-code-llm4code"
       ],
-      "share_post": "Capturing and reproducing GPU kernel executions on AMD hardware is notoriously difficult because it demands exact state management and recompilation. Kerncap tackles this by using an LLM-driven traversal to replace rigid ID selection, allowing developers to generate self-contained, editable reproducers for HIP and Triton kernels. This approach significantly reduces the friction in debugging and validating AMD-native software engineering workflows."
+      "share_post": "Imagine spending hours isolating a single GPU kernel for optimization, only to find out that a new tool could do it in seconds. That's the promise of Kerncap, a new automated approach for extracting and isolating kernels on AMD GPUs. For practitioners, this could mean a significant speedup in performance engineering, turning a labor-intensive process into a quick, automated workflow. This tool could be a game-changer for anyone working on GPU optimization. #SoftwareEngineering #AI"
     },
     {
       "id": 946,
@@ -63,7 +63,46 @@
         "large-language-models-for-code-llm4code",
         "agentic-software-engineering-agent"
       ],
-      "share_post": "Managing context in agentic LLMs often feels like a trade-off between accuracy and token cost, but this paper suggests we can optimize both. The TSCG approach introduces deterministic tool-schema compilation to handle few-shot and zero-shot scenarios more efficiently. It is particularly promising for resource-constrained deployments where conservative schema handling significantly boosts performance without bloating the context window. #LLM #SoftwareEngineering"
+      "share_post": "Did you know that small language models can struggle with tool schemas when catalog sizes increase? This paper addresses that by looking at how to restore accuracy for models like Phi-4 14B from 0% to 84.4% when dealing with 20 tools. It's not just about improving performance; it's also about making agentic capabilities accessible without relying on expensive frontier APIs. This could make a real difference for practitioners looking to deploy local small models as functional agents. #AI #SoftwareEngineering"
+    },
+    {
+      "id": 955,
+      "title": "Towards Robust LLM Post-Training: Automatic Failure Management for Reinforcement Fine-Tuning",
+      "abstract": "Reinforcement fine-tuning (RFT) has become a core paradigm for post-training large language models, yet its training process remains highly fragile. Existing efforts mainly improve reliability at the system level or address specific issues in individual subproblems by modifying RFT algorithms. Despite their effectiveness, they largely overlook the problem of failure management at the training-process level. When training goes wrong, practitioners still rely heavily on expert-driven manual inspection and correction, and automatic failure management for RFT remains largely unexplored. In this paper, we take a first step toward systematic failure management for reinforcement fine-tuning. To understand the empirical structure of RFT failures, we first construct RFT-FaultBench, the first benchmark for fine-grained failures in reinforcement fine-tuning, covering 5 fault families, 16 fault types, 779 training runs, 22,549 train-step records, and 1,457,288 trajectory-level records. Based on this benchmark, we conduct a comprehensive empirical study showing that RFT failures are both observable from training dynamics and distinguishable through their empirical fault fingerprints. Building on these findings, we propose RFT-FM, an automatic failure management framework for reinforcement fine-tuning that unifies anomaly detection, failure diagnosis, and auto remediation in a closed loop. Experimental results show that RFT-FaultBench is neither trivial nor saturated: it exhibits clear anomaly structure while still posing substantial challenges, especially under subtle fault settings. Moreover, RFT-FM shows strong capability in detecting, diagnosing, and mitigating RFT failures.",
+      "authors": [
+        "Lingzhe Zhang",
+        "Tong Jia",
+        "Yunpeng Zhai",
+        "Liancheng Fang",
+        "Kening Zheng",
+        "Hongyi Liu",
+        "Xiaosong Huang",
+        "Philip S. Yu",
+        "Ying Li"
+      ],
+      "doi": null,
+      "source": "arxiv",
+      "published_date": "2026-05-06",
+      "score": 6.0,
+      "score_rationale": "This paper offers a solid framework for automatic failure management in reinforcement fine-tuning, which is particularly relevant for teams working with large language models. While it provides clear value by reducing reliance on human experts, its adoption may be limited to specific teams with the necessary expertise and infrastructure. The solution is actionable but not yet universally applicable, hence the score of 6.",
+      "summary_text": "Research Problem:\nThe paper addresses the gap in automatic failure management for reinforcement fine-tuning (RFT), where current methods rely on manual inspection and are not scalable.\n\nMethodology:\nThe work uses a benchmark dataset named RFT-FaultBench to study patterns, structure, and distinguishability of RFT failures, and proposes RFT-FM, a framework for automatic failure management.\n\nKey Findings:\nRFT failures induce stable and structured anomaly signatures that can be systematically detected and diagnosed.\n\nIndustrial Implications:\nPractitioners should care because RFT-FM reduces reliance on human experts for failure management, making the process more scalable and efficient.",
+      "summary": {
+        "research_problem": "The paper addresses the gap in automatic failure management for reinforcement fine-tuning (RFT), where current methods rely on manual inspection and are not scalable.",
+        "methodology": "The work uses a benchmark dataset named RFT-FaultBench to study patterns, structure, and distinguishability of RFT failures, and proposes RFT-FM, a framework for automatic failure management.",
+        "key_findings": "RFT failures induce stable and structured anomaly signatures that can be systematically detected and diagnosed.",
+        "industrial_implications": "Practitioners should care because RFT-FM reduces reliance on human experts for failure management, making the process more scalable and efficient."
+      },
+      "categories": [
+        "AI for Software Engineering (AI4SE)",
+        "Large Language Models for Code (LLM4Code)",
+        "Software Engineering Models and Methods"
+      ],
+      "category_slugs": [
+        "ai-for-software-engineering-ai4se",
+        "large-language-models-for-code-llm4code",
+        "software-engineering-models-and-methods"
+      ],
+      "share_post": ""
     },
     {
       "id": 944,
@@ -97,7 +136,7 @@
         "software-security",
         "ai-for-software-engineering-ai4se"
       ],
-      "share_post": "Static analysis tools for Rust are drowning in false positives, turning safety warnings into background noise that developers eventually ignore. This research uses reinforcement learning to strategically target expensive fuzzing resources, aiming to cut through the noise and preserve trust in the remaining alerts. It is a pragmatic step toward making automated security checks actually useful rather than just noisy. #SoftwareSecurity"
+      "share_post": "In the world of Rust programming, false positives from static analysis tools like Rudra and MirChecker can be a real headache, leading to unnecessary developer fatigue and manual review. This paper takes on that problem, showing how reinforcement learning can mitigate these false positives. In practice, this could mean less warning fatigue for developers working with Rust in safety-critical domains, and better adoption of static analysis tools. #SoftwareEngineering #AIforSE"
     },
     {
       "id": 943,
@@ -132,7 +171,7 @@
         "software-engineering-for-blockchain",
         "empirical-software-engineering"
       ],
-      "share_post": "It is striking how firmware update packages for ASIC cryptocurrency miners expose enough sensitive operational data to significantly lower the barrier for attackers. This research bridges a critical gap by linking those firmware artifacts directly to concrete attacker capabilities and economic impact, showing that you don’t need physical access to the miner to exploit its vulnerabilities. For practitioners in software security and blockchain engineering, it highlights a substantial attack surface that demands closer scrutiny during development and deployment. #SoftwareSecurity"
+      "share_post": "Did you know that ASIC cryptocurrency miners have a significant security flaw in their firmware distribution mechanisms? This paper delves into how these vulnerabilities can be exploited to compromise miners on a large scale. It's a stark reminder that the firmware update packages themselves can be a major attack surface, allowing attackers to gain detailed knowledge and exploit paths without even needing the hardware. This really underscores the need to secure the firmware distribution lifecycle. #softwaresecurity"
     },
     {
       "id": 939,
@@ -445,6 +484,37 @@
         "empirical-software-engineering"
       ],
       "share_post": "I came across this paper on Search-Based Software Engineering and Feature Models. It explores how these two areas can work together to tackle complex software engineering problems. Practitioners might find it useful to understand how integrating these techniques can lead to more efficient solutions. #softwareengineering"
+    },
+    {
+      "id": 954,
+      "title": "When Context Hurts: The Crossover Effect of Knowledge Transfer on Multi-Agent Design Exploration",
+      "abstract": "The prevailing assumption in agent orchestration is that more context is better. We test this on multi-agent software design across 10 tasks, 7 context-injection conditions, and over 2,700 runs, and find a crossover effect: the same artifact type improves design exploration on some tasks (up to 20$\\times$ tradeoff coverage) and actively degrades it on others (up to 46% reduction). On several tasks, an irrelevant document performs as well as or better than every relevant artifact. The direction is predicted by a single measurable variable--baseline exploration without context--with Pearson $r = -0.82$ ($p < 0.001$). Probing the mechanism by manipulating convergence pressure through prompt design reveals two distinct regimes: convergence driven by training data priors (natural) responds to artifact disruption, while convergence driven by explicit instructions (induced) does not. The implication is that context injection should be conditional, not universal: one no-context trial is a cheap diagnostic that predicts whether knowledge artifacts will help or hurt a given task.",
+      "authors": [
+        "Saranyan Vigraham"
+      ],
+      "doi": null,
+      "source": "arxiv",
+      "published_date": "2026-05-05",
+      "score": 6.0,
+      "score_rationale": "This paper offers solid, actionable insights for teams working with multi-agent systems and LLMs, particularly in understanding the dual impact of context on convergent and divergent tasks. While the findings are valuable and could lead to changes in system design, adoption may be slower for teams not yet engaged with such advanced architectures. The paper's relevance is high for specific use cases but doesn't yet warrant a higher score due to its targeted applicability.",
+      "summary_text": "Research Problem:\nThe paper addresses the gap in understanding how context and performance in large language models (LLMs) affect multi-agent design exploration and convergence, extending findings from single-model question answering to multi-agent design.\n\nMethodology:\nThe experiment consists of three phases: a baseline survey, a transfer experiment, and a convergence manipulation study. Each phase uses agent teams with Claude Sonnet 4, running 20 independent trials per task and condition.\n\nKey Findings:\nThe study finds a crossover effect where context improves performance in convergent tasks but degrades it in divergent tasks. Anchoring bias is observed, where initial or salient information disproportionately influences agents' decisions.\n\nIndustrial Implications:\nPractitioners should care because the research reveals that while context can help in some design tasks by narrowing the search space, it can also hinder exploration in others by anchoring agents to specific solutions, affecting the overall design space exploration quality.",
+      "summary": {
+        "research_problem": "The paper addresses the gap in understanding how context and performance in large language models (LLMs) affect multi-agent design exploration and convergence, extending findings from single-model question answering to multi-agent design.",
+        "methodology": "The experiment consists of three phases: a baseline survey, a transfer experiment, and a convergence manipulation study. Each phase uses agent teams with Claude Sonnet 4, running 20 independent trials per task and condition.",
+        "key_findings": "The study finds a crossover effect where context improves performance in convergent tasks but degrades it in divergent tasks. Anchoring bias is observed, where initial or salient information disproportionately influences agents' decisions.",
+        "industrial_implications": "Practitioners should care because the research reveals that while context can help in some design tasks by narrowing the search space, it can also hinder exploration in others by anchoring agents to specific solutions, affecting the overall design space exploration quality."
+      },
+      "categories": [
+        "AI for Software Engineering (AI4SE)",
+        "Software Design",
+        "Large Language Models for Code (LLM4Code)"
+      ],
+      "category_slugs": [
+        "ai-for-software-engineering-ai4se",
+        "software-design",
+        "large-language-models-for-code-llm4code"
+      ],
+      "share_post": ""
     },
     {
       "id": 953,

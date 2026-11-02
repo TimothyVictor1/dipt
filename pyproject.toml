@@ -48,6 +48,9 @@ ignore = [
 # `_tidy` strips typographic quotes from model output, so the characters
 # themselves have to appear in the source.
 "dipt/share_store.py" = ["RUF001"]
+# The dossier and deck generators carry presentation copy: en dashes, curly
+# quotes and a Greek alpha are deliberate typography, not look-alike typos.
+"docs/*.py" = ["RUF001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
