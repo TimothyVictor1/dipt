@@ -1,0 +1,179 @@
+# Runbook
+
+Day-to-day operation of DIPT, and what to do when something goes wrong. For
+first-time setup see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+Commands run from the project folder on the research machine.
+
+## Daily
+
+Nothing, if the schedule is on. Once a week or so, open the dashboard and look
+at three views:
+
+- **Stage health.** Any `failed` rows? The latest failure is shown with its
+  error. One failure is usually a model or network hiccup that the next cycle
+  recovers from. The same stage failing every cycle needs attention.
+- **QA queue.** Papers QA could not fix, and papers flagged at parse time for
+  text aimed at an AI reviewer. A flagged paper is not approved until someone
+  marks the flag resolved, so these hold papers back.
+- **Feedback.** New reader feedback, with a proposed category. Mark each one
+  actioned or dismissed once dealt with.
+
+## Common tasks
+
+### Ingest a large batch of papers
+
+Dashboard, Run pipeline, stage `batch`, set the number of papers and how many
+days back, Start. Or:
+
+```
+python -m dipt.pipeline batch 500 --days 60
+```
+
+The schedule then works through it between fetches. Pipeline status shows
+each batch's progress, an estimate from measured speed, and its best papers.
+
+### Run one stage by hand
+
+Dashboard, Run pipeline. Or `python -m dipt.pipeline <stage> 5`. Use a small
+number first; each paper takes seconds to minutes. Only one run can go at a
+time, including scheduled cycles.
+
+### Change the model a stage uses
+
+Dashboard, Settings, Models. The change applies from the next run and needs no
+code change. Check two things first:
+
+- The model is installed, or can be downloaded; the dashboard offers to.
+- QA and TRL stay on a different vendor from the models whose work they check.
+  See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### Edit a prompt or rubric
+
+Dashboard, Settings, Prompts. Keep every `{placeholder}` the default prompt
+has; the editor refuses to save one that drops a required placeholder. If you
+change the TRL level definitions, also raise `RUBRIC_VERSION` in
+`dipt/agents/trl_agent.py`, because assessments under different definitions
+are not comparable.
+
+### Restore a paper the selection excluded
+
+Dashboard, Selection and scores, find the paper under Excluded papers, choose
+your grade, Restore. Your decision is recorded as a human override alongside
+the model's, and the paper continues to categorisation on the next run.
+
+### Re-summarise papers
+
+`python -m scripts.rescore --ids 12,34` rewinds papers to be scored again. To
+summarise again, set their status back to `categorised` in the database; the
+previous summary is kept in `dipt_app.summary_runs`.
+
+### Publish the website now
+
+```
+python -m dipt.site_export
+python -m dipt.site_publish
+```
+
+### Change the dashboard password
+
+`python -m scripts.set_dashboard_password`, then restart the dashboard (or
+sign out and in again after the sign-in task restarts it).
+
+### Back up the database
+
+```
+"C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" -U dipt_user -d dipt --no-owner -f backups\dipt-YYYYMMDD.sql
+```
+
+Take one before any migration. `backups\` is ignored by git; copy important
+backups somewhere off the machine.
+
+## When something goes wrong
+
+### A stage fails every cycle
+
+Open Stage health and read the latest failure.
+
+| Error | Likely cause | Do this |
+|---|---|---|
+| `StageFailed: ... is Ollama running?` | Every paper failed; usually Ollama is down | Check Ollama is running (`ollama ps`); restart the Ollama app |
+| `LLMRequestError ... timed out` | A model took too long to load or answer | See "A model never finishes loading" below |
+| `RepositoryError` | Database unreachable or a constraint | Check the PostgreSQL service is running |
+| `PublishError ... NETLIFY_API_TOKEN` | Token expired or revoked | Create a new token, update `.env` |
+| `PublishError ... npm was not found` | Node.js missing | `winget install OpenJS.NodeJS.LTS` |
+
+A failed stage leaves its papers where they were. Nothing is lost; the next
+cycle tries again.
+
+### A model never finishes loading
+
+Symptom: a stage sits for 15 minutes, then times out; Ollama's log
+(`%LOCALAPPDATA%\Ollama\server.log`) shows "loading model" with no "loaded
+runners" line after it, and `ollama ps` does not list the model.
+
+Measured on this machine with Ollama 0.40.16: a 70B model loads in under a
+minute when it is the only model loaded, but stalls indefinitely if another
+model is already resident, even when Ollama reports that both fit. The
+client therefore unloads every other model before loading the one it needs.
+If you see this anyway:
+
+1. Check nothing else is using Ollama, such as a second pipeline run or a chat
+   window.
+2. Unload everything: `ollama stop <model>` for each model in `ollama ps`.
+3. Run the stage again with a small number.
+
+If it persists after an Ollama upgrade, test a load on its own:
+`ollama run llama3.1:70b "say ready"`. If that alone takes more than a few
+minutes, the problem is Ollama or the GPU driver, not DIPT.
+
+### The dashboard does not open remotely
+
+1. On the research machine, open `http://127.0.0.1:8501`. If that fails, the
+   dashboard is not running: start the "DIPT Dashboard" task, or run
+   `streamlit run dashboard\app.py`, and read `runs\dashboard.log`.
+2. If it works locally, check Tailscale: `tailscale status` on the machine,
+   and that the phone or laptop is signed in to the same tailnet.
+   `tailscale serve status` should show port 8501.
+3. "No dashboard password is set": run
+   `python -m scripts.set_dashboard_password` and restart the dashboard.
+4. "Too many wrong attempts": wait fifteen minutes, or restart the dashboard.
+
+### The schedule says ON but the daemon is stopped
+
+The machine restarted and the sign-in tasks are not installed, or the starter
+gave up waiting for Ollama or PostgreSQL. Read `runs\start_scheduler.log`. In
+the dashboard, Schedule, choose Enable / restart. To make it automatic, see
+DEPLOYMENT.md section 3.
+
+### The website is out of date
+
+Check the `export` and `publish` rows in Stage health. `publish` shows `empty`
+when Netlify is not configured on this machine. Publish by hand with the two
+commands above.
+
+### Website feedback is not arriving
+
+1. In Netlify, Forms: is there a form called `paper-feedback` with
+   submissions? If there is no form, form detection is off; turn it on and
+   publish again.
+2. If submissions are in Netlify but not in the dashboard, run the `feedback`
+   stage by hand and read its output. A refused token says so.
+
+### The backlog is not shrinking
+
+Pipeline status shows the counts per status. Papers at `scored` with an open
+QA flag wait for a person in the QA queue; nothing processes them until the
+flag is resolved. Everything else should move each cycle. If the daemon logs
+"backlog did not shrink", a stage is failing every time: see Stage health.
+
+## Where things are logged
+
+| What | Where |
+|---|---|
+| Each run, manual or scheduled | `runs\<timestamp>-<stage>.log`, and the dashboard |
+| The schedule daemon | `runs\_daemon.log` |
+| Sign-in tasks | `runs\dashboard.log`, `runs\start_scheduler.log` |
+| Every stage execution | `dipt_app.stage_runs`, shown in Stage health |
+| How each judgement was made | `config\provenance\*.jsonl` |
+| Ollama | `%LOCALAPPDATA%\Ollama\server.log` |

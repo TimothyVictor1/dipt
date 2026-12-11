@@ -1,0 +1,92 @@
+# Changelog
+
+## December 2026: handover release
+
+Changes made after the final review with Tony and Michael, on branch
+`pre-handover-improvements`.
+
+### Selection
+
+- A graded Software Engineering classifier runs on the full text after parse
+  and grades each paper core SE, SE-adjacent, general computer science or not
+  SE. Papers below the threshold are excluded with their reason, never
+  deleted, and can be restored from the dashboard. Every judgement is kept.
+- The OpenAlex source, filtered to 14 verified SE journals, had produced no
+  approved paper, because 127 of its papers were stored without a PDF link.
+  Link coverage rose from 33% to 100% against the live API, and journal papers
+  stuck without a PDF fell from 146 to 22.
+- Papers already stored from another source, usually a preprint and its
+  journal version, are refused at insert. Five existing pairs were marked.
+
+### Summaries
+
+- Long papers are split into sections, each section is digested, and the
+  notes are combined into the same four-part summary. The median paper is now
+  summarised from 84% of its text instead of 32%; the reference list is
+  skipped. Coverage is recorded for every summary.
+- A summary missing any of its four sections is refused.
+
+### Scores
+
+- Technology Readiness Level, 1 to 9, with quoted evidence, assessed separately
+  from the relevance score and stored in its own table.
+- The website and dashboard compare the two scores: rank correlation, labelled
+  indicative below 30 papers, and the papers where they disagree most.
+
+### Volume
+
+- A `batch` stage ingests a large window of papers and tags them, with
+  progress, an estimate from measured speed, and a ranking within the batch.
+- The schedule keeps processing a backlog between fetches after a rest, and
+  stops if a cycle makes no progress.
+
+### Website
+
+- Every summarised paper is published with its review state, both scores, its
+  selection grade and its summary coverage. New pages: Scores, Selection, and
+  How it works.
+- A feedback form on every paper, through Netlify Forms. The machine imports
+  submissions, and a local model proposes a category for each, without any
+  ability to change papers or scores.
+- The machine builds the site and uploads it to Netlify after every cycle.
+
+### Stability
+
+- A failed stage no longer stops the rest of the cycle or the site export.
+  Every stage, scheduled or manual, is recorded in `stage_runs`.
+- Transport errors from the model server, including timeouts during a model
+  load, are retried instead of crashing a cycle.
+- Model loading has its own timeout, separate from generation.
+- Only one model is loaded at a time. With Ollama 0.40, loading a 70B model
+  while another was resident stalled indefinitely.
+- The schedule resumes after a reboot through two sign-in tasks.
+
+### Security
+
+- The dashboard requires a password (salted scrypt hash, lockout after
+  repeated failures), fails closed without one, and listens on the machine
+  only; remote access is through Tailscale.
+- Paper text aimed at AI reviewers is flagged for a person.
+- The configuration template no longer carries a real password.
+
+### Data
+
+- New tables live in a `dipt_app` schema owned by the application role, so no
+  database superuser is needed. Migration 001 is superseded by 002.
+
+## October 2026
+
+Four-vendor model assignment measured across eight models; reproducible,
+seeded judgements with provenance records; head-and-tail reading of papers;
+public site rebuilt on the OpenAlex design language; correctness fixes from a
+full audit.
+
+## September 2026
+
+Summarisation, scoring and QA agents; pipeline orchestration and streaming;
+operator dashboard; automated scheduler; static site; per-paper share posts;
+per-stage model overrides; on-demand model downloads.
+
+## June 2026
+
+First pipeline: fetch, parse and categorise agents.
