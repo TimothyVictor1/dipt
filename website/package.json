@@ -2,24 +2,19 @@
   "name": "dipt-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Static public site for DIPT: approved SE research, summarised and scored.",
+  "description": "Static public site for DIPT: Software Engineering research, summarised and scored twice.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
     "fuse.js": "7.0.0",
-    "next": "14.2.35",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
-  },
-  "devDependencies": {
-    "eslint": "8.57.0",
-    "eslint-config-next": "14.2.35"
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "engines": {
-    "node": ">=20 <23"
+    "node": ">=20.9 <23"
   }
 }

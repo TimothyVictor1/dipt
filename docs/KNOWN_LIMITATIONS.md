@@ -109,5 +109,10 @@ HANDOVER.md.
 accounts and no record of who did what. Tailscale limits who can reach it at
 all.
 
+**The website runs no server code.** It is a static export served as plain
+files, so server-side vulnerabilities in Next.js do not reach it. It is on
+Next.js 16.5.1 and `npm audit` reports no known vulnerabilities as of December
+2026; run the audit again after any dependency change.
+
 **Text aimed at AI reviewers is flagged, not blocked**, and the detector uses
 a deliberately narrow set of phrases. New wording would not be caught.
