@@ -419,13 +419,25 @@ class PaperRepository:
             PaperStatus.SUMMARISED.value,
             PaperStatus.SCORED.value,
         ]
+        # A scored paper with an open QA flag is held back from QA until a
+        # person resolves the flag, so no stage can pick it up. Counting it
+        # would make the backlog look stuck whenever only flagged papers are
+        # left, and the daemon would mistake waiting for a human for failure.
+        sql = """
+            SELECT COUNT(*) FROM papers p
+            WHERE p.status = ANY(%s)
+              AND NOT (
+                  p.status = %s
+                  AND EXISTS (
+                      SELECT 1 FROM qa_flags q
+                      WHERE q.paper_id = p.id AND q.resolved = FALSE
+                  )
+              )
+        """
         try:
             with self._pool.connection() as conn:
                 with conn.cursor() as cur:
-                    cur.execute(
-                        "SELECT COUNT(*) FROM papers WHERE status = ANY(%s)",
-                        (waiting,),
-                    )
+                    cur.execute(sql, (waiting, PaperStatus.SCORED.value))
                     return int(cur.fetchone()[0])
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to count the backlog: {exc}") from exc
