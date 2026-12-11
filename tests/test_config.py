@@ -61,3 +61,28 @@ def test_fetch_days_back_out_of_range_is_rejected() -> None:
     """A fetch window outside the allowed range must fail validation."""
     with pytest.raises(ValidationError):
         Settings(db_password="x", fetch_days_back=0)  # type: ignore[call-arg]
+
+
+def test_env_example_lists_exactly_the_settings() -> None:
+    """The template the next person copies must not drift from the settings."""
+    from pathlib import Path
+
+    from dotenv import dotenv_values
+
+    from dipt.config import Settings
+
+    template = Path(__file__).resolve().parents[1] / ".env.example"
+    keys = {key.lower() for key in dotenv_values(template)}
+    assert keys == set(Settings.model_fields)
+
+
+def test_env_example_holds_no_real_secrets() -> None:
+    """The repository is public, so the template must only carry placeholders."""
+    from pathlib import Path
+
+    from dotenv import dotenv_values
+
+    values = dotenv_values(Path(__file__).resolve().parents[1] / ".env.example")
+    assert values["DB_PASSWORD"] == "change-me"
+    for key in ("NETLIFY_API_TOKEN", "DASHBOARD_PASSWORD_HASH", "CORE_API_KEY"):
+        assert not values[key], f"{key} must be empty in the template"
