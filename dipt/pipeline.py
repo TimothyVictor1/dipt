@@ -27,6 +27,7 @@ moving to the next paper, so approved papers start appearing much sooner.
 from __future__ import annotations
 
 import argparse
+from datetime import UTC, datetime, timedelta
 from dataclasses import dataclass
 import logging
 import sys
@@ -264,6 +265,40 @@ class Pipeline:
         summary = agent.run(limit=limit)
         logger.info("Fetch summary: %d papers saved", summary.total_saved)
         return summary.total_saved
+
+    def batch(self, size: int | None, days_back: int | None = None) -> int:
+        """Ingest a large batch of new papers and tag them for tracking.
+
+        The batch is then worked through by ordinary cycles over the following
+        days. Tagging is what makes progress, the time estimate and ranking
+        within the batch possible.
+
+        Only one run executes at a time, so every paper id above the highest
+        id read before the fetch belongs to this batch.
+
+        Args:
+            size: Maximum number of new papers to save. ``None`` means every
+                paper in the window.
+            days_back: How far back to look. Defaults to ``FETCH_DAYS_BACK``.
+
+        Returns:
+            The number of papers tagged into the batch.
+        """
+        window = days_back or self._settings.fetch_days_back
+        today = datetime.now(UTC).date()
+        label = f"batch-{datetime.now(UTC):%Y%m%d-%H%M%S}"
+        batch_id = self._repo.create_batch(
+            label=label,
+            target_size=size,
+            from_date=today - timedelta(days=window),
+            to_date=today,
+            notes=f"{window}-day window",
+        )
+        before = self._repo.max_paper_id()
+        self.fetch(days_back=window, limit=size)
+        tagged = self._repo.tag_new_papers(batch_id, before)
+        logger.info("Batch %s: %d new paper(s) tagged", label, tagged)
+        return tagged
 
     def parse(self, limit: int | None) -> StageResult:
         """Run the parser agent.
@@ -550,6 +585,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "stage",
         choices=[
+            "batch",
             "fetch",
             "parse",
             "select",
@@ -566,6 +602,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         help="Pipeline stage to run",
     )
     parser.add_argument(
+        "--days",
+        type=int,
+        default=None,
+        help="Look-back window in days, for 'fetch' and 'batch'",
+    )
+    parser.add_argument(
         "limit",
         nargs="?",
         type=int,
@@ -578,23 +620,94 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _run_stage(pipeline: Pipeline, stage: str, limit: int | None) -> None:
+#: The model stage each CLI stage calls, for the stage_runs record.
+_STAGE_MODEL: dict[str, str] = {
+    "batch": "quality_gate",
+    "fetch": "quality_gate",
+    "select": "selection",
+    "categorise": "categorisation",
+    "summarise": "summarisation",
+    "score": "scoring",
+    "qa": "qa",
+    "trl": "trl",
+    "feedback": "feedback",
+    "promote": "promote",
+}
+
+
+def _run_recorded(
+    pipeline: Pipeline, stage: str, limit: int | None, days: int | None
+) -> None:
+    """Run a CLI stage and record it in ``stage_runs`` like a scheduled one.
+
+    Manual runs from the dashboard or the command line used to leave no trace
+    in ``stage_runs``, so the Stage health view missed them and measured speed
+    learned only from scheduled cycles. ``all`` and ``stream`` span several
+    stages and are recorded as one row under their own name.
+
+    Args:
+        pipeline: The wired pipeline.
+        stage: The stage name from the CLI.
+        limit: Optional per-stage paper cap.
+        days: Optional look-back window.
+
+    Raises:
+        DIPTError: Re-raised after recording, so the exit code stays honest.
+    """
+    repo = pipeline.repository
+    model_stage = _STAGE_MODEL.get(stage)
+    model = pipeline.model_for(model_stage) if model_stage else None
+    run_id = repo.start_stage_run(stage, model)
+    try:
+        result = _run_stage(pipeline, stage, limit, days)
+    except Exception as exc:
+        repo.finish_stage_run(
+            run_id,
+            "failed",
+            error_class=type(exc).__name__,
+            error_detail=str(exc),
+        )
+        raise
+    if isinstance(result, StageResult):
+        attempted, succeeded = result.attempted, result.succeeded
+    elif isinstance(result, int):
+        attempted = succeeded = result
+    else:
+        attempted = succeeded = 0
+    repo.finish_stage_run(
+        run_id,
+        "ok" if attempted else "empty",
+        attempted=attempted,
+        succeeded=succeeded,
+    )
+
+
+def _run_stage(
+    pipeline: Pipeline, stage: str, limit: int | None, days: int | None = None
+) -> object:
     """Dispatch a single CLI stage to the pipeline.
 
     Args:
         pipeline: The wired pipeline.
         stage: The stage name from the CLI.
         limit: Optional per-stage paper cap.
+        days: Optional look-back window for 'fetch' and 'batch'.
+
+    Returns:
+        Whatever the stage reports: a :class:`StageResult`, a paper count, or
+        ``None`` for the multi-stage modes.
     """
+    if stage == "batch":
+        return pipeline.batch(limit, days_back=days)
     if stage == "stream":
         pipeline.stream(limit)
-        return
+        return None
     if stage == "all":
         pipeline.run_all(limit)
-        return
+        return None
 
-    {
-        "fetch": lambda: pipeline.fetch(limit=limit),
+    return {
+        "fetch": lambda: pipeline.fetch(days_back=days, limit=limit),
         "parse": lambda: pipeline.parse(limit),
         "select": lambda: pipeline.select(limit),
         "categorise": lambda: pipeline.categorise(limit),
@@ -635,7 +748,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        _run_stage(pipeline, args.stage, args.limit)
+        _run_recorded(pipeline, args.stage, args.limit, args.days)
     except DIPTError:
         logger.exception("Pipeline stage '%s' failed", args.stage)
         return 1

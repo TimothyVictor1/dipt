@@ -4,6 +4,9 @@ Run from the project root with:
 
     streamlit run dashboard/app.py
 
+The dashboard asks for a password before anything else is rendered. Set it
+once with ``python -m scripts.set_dashboard_password``.
+
 Views, chosen from the sidebar:
 
 * Run pipeline   - start fetch / parse / categorise / summarise / score / qa /
@@ -13,8 +16,12 @@ Views, chosen from the sidebar:
                    default 24), set a per-cycle paper cap, kick a one-off
                    cycle, and watch the daemon.
 * Pipeline status - paper counts per lifecycle stage and recent runs.
+* Stage health   - every stage execution with its outcome, and measured speed.
 * Paper browser  - filter papers and inspect categories, summary, and score.
+* Selection and scores - selection grades, excluded papers with a human
+                   override, the two-score comparison, summary coverage.
 * QA queue       - review and clear papers the QA agent escalated.
+* Feedback       - read website and dashboard feedback, and add your own.
 * Settings       - manage the category list, the model each stage uses, and
                    the agent prompts, no code change required.
 
@@ -42,6 +49,8 @@ from dashboard.data import (
     model_is_installed,
 )
 from dipt import model_store, prompt_store
+from dipt.auth import Lockout, verify_password
+from dipt.config import get_settings
 from dipt.exceptions import DIPTError, ModelPullError
 
 st.set_page_config(page_title="DIPT dashboard", page_icon="📄", layout="wide")
@@ -95,26 +104,79 @@ def _bars(pairs) -> None:
 
 
 # ── Run pipeline ──────────────────────────────────────────────────────────
-_STAGE_HELP: dict[str, str] = {
-    "fetch": "Pull new open-access SE papers from the 7 sources. The cap "
-    "limits how many NEW papers are saved this run.",
-    "parse": "Download each fetched paper's PDF and extract its text.",
-    "categorise": "Assign 1-3 of the 47 SE categories (llama3.1:70b, "
-    "~30-60 s/paper).",
-    "summarise": "Four-part structured summary (qwen2.5-coder:32b, "
-    "~30-90 s/paper).",
-    "score": "Industrial-relevance score 1-10 with rationale "
-    "(deepseek-r1:70b, ~2-3 min/paper).",
-    "qa": "Consistency check: auto-fix, then escalate to the QA queue "
-    "(llama3.1:70b, ~20-90 s/paper).",
-    "promote": "Draft a short, first-person LinkedIn / X post for each "
-    "approved paper that does not have one yet (qwen2.5-coder:32b, "
-    "~15-30 s/paper). Shown on the public site with Share buttons.",
-    "all": "fetch -> parse -> categorise -> summarise -> score -> qa -> "
-    "promote in one go. The cap applies to every stage.",
-    "stream": "Carry each categorised paper through summarise -> score -> qa "
-    "one at a time, so approvals appear sooner.",
+#: What each stage does, and which model stage it uses (None for no model).
+#: Model names are looked up live in _stage_help, so this text never goes
+#: stale when a model is changed in Settings.
+_STAGE_HELP: dict[str, tuple[str, str | None]] = {
+    "batch": (
+        "Ingest a large batch of new papers in one go and tag them, so the "
+        "schedule can work through them over the next days with progress and "
+        "an estimate shown under Pipeline status. The cap is how many new "
+        "papers to save.",
+        "quality_gate",
+    ),
+    "fetch": (
+        "Pull new papers from arXiv cs.SE and 14 open-access SE journals via "
+        "OpenAlex. The cap limits how many NEW papers are saved this run.",
+        "quality_gate",
+    ),
+    "parse": ("Download each fetched paper's PDF and extract its text.", None),
+    "select": (
+        "Grade each parsed paper on how close it sits to Software "
+        "Engineering. Kept papers move on; the rest are excluded with a "
+        "recorded reason, never deleted.",
+        "selection",
+    ),
+    "categorise": ("Assign 1 to 3 SE categories to each selected paper.", "categorisation"),
+    "summarise": (
+        "Four-part summary. Long papers are read section by section, then "
+        "combined, so the middle of the paper is not lost.",
+        "summarisation",
+    ),
+    "score": ("Industrial relevance, 1 to 10, with a rationale.", "scoring"),
+    "qa": (
+        "Consistency check: auto-fix, then escalate to the QA queue.",
+        "qa",
+    ),
+    "trl": (
+        "Technology Readiness Level, 1 to 9, with quoted evidence. Written "
+        "to its own table; never touches the relevance score.",
+        "trl",
+    ),
+    "feedback": (
+        "Import new website feedback from Netlify, then propose a category "
+        "for each new item. Proposes only.",
+        "feedback",
+    ),
+    "promote": (
+        "Draft a short first-person post for each approved paper that does "
+        "not have one yet.",
+        "promote",
+    ),
+    "all": (
+        "fetch, parse, select, categorise, summarise, score, qa, trl and "
+        "promote in one go. The cap applies to every stage.",
+        None,
+    ),
+    "stream": (
+        "Carry each categorised paper through summarise, score and qa one at "
+        "a time, so approvals appear sooner.",
+        None,
+    ),
 }
+
+
+def _current_model(model_stage: str) -> str:
+    """Return the model a stage will use right now, override first."""
+    return model_store.get(model_stage) or env_default_model(model_stage)
+
+
+def _stage_help(stage: str) -> str:
+    """Return the help line for a stage, naming its current model."""
+    text, model_stage = _STAGE_HELP.get(stage, ("", None))
+    if model_stage:
+        text += f" Model: `{_current_model(model_stage)}`."
+    return text
 
 
 def _fmt_duration(seconds: float) -> str:
@@ -165,12 +227,19 @@ def view_run_pipeline() -> None:
     limit = col2.number_input(
         cap_label, min_value=1, max_value=1000, value=5, step=1
     )
-    st.caption(_STAGE_HELP[stage])
+    days = None
+    if stage in ("fetch", "batch"):
+        days = st.number_input(
+            "Look back how many days", min_value=1, max_value=365, value=30, step=1
+        )
+    st.caption(_stage_help(stage))
 
     start_col, refresh_col = st.columns([1, 1])
     if start_col.button("Start run", type="primary", disabled=active is not None):
         try:
-            started = runner.start_run(stage, int(limit))
+            started = runner.start_run(
+                stage, int(limit), days=int(days) if days else None
+            )
         except runner.RunnerBusy as exc:
             st.warning(f"Cannot start: {exc}.")
         except (ValueError, OSError) as exc:
@@ -279,11 +348,29 @@ def view_schedule() -> None:
     )
     limit = int(cap) or None
 
+    rest = st.number_input(
+        "Rest between processing cycles while papers are waiting (minutes, "
+        "0 = off)",
+        min_value=0,
+        max_value=schedule.MAX_REST_MINUTES,
+        value=int(schedule.rest_minutes()),
+        step=5,
+        help=(
+            "After a cycle, if papers are still waiting, the schedule rests "
+            "this long and runs another cycle without fetching. A large batch "
+            "is then worked through over hours instead of one capped cycle a "
+            "day. New papers are still fetched once per interval. If a cycle "
+            "makes no progress, the schedule stops draining and waits for the "
+            "interval, so a broken stage cannot make it spin."
+        ),
+    )
+
     b1, b2, b3 = st.columns(3)
     if b1.button(
         "Enable / restart" if not stat.daemon_running else "Apply changes",
         type="primary",
     ):
+        schedule.set_rest_minutes(int(rest))
         schedule.enable(int(hours), limit)
         st.success(
             f"Schedule on: every {int(hours)} h, "
@@ -378,12 +465,14 @@ def view_pipeline_status() -> None:
     else:
         st.info("No papers in the database yet.")
 
+    _batches_section(repo)
+
     st.subheader("Recent pipeline runs")
     if not repo.support_tables_present():
         st.caption(
             "The fetch-log table is not installed. Apply "
-            "migrations/001_support_tables.sql as the database owner to record "
-            "scheduled runs here."
+            "migrations/002_dipt_app_schema.sql (the application role can do "
+            "this itself) to record scheduled runs here."
         )
         return
     try:
@@ -401,6 +490,55 @@ def view_pipeline_status() -> None:
             ("status", "Status"),
         ],
     )
+
+
+def _batches_section(repo) -> None:
+    """Show each ingested batch: progress, an estimate, and its best papers."""
+    from dipt.batches import describe, estimate
+
+    st.subheader("Batches")
+    try:
+        batches = repo.batch_progress()
+        speed = repo.stage_throughput()
+    except DIPTError as exc:
+        st.warning(f"Could not load batches: {exc}")
+        return
+    if not batches:
+        st.caption(
+            "No batch ingested yet. Start one from Run pipeline with the "
+            "'batch' stage; the cap is how many new papers to save."
+        )
+        return
+    for batch in batches[:10]:
+        done = sum(
+            count
+            for status, count in batch["by_status"].items()
+            if status in ("approved", "excluded", "rejected", "no_text")
+        )
+        with st.container(border=True):
+            st.markdown(
+                f"**{batch['label']}** · {batch['total']} papers · "
+                f"window {batch['from_date']} to {batch['to_date']}"
+            )
+            if batch["total"]:
+                st.progress(done / batch["total"], text=f"{done} of {batch['total']} finished")
+            st.caption(describe(estimate(batch["by_status"], speed)))
+            with st.expander("Status breakdown and top papers in this batch"):
+                _bars(sorted(batch["by_status"].items(), key=lambda kv: -kv[1]))
+                try:
+                    ranked = repo.batch_ranking(batch["id"], limit=10)
+                except DIPTError:
+                    ranked = []
+                _table(
+                    ranked,
+                    [
+                        ("id", "Paper"),
+                        ("title", "Title"),
+                        ("relevance_score", "Relevance"),
+                        ("trl", "TRL"),
+                        ("status", "Status"),
+                    ],
+                )
 
 
 # ── Paper browser ─────────────────────────────────────────────────────────
@@ -542,6 +680,285 @@ def view_qa_queue() -> None:
                 else:
                     st.success("Flag resolved. It will clear on the next run.")
                     st.rerun()
+
+
+# ── Feedback ──────────────────────────────────────────────────────────────
+_RATING_LABELS: dict[str, str] = {
+    "relevant": "Relevant to SE",
+    "not_relevant": "Should not be listed",
+    "summary_wrong": "Summary wrong",
+    "score_wrong": "Score looks wrong",
+    "other": "Other",
+}
+
+
+def view_feedback() -> None:
+    """Read feedback from the website and the dashboard, and add new feedback."""
+    st.header("Feedback")
+    repo = _repo()
+
+    st.caption(
+        "Website feedback is imported from Netlify on every scheduled cycle, "
+        "or run the 'feedback' stage to import now. The category is a local "
+        "model's proposal only; it changes nothing by itself."
+    )
+
+    with st.expander("Add feedback on a paper"):
+        with st.form("add_feedback", clear_on_submit=True):
+            paper_id = st.number_input("Paper id", min_value=1, step=1)
+            rating = st.selectbox(
+                "About", list(_RATING_LABELS), format_func=_RATING_LABELS.get
+            )
+            comment = st.text_area("Comment", max_chars=2000)
+            submitted = st.form_submit_button("Save feedback")
+        if submitted:
+            from dipt.feedback import FeedbackRejected, clean_feedback
+
+            try:
+                if int(paper_id) not in repo.known_paper_ids():
+                    st.error(f"There is no paper {int(paper_id)}.")
+                else:
+                    record = clean_feedback(paper_id, rating, comment)
+                    repo.save_feedback(record, source="dashboard")
+                    st.success("Saved.")
+            except (FeedbackRejected, DIPTError) as exc:
+                st.error(f"Could not save: {exc}")
+
+    status = st.radio(
+        "Show",
+        ["new", "reviewed", "actioned", "dismissed", "all"],
+        horizontal=True,
+    )
+    try:
+        items = repo.list_feedback(status=None if status == "all" else status)
+    except DIPTError as exc:
+        st.error(f"Could not load feedback: {exc}")
+        return
+    if not items:
+        st.info("No feedback in this state.")
+        return
+
+    for item in items:
+        with st.container(border=True):
+            st.markdown(
+                f"**Paper {item['paper_id']}**: {item['title']}  \n"
+                f"{_RATING_LABELS.get(item['rating'], item['rating'] or '')} · "
+                f"{item['source']} · {item['submitted_at']:%Y-%m-%d %H:%M} · "
+                f"`{item['status']}`"
+            )
+            if item["comment"]:
+                # Shown as plain text, never rendered as Markdown: it was
+                # written by a member of the public.
+                st.text(item["comment"])
+            if item["submitter_name"]:
+                st.caption(f"From: {item['submitter_name']}")
+            if item["classification"]:
+                st.caption(
+                    f"Proposed: {item['classification']}. "
+                    f"{item['review_summary'] or ''}"
+                )
+            left, right, _ = st.columns([1, 1, 4])
+            for column, new_status, label in (
+                (left, "actioned", "Mark actioned"),
+                (right, "dismissed", "Dismiss"),
+            ):
+                if item["status"] != new_status and column.button(
+                    label, key=f"fb_{new_status}_{item['id']}"
+                ):
+                    try:
+                        repo.set_feedback_status(item["id"], new_status)
+                    except DIPTError as exc:
+                        st.error(f"Could not update: {exc}")
+                    else:
+                        st.rerun()
+
+
+# ── Selection and scores ──────────────────────────────────────────────────
+_GRADES = ("core_se", "se_adjacent", "general_cs", "not_se")
+
+
+def view_selection_scores() -> None:
+    """Show the selection grades, exclusions, and the two-score comparison."""
+    st.header("Selection and scores")
+    repo = _repo()
+
+    st.subheader("Selection grades")
+    try:
+        distribution = repo.selection_distribution()
+    except DIPTError as exc:
+        st.error(f"Could not load selection decisions: {exc}")
+        return
+    _bars([(grade, distribution.get(grade, 0)) for grade in _GRADES])
+
+    st.subheader("Excluded papers")
+    st.caption(
+        "Restoring a paper records your decision as a human override and "
+        "sends it on to categorisation. The model's decision stays on record."
+    )
+    try:
+        excluded = repo.list_excluded_papers()
+    except DIPTError as exc:
+        st.error(f"Could not load excluded papers: {exc}")
+        excluded = []
+    if not excluded:
+        st.caption("No paper has been excluded yet.")
+    for paper in excluded[:100]:
+        with st.container(border=True):
+            st.markdown(f"**Paper {paper['id']}**: {paper['title']}")
+            st.caption(
+                f"{paper['relevance_class']} · {paper['se_extent']} · "
+                f"{paper['model']}"
+            )
+            st.write(paper["reason"] or "")
+            grade_col, button_col = st.columns([2, 1])
+            grade = grade_col.selectbox(
+                "Your grade",
+                ("core_se", "se_adjacent"),
+                key=f"grade_{paper['id']}",
+            )
+            if button_col.button("Restore", key=f"restore_{paper['id']}"):
+                _restore_paper(repo, paper["id"], grade)
+
+    st.subheader("Two scores compared")
+    try:
+        rows = repo.two_score_comparison()
+    except DIPTError as exc:
+        st.error(f"Could not compare scores: {exc}")
+        rows = []
+    if not rows:
+        st.caption("No paper has both a relevance score and a TRL yet.")
+    else:
+        from dipt.site_export import spearman
+
+        rho = spearman(
+            [float(r["relevance_score"]) for r in rows],
+            [float(r["trl"]) for r in rows],
+        )
+        note = " (indicative only, fewer than 30 papers)" if len(rows) < 30 else ""
+        st.markdown(
+            f"**{len(rows)}** papers with both scores. Spearman rank "
+            f"correlation: **{'n/a' if rho is None else f'{rho:.2f}'}**{note}."
+        )
+        _table(
+            rows[:20],
+            [
+                ("paper_id", "Paper"),
+                ("title", "Title"),
+                ("relevance_score", "Relevance"),
+                ("trl", "TRL"),
+                ("status", "Status"),
+            ],
+        )
+
+    st.subheader("Summary coverage")
+    try:
+        coverage = repo.summary_coverage_stats()
+    except DIPTError as exc:
+        st.error(f"Could not load coverage: {exc}")
+        coverage = []
+    for row in coverage:
+        row["median_coverage"] = (
+            f"{row['median_coverage']:.0%}" if row["median_coverage"] is not None else ""
+        )
+        row["mean_sections"] = (
+            f"{row['mean_sections']:.1f}" if row["mean_sections"] is not None else ""
+        )
+    _table(
+        coverage,
+        [
+            ("strategy", "Strategy"),
+            ("runs", "Runs"),
+            ("median_coverage", "Median share of paper read"),
+            ("mean_sections", "Sections per paper"),
+        ],
+    )
+
+
+def _restore_paper(repo, paper_id: int, grade: str) -> None:
+    """Record a human override and send an excluded paper back into the flow."""
+    from dipt.models.schemas import (
+        PaperStatus,
+        RelevanceClass,
+        SelectionDecision,
+        SelectionStage,
+    )
+
+    try:
+        repo.save_selection_decision(
+            paper_id=paper_id,
+            stage=SelectionStage.HUMAN,
+            model="operator",
+            decision=SelectionDecision(
+                relevance_class=RelevanceClass(grade),
+                reason="Restored by an operator from the dashboard.",
+                confidence=1.0,
+            ),
+            human_override=True,
+            overridden_by="dashboard",
+        )
+        repo.update_status(paper_id, PaperStatus.SELECTED)
+    except DIPTError as exc:
+        st.error(f"Could not restore: {exc}")
+        return
+    st.success(f"Paper {paper_id} restored. It will be categorised next run.")
+    st.rerun()
+
+
+# ── Stage health ──────────────────────────────────────────────────────────
+def view_stage_health() -> None:
+    """Show every recent stage execution, failures included."""
+    st.header("Stage health")
+    repo = _repo()
+    st.caption(
+        "Every stage of every run, scheduled or manual, recorded as it "
+        "happened. A failed stage no longer stops the stages after it, so "
+        "this is where a failure shows up."
+    )
+    try:
+        runs = repo.recent_stage_runs(limit=60)
+        throughput = repo.stage_throughput()
+    except DIPTError as exc:
+        st.error(f"Could not load stage runs: {exc}")
+        return
+
+    failures = [r for r in runs if r["outcome"] == "failed"]
+    col1, col2 = st.columns(2)
+    col1.metric("Stage runs shown", len(runs))
+    col2.metric("Failed", len(failures))
+
+    for run in runs:
+        run["duration"] = (
+            _fmt_duration(float(run["duration_s"])) if run["duration_s"] else ""
+        )
+        run["done"] = f"{run['papers_succeeded']}/{run['papers_attempted']}"
+    _table(
+        runs,
+        [
+            ("started_at", "Started"),
+            ("stage", "Stage"),
+            ("model", "Model"),
+            ("outcome", "Outcome"),
+            ("done", "Done"),
+            ("duration", "Took"),
+            ("error_class", "Error"),
+        ],
+    )
+
+    if failures:
+        st.subheader("Latest failure")
+        latest = failures[0]
+        st.markdown(f"**{latest['stage']}** at {latest['started_at']}")
+        st.code(latest["error_detail"] or "(no detail recorded)", language=None)
+
+    if throughput:
+        st.subheader("Measured speed")
+        _table(
+            [
+                {"stage": stage, "spp": f"{seconds:.1f} s"}
+                for stage, seconds in sorted(throughput.items())
+            ],
+            [("stage", "Stage"), ("spp", "Seconds per paper (median)")],
+        )
 
 
 # ── Settings ──────────────────────────────────────────────────────────────
@@ -814,20 +1231,80 @@ VIEWS = {
     "Run pipeline": view_run_pipeline,
     "Schedule": view_schedule,
     "Pipeline status": view_pipeline_status,
+    "Stage health": view_stage_health,
     "Paper browser": view_paper_browser,
+    "Selection and scores": view_selection_scores,
     "QA queue": view_qa_queue,
+    "Feedback": view_feedback,
     "Settings": view_settings,
 }
 
 
+@st.cache_resource(show_spinner=False)
+def _lockout() -> Lockout:
+    """One lockout shared by every browser session on this server."""
+    return Lockout()
+
+
+def _require_login() -> bool:
+    """Render the login form until the operator signs in.
+
+    Fails closed: with no password configured the dashboard does not open.
+    This is a render gate, so nothing below it is built for a visitor who has
+    not signed in.
+
+    Returns:
+        ``True`` once this browser session is signed in.
+    """
+    if st.session_state.get("signed_in"):
+        return True
+
+    stored = get_settings().dashboard_password_hash
+    st.title("DIPT dashboard")
+    if not stored:
+        st.error(
+            "No dashboard password is set, so the dashboard stays locked. On "
+            "the research machine, run `python -m scripts.set_dashboard_password` "
+            "from the project folder, then restart the dashboard."
+        )
+        return False
+
+    lockout = _lockout()
+    remaining = lockout.seconds_remaining()
+    if remaining:
+        st.error(
+            f"Too many wrong attempts. Try again in {int(remaining // 60) + 1} "
+            "minute(s)."
+        )
+        return False
+
+    with st.form("login"):
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Sign in", type="primary")
+    if submitted:
+        if verify_password(password, stored):
+            lockout.record_success()
+            st.session_state["signed_in"] = True
+            st.rerun()
+        else:
+            lockout.record_failure()
+            st.error("Wrong password.")
+    return False
+
+
 def main() -> None:
-    """Render the sidebar and dispatch to the selected view."""
+    """Sign the operator in, then render the sidebar and the chosen view."""
+    if not _require_login():
+        return
     st.sidebar.title("DIPT")
     choice = st.sidebar.radio("View", list(VIEWS))
     st.sidebar.caption(
         "Automated SE research-paper monitoring pipeline.\n\n"
         "SERL Sweden, BTH."
     )
+    if st.sidebar.button("Sign out"):
+        st.session_state["signed_in"] = False
+        st.rerun()
     VIEWS[choice]()
 
 

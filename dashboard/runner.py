@@ -29,6 +29,7 @@ _SENTINEL = "__DIPT_RUN_DONE__ exit="
 _STALL_SECONDS = 30 * 60  # no log growth for this long => assume the run died
 
 STAGES: tuple[str, ...] = (
+    "batch",
     "fetch",
     "parse",
     "select",
@@ -356,13 +357,14 @@ def _spawn(stage_label: str, cmd: list[str], limit: int | None) -> Run:
     )
 
 
-def start_run(stage: str, limit: int | None) -> Run:
+def start_run(stage: str, limit: int | None, days: int | None = None) -> Run:
     """Launch a pipeline stage as a detached background process.
 
     Args:
         stage: One of :data:`STAGES`.
-        limit: Paper cap for the stage (new-papers cap for ``fetch``), or
-            ``None`` for no cap.
+        limit: Paper cap for the stage (new-papers cap for ``fetch`` and
+            ``batch``), or ``None`` for no cap.
+        days: Look-back window in days, for ``fetch`` and ``batch``.
 
     Returns:
         The :class:`Run` that was started.
@@ -374,12 +376,14 @@ def start_run(stage: str, limit: int | None) -> Run:
     if stage not in STAGES:
         raise ValueError(f"Unknown stage: {stage}")
     cmd = [sys.executable, "-u", "-m", "scripts.run_stage", stage]
+    if days is not None:
+        cmd.extend(["--days", str(int(days))])
     if limit is not None:
         cmd.append(str(limit))
     return _spawn(stage, cmd, limit)
 
 
-def start_scheduled_cycle(limit: int | None = None) -> Run:
+def start_scheduled_cycle(limit: int | None = None, fetch: bool = True) -> Run:
     """Launch one full scheduled pipeline cycle (as ``dipt.scheduler`` does).
 
     Recorded with stage ``"scheduled"`` so it shows up in :func:`list_runs`
@@ -398,7 +402,9 @@ def start_scheduled_cycle(limit: int | None = None) -> Run:
     cmd = [sys.executable, "-u", "-m", "scripts.run_scheduled"]
     if limit is not None:
         cmd.append(str(limit))
-    return _spawn("scheduled", cmd, limit)
+    if not fetch:
+        cmd.append("--no-fetch")
+    return _spawn("scheduled" if fetch else "processing", cmd, limit)
 
 
 def stop_run(run_id: str) -> bool:

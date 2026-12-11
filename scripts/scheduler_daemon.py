@@ -10,9 +10,17 @@ The loop:
 
 1. Exit if the stop sentinel file is present.
 2. Start one cycle; wait for it, killing it early if a stop is requested.
-3. Sleep for the configured interval, re-reading the interval periodically so a
-   change made in the dashboard takes effect without a restart, and breaking
+3. If papers are still waiting and backlog draining is on, rest for the
+   configured minutes and run a process-only cycle (no fetch), so a large
+   batch is worked through over hours instead of one capped cycle a day. A
+   full cycle with a fetch still runs once the interval has passed.
+4. Otherwise sleep for the configured interval, re-reading it periodically so
+   a change made in the dashboard takes effect without a restart, and breaking
    out early on a stop request.
+
+A process-only cycle that leaves the backlog no smaller means something is
+failing every time, such as Ollama being down. The daemon then stops draining
+and waits for the full interval, rather than retrying every few minutes.
 
 All output goes to stdout, which the dashboard captures to ``runs/_daemon.log``.
 """
@@ -25,6 +33,10 @@ import time
 from datetime import UTC, datetime
 
 from dashboard import runner, schedule
+from dipt.config import get_settings
+from dipt.database.connection import ConnectionPool
+from dipt.database.repository import PaperRepository
+from dipt.exceptions import DIPTError
 
 _POLL_SECONDS = 15
 _BUSY_RETRY_SECONDS = 300
@@ -70,16 +82,36 @@ def _await_cycle(run_id: str) -> None:
         time.sleep(_POLL_SECONDS)
 
 
+def _backlog() -> int | None:
+    """Return how many papers are waiting, or ``None`` if it cannot be read."""
+    pool = None
+    try:
+        pool = ConnectionPool(get_settings())
+        return PaperRepository(pool).backlog_count()
+    except DIPTError as exc:
+        _log(f"could not read the backlog: {exc}")
+        return None
+    finally:
+        if pool is not None:
+            pool.close()
+
+
 def main() -> int:
     """Run the schedule loop until a stop is requested."""
     _log(
         f"scheduler daemon started (pid {os.getpid()}); "
         f"interval {schedule.interval_hours()} h"
     )
+    last_fetch = 0.0
+    previous_backlog: int | None = None
     try:
         while not schedule.stop_requested():
+            due = time.monotonic() - last_fetch >= schedule.interval_hours() * 3600
+            fetch = due or last_fetch == 0.0
             try:
-                cycle = runner.start_scheduled_cycle(schedule.cycle_limit())
+                cycle = runner.start_scheduled_cycle(
+                    schedule.cycle_limit(), fetch=fetch
+                )
             except runner.RunnerBusy as exc:
                 _log(f"a run is in progress ({exc}); retrying in 5 min")
                 if _interruptible_sleep(_BUSY_RETRY_SECONDS):
@@ -91,15 +123,40 @@ def main() -> int:
                     break
                 continue
 
-            _log(f"cycle {cycle.run_id} started")
+            _log(f"cycle {cycle.run_id} started ({'full' if fetch else 'processing only'})")
+            if fetch:
+                last_fetch = time.monotonic()
             _await_cycle(cycle.run_id)
 
             if schedule.stop_requested():
                 break
 
-            hours = schedule.interval_hours()
-            _log(f"sleeping {hours} h until the next cycle")
-            if _interruptible_sleep(hours * 3600):
+            backlog = _backlog()
+            rest = schedule.rest_minutes()
+            stalled = (
+                not fetch
+                and backlog is not None
+                and previous_backlog is not None
+                and backlog >= previous_backlog
+            )
+            previous_backlog = backlog
+            if rest and backlog and not stalled:
+                remaining = schedule.interval_hours() * 3600 - (time.monotonic() - last_fetch)
+                wait = min(rest * 60, max(remaining, 0))
+                _log(f"{backlog} paper(s) waiting; resting {wait / 60:.0f} min")
+                if _interruptible_sleep(wait):
+                    break
+                continue
+
+            if stalled:
+                _log(
+                    f"backlog did not shrink ({backlog} waiting); something is "
+                    "failing, so waiting for the full interval instead"
+                )
+            remaining = schedule.interval_hours() * 3600 - (time.monotonic() - last_fetch)
+            wait = max(remaining, _POLL_SECONDS)
+            _log(f"sleeping {wait / 3600:.1f} h until the next fetch")
+            if _interruptible_sleep(wait):
                 break
     finally:
         _log("scheduler daemon stopped")

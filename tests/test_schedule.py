@@ -35,6 +35,7 @@ def test_default_config_is_off_and_24h() -> None:
         "enabled": False,
         "interval_hours": 24,
         "cycle_limit": None,
+        "rest_minutes": schedule.DEFAULT_REST_MINUTES,
     }
 
 
@@ -66,6 +67,7 @@ def test_enable_writes_config_clears_stop_and_spawns_daemon(
         "enabled": True,
         "interval_hours": 6,
         "cycle_limit": 25,
+        "rest_minutes": schedule.DEFAULT_REST_MINUTES,
     }
     assert not schedule.STOP_FLAG.exists()
     popen.assert_called_once()
@@ -173,3 +175,12 @@ def test_daemon_main_exits_immediately_when_stop_requested(monkeypatch) -> None:
 
     assert daemon.main() == 0
     start.assert_not_called()
+
+
+def test_rest_minutes_is_clamped_and_zero_turns_draining_off() -> None:
+    schedule.set_rest_minutes(-5)
+    assert schedule.rest_minutes() == 0
+    schedule.set_rest_minutes(10**6)
+    assert schedule.rest_minutes() == schedule.MAX_REST_MINUTES
+    schedule.set_rest_minutes(30)
+    assert schedule.rest_minutes() == 30

@@ -141,3 +141,41 @@ def test_stream_stops_at_failed_summary(wired_pipeline) -> None:
     scorer.score_paper.assert_not_called()
     qa.check_paper.assert_not_called()
     repo.update_status.assert_not_called()
+
+
+# ── manual runs are recorded in stage_runs ───────────────────────────────
+def test_a_manual_stage_run_is_recorded_with_its_counts() -> None:
+    from unittest.mock import MagicMock
+
+    from dipt import pipeline as pipeline_module
+
+    pipeline = MagicMock()
+    pipeline.model_for.return_value = "model-x"
+    pipeline.select.return_value = pipeline_module.StageResult(4, 3)
+    pipeline.repository.start_stage_run.return_value = 11
+
+    pipeline_module._run_recorded(pipeline, "select", 4, None)
+
+    pipeline.repository.start_stage_run.assert_called_once_with("select", "model-x")
+    pipeline.repository.finish_stage_run.assert_called_once_with(
+        11, "ok", attempted=4, succeeded=3
+    )
+
+
+def test_a_failed_manual_run_is_recorded_and_still_raises() -> None:
+    from unittest.mock import MagicMock
+
+    import pytest
+
+    from dipt import pipeline as pipeline_module
+
+    pipeline = MagicMock()
+    pipeline.score.side_effect = pipeline_module.StageFailed("score: all failed")
+    pipeline.repository.start_stage_run.return_value = 12
+
+    with pytest.raises(pipeline_module.StageFailed):
+        pipeline_module._run_recorded(pipeline, "score", 2, None)
+
+    args, kwargs = pipeline.repository.finish_stage_run.call_args
+    assert args == (12, "failed")
+    assert kwargs["error_class"] == "StageFailed"

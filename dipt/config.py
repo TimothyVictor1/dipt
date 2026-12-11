@@ -129,6 +129,11 @@ class Settings(BaseSettings):
     netlify_api_token: str = Field(default="", repr=False)
     netlify_site_id: str = Field(default="")
 
+    # Dashboard login. A salted scrypt hash, never the password itself. Set it
+    # with `python -m scripts.set_dashboard_password`. Empty means the
+    # dashboard refuses to open.
+    dashboard_password_hash: str = Field(default="", repr=False)
+
     # Storage
     pdf_dir: Path = Field(default=Path("pdfs"))
     text_dir: Path = Field(default=Path("pdfs/text"))

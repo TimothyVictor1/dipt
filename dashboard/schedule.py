@@ -31,6 +31,10 @@ from pathlib import Path
 from dashboard import runner
 
 DEFAULT_INTERVAL_HOURS: int = 24
+#: Rest between process-only cycles while a backlog remains. Zero turns
+#: backlog draining off, so work happens only once per interval.
+DEFAULT_REST_MINUTES: int = 20
+MAX_REST_MINUTES: int = 24 * 60
 MIN_INTERVAL_HOURS: int = 1
 MAX_INTERVAL_HOURS: int = 24 * 14
 
@@ -73,6 +77,13 @@ def _read_config() -> dict:
         "enabled": bool(data.get("enabled", False)),
         "interval_hours": int(data.get("interval_hours", DEFAULT_INTERVAL_HOURS)),
         "cycle_limit": cycle_limit,
+        "rest_minutes": max(
+            0,
+            min(
+                MAX_REST_MINUTES,
+                int(data.get("rest_minutes", DEFAULT_REST_MINUTES)),
+            ),
+        ),
     }
 
 
@@ -101,6 +112,16 @@ def interval_hours() -> int:
 def cycle_limit() -> int | None:
     """Return the per-stage paper cap for a cycle, or ``None`` for the full run."""
     return _read_config()["cycle_limit"]
+
+
+def rest_minutes() -> int:
+    """Return the rest between process-only cycles, 0 meaning drain is off."""
+    return _read_config()["rest_minutes"]
+
+
+def set_rest_minutes(minutes: int) -> dict:
+    """Store the rest between process-only cycles."""
+    return _write_config(rest_minutes=max(0, min(MAX_REST_MINUTES, int(minutes))))
 
 
 def stop_requested() -> bool:

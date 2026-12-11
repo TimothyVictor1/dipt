@@ -33,6 +33,8 @@ STATUS_ORDER: tuple[str, ...] = (
     "parsed",
     "no_pdf",
     "no_text",
+    "selected",
+    "excluded",
     "categorised",
     "summarised",
     "scored",

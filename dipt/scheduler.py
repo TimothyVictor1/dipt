@@ -134,7 +134,7 @@ def _run_tracked(
     return True, result
 
 
-def run_pipeline(limit: int | None = None) -> int:
+def run_pipeline(limit: int | None = None, fetch: bool = True) -> int:
     """Run one full cycle, with fetch-window narrowing and per-stage records.
 
     Every stage runs even if an earlier one failed, the site data is always
@@ -142,8 +142,13 @@ def run_pipeline(limit: int | None = None) -> int:
     failed, so neither the dashboard nor Task Scheduler reports a partly
     broken cycle as a success.
 
+    A process-only cycle (``fetch=False``) skips the fetch and leaves
+    ``fetch_log`` alone. The schedule daemon uses it to keep working through a
+    backlog between fetches without asking the sources again every time.
+
     Args:
         limit: Optional per-stage paper cap.
+        fetch: Whether to fetch new papers first.
 
     Returns:
         Process exit code: ``0`` if every stage succeeded, ``1`` otherwise.
@@ -171,7 +176,7 @@ def run_pipeline(limit: int | None = None) -> int:
     days_back = settings.fetch_days_back
 
     try:
-        if tracked:
+        if tracked and fetch:
             try:
                 last = repo.get_last_successful_fetch()
                 days_back = _window_since_last_run(last, settings.fetch_days_back)
@@ -183,7 +188,7 @@ def run_pipeline(limit: int | None = None) -> int:
                 run_id,
                 days_back,
             )
-        else:
+        elif not tracked:
             logger.warning(
                 "fetch_log table absent: running with the default %d-day "
                 "window and no run history. Apply "
@@ -191,11 +196,15 @@ def run_pipeline(limit: int | None = None) -> int:
                 days_back,
             )
 
-        fetch_ok, saved = _run_tracked(
-            repo, "fetch", None, lambda: pipeline.fetch(days_back=days_back)
-        )
-        if not fetch_ok:
-            failures.append("fetch")
+        fetch_ok, saved = True, 0
+        if fetch:
+            fetch_ok, saved = _run_tracked(
+                repo, "fetch", None, lambda: pipeline.fetch(days_back=days_back)
+            )
+            if not fetch_ok:
+                failures.append("fetch")
+        else:
+            logger.info("Process-only cycle: skipping fetch")
 
         for stage, model_stage in _CYCLE:
             model = pipeline.model_for(model_stage) if model_stage else None
@@ -284,7 +293,9 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         Process exit code.
     """
-    args = sys.argv[1:] if argv is None else argv
+    args = list(sys.argv[1:] if argv is None else argv)
+    fetch = "--no-fetch" not in args
+    args = [a for a in args if a != "--no-fetch"]
     limit: int | None = None
     if args:
         try:
@@ -293,10 +304,10 @@ def main(argv: list[str] | None = None) -> int:
             # A bad CLI argument is a usage mistake, not an exception
             # worth a traceback.
             logger.error(
-                "Usage: python -m dipt.scheduler [N]"
+                "Usage: python -m dipt.scheduler [N] [--no-fetch]"
             )
             return 2
-    return run_pipeline(limit)
+    return run_pipeline(limit, fetch=fetch)
 
 
 if __name__ == "__main__":

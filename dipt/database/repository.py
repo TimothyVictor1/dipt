@@ -176,6 +176,203 @@ class PaperRepository:
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
 
+    # ── Batches ─────────────────────────────────────────────────────────
+    def max_paper_id(self) -> int:
+        """Return the highest paper id, or 0 for an empty table.
+
+        Used to tell which papers a fetch added: only one run executes at a
+        time, so every id above the value read before a fetch belongs to it.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT COALESCE(MAX(id), 0) FROM papers")
+                    return int(cur.fetchone()[0])
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to read the highest paper id: {exc}") from exc
+
+    def create_batch(
+        self,
+        label: str,
+        target_size: int | None,
+        from_date,
+        to_date,
+        notes: str | None = None,
+    ) -> int:
+        """Create a batch row and return its id.
+
+        Args:
+            label: Unique human-readable label.
+            target_size: How many new papers were asked for.
+            from_date: Start of the fetch window.
+            to_date: End of the fetch window.
+            notes: Optional free text.
+
+        Raises:
+            RepositoryError: If the insert fails, including a duplicate label.
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO dipt_app.batches
+                            (label, target_size, from_date, to_date, notes)
+                        VALUES (%s, %s, %s, %s, %s)
+                        RETURNING id
+                        """,
+                        (label, target_size, from_date, to_date, notes),
+                    )
+                    return cur.fetchone()[0]
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to create batch {label!r}: {exc}") from exc
+
+    def tag_new_papers(self, batch_id: int, above_id: int) -> int:
+        """Add every paper with an id above ``above_id`` to a batch.
+
+        Args:
+            batch_id: The batch.
+            above_id: The highest paper id before the fetch began.
+
+        Returns:
+            How many papers were tagged.
+
+        Raises:
+            RepositoryError: If the insert fails.
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO dipt_app.batch_papers (batch_id, paper_id)
+                        SELECT %s, id FROM papers WHERE id > %s
+                        ON CONFLICT DO NOTHING
+                        """,
+                        (batch_id, above_id),
+                    )
+                    return cur.rowcount
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to tag batch {batch_id}: {exc}") from exc
+
+    def batch_progress(self) -> list[dict]:
+        """Return every batch with its papers counted by status.
+
+        Returns:
+            Dict rows with ``id``, ``label``, ``created_at``, ``target_size``,
+            ``total`` and ``by_status`` (a mapping of status to count).
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT b.id, b.label, b.created_at, b.target_size, b.from_date,
+                   b.to_date, p.status, COUNT(bp.paper_id)
+            FROM dipt_app.batches b
+            LEFT JOIN dipt_app.batch_papers bp ON bp.batch_id = b.id
+            LEFT JOIN papers p ON p.id = bp.paper_id
+            GROUP BY b.id, b.label, b.created_at, b.target_size, b.from_date,
+                     b.to_date, p.status
+            ORDER BY b.created_at DESC
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    raw = cur.fetchall()
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to read batch progress: {exc}") from exc
+
+        batches: dict[int, dict] = {}
+        for bid, label, created, target, start, end, status, count in raw:
+            batch = batches.setdefault(
+                bid,
+                {
+                    "id": bid,
+                    "label": label,
+                    "created_at": created,
+                    "target_size": target,
+                    "from_date": start,
+                    "to_date": end,
+                    "total": 0,
+                    "by_status": {},
+                },
+            )
+            if status is not None:
+                batch["by_status"][status] = count
+                batch["total"] += count
+        return list(batches.values())
+
+    def batch_ranking(self, batch_id: int, limit: int = 20) -> list[dict]:
+        """Rank a batch's scored papers against each other.
+
+        This is the point of ingesting in batches: a paper can only be called
+        one of the best of the month once the month's papers are in one pool.
+
+        Args:
+            batch_id: The batch.
+            limit: How many to return.
+
+        Returns:
+            Dict rows ordered by relevance, then TRL.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id, p.title, p.status, s.relevance_score, t.trl
+            FROM dipt_app.batch_papers bp
+            JOIN papers p ON p.id = bp.paper_id
+            JOIN scores s ON s.paper_id = p.id
+            LEFT JOIN LATERAL (
+                SELECT trl FROM dipt_app.trl_assessments
+                WHERE paper_id = p.id ORDER BY assessed_at DESC LIMIT 1
+            ) t ON TRUE
+            WHERE bp.batch_id = %s
+            ORDER BY s.relevance_score DESC, t.trl DESC NULLS LAST, p.id
+            LIMIT %s
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (batch_id, limit))
+                    columns = [desc[0] for desc in cur.description]
+                    return [dict(zip(columns, row, strict=True)) for row in cur.fetchall()]
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to rank batch {batch_id}: {exc}") from exc
+
+    def backlog_count(self) -> int:
+        """Return how many papers are still waiting for a processing stage.
+
+        The schedule daemon uses this to decide whether to run another
+        process-only cycle after a short rest, or to wait for the next fetch.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        waiting = [
+            PaperStatus.FETCHED.value,
+            PaperStatus.PARSED.value,
+            PaperStatus.NO_PDF.value,
+            PaperStatus.SELECTED.value,
+            PaperStatus.CATEGORISED.value,
+            PaperStatus.SUMMARISED.value,
+            PaperStatus.SCORED.value,
+        ]
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT COUNT(*) FROM papers WHERE status = ANY(%s)",
+                        (waiting,),
+                    )
+                    return int(cur.fetchone()[0])
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to count the backlog: {exc}") from exc
+
     # ── Reader feedback ─────────────────────────────────────────────────
     def known_paper_ids(self) -> set[int]:
         """Return every paper id, so imported feedback can be checked cheaply.
