@@ -26,6 +26,17 @@ _BASE_BACKOFF_SECONDS: Final[float] = 2.0
 # dashboard run stuck on "running". Generous enough for a cold 70B load, which
 # can take minutes, while still bounding a genuine hang.
 _REQUEST_TIMEOUT_SECONDS: Final[float] = 900.0
+# Ceiling for loading a model into memory, kept apart from generation. Ollama
+# 0.40 reads the whole weights file rather than memory-mapping it, and a cold
+# read of llama3.1:70b's 40 GB was measured at over 15 minutes on this machine,
+# which used to exhaust the generation timeout before a single token. A load
+# that is still progressing must not be mistaken for a hung model.
+_LOAD_TIMEOUT_SECONDS: Final[float] = 2700.0
+# How long Ollama keeps a model resident after its last use. Long enough that
+# a stage working through many papers never reloads between them. Ollama still
+# evicts the least recently used model whenever another needs the memory, so
+# this never blocks a different model from loading.
+_KEEP_ALIVE: Final[str] = "30m"
 _MISSING_MODEL_HINTS: Final[tuple[str, ...]] = (
     "not found",
     "try pulling it",
@@ -58,10 +69,44 @@ class OllamaClient:
             raise ValueError("max_retries must be >= 1")
         self._host = host
         self._client = ollama.Client(host=host, timeout=timeout_seconds)
+        self._loader = ollama.Client(host=host, timeout=_LOAD_TIMEOUT_SECONDS)
         self._max_retries = max_retries
         self._base_backoff = base_backoff_seconds
         self._auto_pull = auto_pull
         self._pulled: set[str] = set()
+        self._ready: set[str] = set()
+
+    def ensure_loaded(self, model: str) -> bool:
+        """Load ``model`` into memory under the long load timeout.
+
+        An empty-prompt generate request makes Ollama load the model and
+        return without producing text. Doing this before the first real
+        request means a slow cold load is waited out on its own generous
+        timeout, and the generation that follows gets its full timeout for
+        the work itself.
+
+        Never raises. A failure here is logged and the real request proceeds
+        as before, where the retry and auto-download logic handles it.
+
+        Args:
+            model: The model tag.
+
+        Returns:
+            ``True`` if the model is loaded and ready.
+        """
+        if model in self._ready:
+            return True
+        started = time.monotonic()
+        try:
+            self._loader.generate(model=model, prompt="", keep_alive=_KEEP_ALIVE)
+        except (ollama.ResponseError, httpx.HTTPError, ConnectionError) as exc:
+            logger.warning("Could not pre-load model '%s': %s", model, exc)
+            return False
+        elapsed = time.monotonic() - started
+        if elapsed > 30:
+            logger.info("Model '%s' loaded in %.0f s", model, elapsed)
+        self._ready.add(model)
+        return True
 
     def chat(
         self,
@@ -122,12 +167,14 @@ class OllamaClient:
         extra: dict[str, bool] = {} if think is None else {"think": think}
 
         for attempt in range(1, self._max_retries + 1):
+            self.ensure_loaded(model)
             try:
                 response = self._client.chat(
                     model=model,
                     messages=[{"role": "user", "content": prompt}],
                     options=options,
                     format=fmt,
+                    keep_alive=_KEEP_ALIVE,
                     **extra,
                 )
                 message = response["message"]
@@ -161,6 +208,11 @@ class OllamaClient:
                 ConnectionError,
             ) as exc:
                 last_error = exc
+                if isinstance(exc, httpx.TimeoutException):
+                    # The model may have been evicted and be reloading, so the
+                    # next attempt loads it again under the long timeout
+                    # instead of spending its generation budget on the load.
+                    self._ready.discard(model)
                 if self._try_pull_missing(model, exc):
                     # Downloaded the model just now - retry immediately without
                     # counting this as a failed attempt.

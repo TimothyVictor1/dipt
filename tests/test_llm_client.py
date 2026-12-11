@@ -146,3 +146,38 @@ def test_auto_pull_can_be_disabled() -> None:
         with pytest.raises(LLMRequestError):
             client.chat("m", "p")
     pull.assert_not_called()
+
+
+# ── loading is separated from generation ─────────────────────────────────
+def test_a_model_is_loaded_once_before_its_first_request() -> None:
+    inner = MagicMock()
+    inner.chat.return_value = {"message": {"content": "ok"}}
+    client = _client(inner)
+
+    client.chat("m", "p")
+    client.chat("m", "p")
+
+    assert inner.generate.call_count == 1
+    assert inner.generate.call_args.kwargs["prompt"] == ""
+    assert inner.chat.call_args.kwargs["keep_alive"] == "30m"
+
+
+def test_a_timeout_reloads_the_model_before_the_retry() -> None:
+    """A timed-out request may mean the model was evicted and is reloading."""
+    inner = MagicMock()
+    inner.chat.side_effect = [
+        httpx.ReadTimeout("still loading"),
+        {"message": {"content": "ok"}},
+    ]
+
+    assert _client(inner).chat("m", "p") == "ok"
+    assert inner.generate.call_count == 2
+
+
+def test_a_failed_pre_load_does_not_block_the_request() -> None:
+    """Pre-loading is an optimisation; the real request decides the outcome."""
+    inner = MagicMock()
+    inner.generate.side_effect = ollama.ResponseError("cannot load yet")
+    inner.chat.return_value = {"message": {"content": "ok"}}
+
+    assert _client(inner).chat("m", "p") == "ok"
