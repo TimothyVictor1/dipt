@@ -19,6 +19,9 @@ class PaperStatus(str, Enum):
     FETCHED = "fetched"
     PARSED = "parsed"
     NO_PDF = "no_pdf"
+    #: Graded close enough to Software Engineering by the selection agent, and
+    #: therefore worth the model time of categorising and summarising.
+    SELECTED = "selected"
     NO_TEXT = "no_text"
     CATEGORISED = "categorised"
     SUMMARISED = "summarised"

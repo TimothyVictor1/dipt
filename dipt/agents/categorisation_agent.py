@@ -103,7 +103,11 @@ class CategorisationAgent:
         self._prompt_template = prompt_template or _PROMPT_TEMPLATE
 
     def run(self, limit: int | None = None) -> CategorisationSummary:
-        """Categorise all papers in ``parsed`` or ``no_pdf`` state.
+        """Categorise every paper the selection agent kept.
+
+        Only ``selected`` papers are read. Grading for Software Engineering
+        relevance happens first, so no categorisation or summarisation time
+        is spent on a paper that would later be judged out of scope.
 
         Args:
             limit: Optional cap on the number of papers to process.
@@ -117,7 +121,7 @@ class CategorisationAgent:
         logger.info("Loaded %d active categories", len(categories))
 
         papers = self._repo.fetch_papers_by_status(
-            [PaperStatus.PARSED, PaperStatus.NO_PDF], limit=limit
+            [PaperStatus.SELECTED], limit=limit
         )
         summary = CategorisationSummary(total=len(papers))
         logger.info("Categorisation agent: %d papers to process", summary.total)

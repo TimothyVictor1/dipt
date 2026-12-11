@@ -58,6 +58,7 @@ class Settings(BaseSettings):
             when a long paper is summarised section by section.
         model_scoring: Model used for industrial-relevance scoring.
         model_qa: Model used for the QA consistency check.
+        model_trl: Model used for the Technology Readiness Level assessment.
         model_promote: Model used to draft the shareable social post.
         contact_email: Email used in API polite-pool headers.
         core_api_key: Optional API key for the CORE source.
@@ -103,6 +104,10 @@ class Settings(BaseSettings):
     model_summarisation_section: str = Field(default="qwen3.6:35b-a3b")
     model_scoring: str = Field(default="deepseek-r1:70b")
     model_qa: str = Field(default="gemma3:27b")
+    # Technology Readiness Level. Not the scoring model: TRL is a second,
+    # independent reading of the same summary, and two readings from one
+    # model family would share its blind spots.
+    model_trl: str = Field(default="gemma3:27b")
     model_promote: str = Field(default="qwen3.6:35b-a3b")
 
     # Sources

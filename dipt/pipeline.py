@@ -27,6 +27,7 @@ moving to the next paper, so approved papers start appearing much sooner.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import logging
 import sys
 
@@ -39,6 +40,7 @@ from dipt.agents.qa_agent import QAAgent
 from dipt.agents.quality_gate import QualityGate
 from dipt.agents.scoring_agent import ScoringAgent
 from dipt.agents.selection_agent import SelectionAgent
+from dipt.agents.trl_agent import TRLAgent
 from dipt.agents.share_agent import SharePostAgent
 from dipt.agents.summarisation_agent import SummarisationAgent
 from dipt.config import Settings, get_settings
@@ -80,6 +82,20 @@ def _check_total_failure(stage: str, done: int, failed: int) -> None:
         )
 
 
+@dataclass(frozen=True)
+class StageResult:
+    """What one stage did, in a shape every stage can report.
+
+    Attributes:
+        attempted: Papers the stage picked up.
+        succeeded: Papers it finished. A paper parked for a legitimate reason,
+            such as a QA flag, counts as finished; only a failure does not.
+    """
+
+    attempted: int = 0
+    succeeded: int = 0
+
+
 class Pipeline:
     """Owns dependency wiring and exposes per-stage entry points.
 
@@ -109,6 +125,17 @@ class Pipeline:
             The stored template, or ``None``.
         """
         return prompt_store.get(agent)
+
+    def model_for(self, stage: str) -> str:
+        """Return the model tag a stage will use, for logging and bookkeeping.
+
+        Args:
+            stage: One of :data:`dipt.model_store.STAGES`.
+
+        Returns:
+            The resolved model tag.
+        """
+        return self._model(stage)
 
     def _model(self, stage: str) -> str:
         """Return the model tag a stage should use.
@@ -174,6 +201,15 @@ class Pipeline:
             prompt_template=self._prompt("selection"),
         )
 
+    def _build_trl(self) -> TRLAgent:
+        """Construct the Technology Readiness Level agent."""
+        return TRLAgent(
+            self._llm,
+            self._repo,
+            self._model("trl"),
+            prompt_template=self._prompt("trl"),
+        )
+
     def _build_scorer(self) -> ScoringAgent:
         """Construct the scoring agent."""
         return ScoringAgent(
@@ -227,7 +263,7 @@ class Pipeline:
         logger.info("Fetch summary: %d papers saved", summary.total_saved)
         return summary.total_saved
 
-    def parse(self, limit: int | None) -> None:
+    def parse(self, limit: int | None) -> StageResult:
         """Run the parser agent.
 
         Args:
@@ -241,8 +277,9 @@ class Pipeline:
             summary.no_pdf,
             summary.no_text,
         )
+        return StageResult(summary.total, summary.parsed)
 
-    def categorise(self, limit: int | None) -> None:
+    def categorise(self, limit: int | None) -> StageResult:
         """Run the categorisation agent.
 
         Args:
@@ -261,8 +298,31 @@ class Pipeline:
             summary.failed,
         )
         _check_total_failure("categorise", summary.categorised, summary.failed)
+        return StageResult(summary.total, summary.categorised)
 
-    def summarise(self, limit: int | None) -> None:
+    def select(self, limit: int | None) -> StageResult:
+        """Grade parsed papers for Software Engineering relevance.
+
+        Kept papers move to ``selected`` and continue to categorisation.
+        Papers below the threshold move to ``excluded``, keeping their text and
+        the recorded reason.
+
+        Args:
+            limit: Optional cap on papers to grade.
+        """
+        summary = self._build_selector().run(limit=limit)
+        logger.info(
+            "Select summary: kept=%d, excluded=%d, failed=%d",
+            summary.kept,
+            summary.excluded,
+            summary.failed,
+        )
+        _check_total_failure(
+            "select", summary.kept + summary.excluded, summary.failed
+        )
+        return StageResult(summary.considered, summary.kept + summary.excluded)
+
+    def summarise(self, limit: int | None) -> StageResult:
         """Run the summarisation agent.
 
         Args:
@@ -275,8 +335,9 @@ class Pipeline:
             summary.failed,
         )
         _check_total_failure("summarise", summary.summarised, summary.failed)
+        return StageResult(summary.total, summary.summarised)
 
-    def score(self, limit: int | None) -> None:
+    def score(self, limit: int | None) -> StageResult:
         """Run the scoring agent.
 
         Args:
@@ -289,8 +350,9 @@ class Pipeline:
             summary.failed,
         )
         _check_total_failure("score", summary.scored, summary.failed)
+        return StageResult(summary.total, summary.scored)
 
-    def qa(self, limit: int | None) -> None:
+    def qa(self, limit: int | None) -> StageResult:
         """Run the QA agent.
 
         Args:
@@ -305,6 +367,28 @@ class Pipeline:
             summary.auto_fixed,
             summary.flagged,
         )
+        return StageResult(
+            summary.total,
+            summary.passed + summary.auto_fixed + summary.flagged,
+        )
+
+    def trl(self, limit: int | None) -> StageResult:
+        """Assess Technology Readiness Level for summarised papers lacking one.
+
+        Runs independently of scoring and writes only to its own table, so a
+        failure here never touches a stored relevance score.
+
+        Args:
+            limit: Optional cap on papers to assess.
+        """
+        summary = self._build_trl().run(limit=limit)
+        logger.info(
+            "TRL summary: assessed=%d, failed=%d",
+            summary.assessed,
+            summary.failed,
+        )
+        _check_total_failure("trl", summary.assessed, summary.failed)
+        return StageResult(summary.total, summary.assessed)
 
     def promote(self, limit: int | None) -> None:
         """Draft the shareable social post for approved papers that lack one.
@@ -413,10 +497,12 @@ class Pipeline:
         """
         self.fetch(limit=limit)
         self.parse(limit)
+        self.select(limit)
         self.categorise(limit)
         self.summarise(limit)
         self.score(limit)
         self.qa(limit)
+        self.trl(limit)
         self.promote(limit)
 
     def close(self) -> None:
@@ -436,10 +522,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         choices=[
             "fetch",
             "parse",
+            "select",
             "categorise",
             "summarise",
             "score",
             "qa",
+            "trl",
             "promote",
             "all",
             "stream",
@@ -477,10 +565,12 @@ def _run_stage(pipeline: Pipeline, stage: str, limit: int | None) -> None:
     {
         "fetch": lambda: pipeline.fetch(limit=limit),
         "parse": lambda: pipeline.parse(limit),
+        "select": lambda: pipeline.select(limit),
         "categorise": lambda: pipeline.categorise(limit),
         "summarise": lambda: pipeline.summarise(limit),
         "score": lambda: pipeline.score(limit),
         "qa": lambda: pipeline.qa(limit),
+        "trl": lambda: pipeline.trl(limit),
         "promote": lambda: pipeline.promote(limit),
     }[stage]()
 

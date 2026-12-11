@@ -31,6 +31,7 @@ STAGE_SETTING: Final[dict[str, str]] = {
     "summarisation_section": "model_summarisation_section",
     "scoring": "model_scoring",
     "qa": "model_qa",
+    "trl": "model_trl",
     "promote": "model_promote",
 }
 STAGES: Final[tuple[str, ...]] = tuple(STAGE_SETTING)

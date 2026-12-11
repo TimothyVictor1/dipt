@@ -212,8 +212,10 @@ class SelectionAgent:
             A :class:`SelectionSummary` of the run.
         """
         label = run_label or f"run-{time.strftime('%Y%m%d-%H%M%S')}"
+        # NO_PDF papers are graded too, from their abstract, because the
+        # categoriser has always carried them forward on the abstract alone.
         papers = self._repo.fetch_papers_by_status(
-            [PaperStatus.PARSED], limit=limit
+            [PaperStatus.PARSED, PaperStatus.NO_PDF], limit=limit
         )
         summary = SelectionSummary()
 
@@ -248,6 +250,8 @@ class SelectionAgent:
             keep = decision.relevance_class.meets(self._threshold)
             if keep:
                 summary.record("kept")
+                if apply_exclusions:
+                    self._set_status(paper["id"], PaperStatus.SELECTED)
             else:
                 summary.record("excluded")
                 if apply_exclusions:
@@ -318,10 +322,24 @@ class SelectionAgent:
         Args:
             paper_id: The paper to exclude.
         """
+        self._set_status(paper_id, PaperStatus.EXCLUDED)
+
+    def _set_status(self, paper_id: int, status: PaperStatus) -> None:
+        """Move a paper on, tolerating a write failure.
+
+        A failed write leaves the paper where it was, so the next run simply
+        grades it again. Nothing is lost.
+
+        Args:
+            paper_id: The paper to move.
+            status: Where to move it.
+        """
         try:
-            self._repo.update_status(paper_id, PaperStatus.EXCLUDED)
+            self._repo.update_status(paper_id, status)
         except RepositoryError:
-            logger.exception("Failed to exclude paper %d", paper_id)
+            logger.exception(
+                "Failed to move paper %d to %s", paper_id, status.value
+            )
 
     def _prepare_content(self, paper: dict) -> str:
         """Build the paper content block for the prompt.

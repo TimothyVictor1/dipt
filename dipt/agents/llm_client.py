@@ -11,6 +11,7 @@ import logging
 import time
 from typing import Final
 
+import httpx
 import ollama
 
 from dipt import model_pull
@@ -146,7 +147,19 @@ class OllamaClient:
                             len(reasoning),
                         )
                 return content
-            except (ollama.ResponseError, KeyError, ConnectionError) as exc:
+            # httpx.HTTPError covers every transport failure the Ollama client
+            # can raise: read timeouts while a 20 to 40 GB model is still
+            # loading, refused connections while the service restarts, and
+            # dropped responses. None of them derive from ResponseError or the
+            # builtin ConnectionError, so before this they escaped the retry
+            # loop and every agent's `except LLMError`, and a single cold load
+            # could abort a whole scheduled cycle.
+            except (
+                ollama.ResponseError,
+                httpx.HTTPError,
+                KeyError,
+                ConnectionError,
+            ) as exc:
                 last_error = exc
                 if self._try_pull_missing(model, exc):
                     # Downloaded the model just now - retry immediately without

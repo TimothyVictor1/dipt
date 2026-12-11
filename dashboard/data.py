@@ -20,6 +20,7 @@ from dipt.agents.scoring_agent import _PROMPT_TEMPLATE as _SCORING_PROMPT
 from dipt.agents.selection_agent import _PROMPT_TEMPLATE as _SELECTION_PROMPT
 from dipt.agents.share_agent import _PROMPT_TEMPLATE as _PROMOTE_PROMPT
 from dipt.agents.summarisation_agent import _PROMPT_TEMPLATE as _SUMMARISE_PROMPT
+from dipt.agents.trl_agent import _PROMPT_TEMPLATE as _TRL_PROMPT
 from dipt.config import Settings, get_settings
 from dipt.database.connection import ConnectionPool
 from dipt.database.repository import PaperRepository
@@ -51,6 +52,7 @@ AGENT_PROMPTS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "summarisation": ("Summarisation", _SUMMARISE_PROMPT, ("content",)),
     "scoring": ("Scoring", _SCORING_PROMPT, ("title", "summary")),
     "qa": ("QA review", _QA_PROMPT, ("title", "summary", "score", "rationale")),
+    "trl": ("Readiness (TRL)", _TRL_PROMPT, ("title", "summary")),
     "promote": (
         "Share post",
         _PROMOTE_PROMPT,
@@ -99,6 +101,7 @@ MODEL_STAGES: tuple[tuple[str, str], ...] = (
     ("summarisation_section", "Summarisation (per section)"),
     ("scoring", "Scoring"),
     ("qa", "QA review"),
+    ("trl", "Readiness (TRL)"),
     ("promote", "Share post"),
 )
 

@@ -25,12 +25,13 @@ from __future__ import annotations
 import logging
 import math
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from dipt.config import get_settings
 from dipt.exceptions import DIPTError, RepositoryError
 from dipt.logging_config import configure_logging
-from dipt.pipeline import Pipeline
+from dipt.pipeline import Pipeline, StageResult
 from dipt.site_export import export_site_data
 
 logger = logging.getLogger(__name__)
@@ -59,14 +60,92 @@ def _window_since_last_run(last_started: datetime | None, default_days: int) -> 
     return max(1, min(_MAX_WINDOW_DAYS, gap_days + _OVERLAP_DAYS))
 
 
+#: Stages of a scheduled cycle after fetch, in lifecycle order, each with the
+#: model stage it calls (``None`` for stages that call no model).
+_CYCLE: tuple[tuple[str, str | None], ...] = (
+    ("parse", None),
+    ("select", "selection"),
+    ("categorise", "categorisation"),
+    ("summarise", "summarisation"),
+    ("score", "scoring"),
+    ("qa", "qa"),
+    ("trl", "trl"),
+)
+
+
+def _run_tracked(
+    repo,
+    stage: str,
+    model: str | None,
+    action: Callable[[], object],
+) -> tuple[bool, object]:
+    """Run one stage, record it in ``stage_runs``, and contain any failure.
+
+    This is what keeps a cycle alive. Every stage reads its own status queue,
+    so a stage that fails leaves its papers exactly where they were and takes
+    nothing from the stages after it: a categorisation failure does not stop
+    scoring papers that were summarised yesterday. Aborting the whole cycle on
+    the first failure, as the scheduler used to, threw that work away and also
+    skipped the website export.
+
+    Args:
+        repo: The repository, for bookkeeping.
+        stage: Stage name.
+        model: Model tag the stage uses, if any.
+        action: Zero-argument callable that runs the stage.
+
+    Returns:
+        A pair of (succeeded, the action's return value or ``None``).
+    """
+    run_id = repo.start_stage_run(stage, model)
+    try:
+        result = action()
+    except DIPTError as exc:
+        logger.exception("Stage %s failed; continuing with the next stage", stage)
+        repo.finish_stage_run(
+            run_id, "failed", error_class=type(exc).__name__, error_detail=str(exc)
+        )
+        return False, None
+    # Deliberately broad: an unexpected bug in one stage is recorded and
+    # reported, and the exit code stays non-zero, but it must not stop the
+    # stages after it or the export.
+    except Exception as exc:
+        logger.exception(
+            "Stage %s crashed unexpectedly; continuing with the next stage", stage
+        )
+        repo.finish_stage_run(
+            run_id, "failed", error_class=type(exc).__name__, error_detail=str(exc)
+        )
+        return False, None
+
+    if isinstance(result, StageResult):
+        attempted, succeeded = result.attempted, result.succeeded
+    elif isinstance(result, int):
+        attempted = succeeded = result
+    else:
+        attempted = succeeded = 0
+    repo.finish_stage_run(
+        run_id,
+        "ok" if attempted else "empty",
+        attempted=attempted,
+        succeeded=succeeded,
+    )
+    return True, result
+
+
 def run_pipeline(limit: int | None = None) -> int:
-    """Run the full pipeline once, with fetch-window narrowing and logging.
+    """Run one full cycle, with fetch-window narrowing and per-stage records.
+
+    Every stage runs even if an earlier one failed, the site data is always
+    exported at the end, and the exit code is still honest: ``1`` if any stage
+    failed, so neither the dashboard nor Task Scheduler reports a partly
+    broken cycle as a success.
 
     Args:
         limit: Optional per-stage paper cap.
 
     Returns:
-        Process exit code: ``0`` on success, ``1`` on failure.
+        Process exit code: ``0`` if every stage succeeded, ``1`` otherwise.
     """
     try:
         settings = get_settings()
@@ -76,9 +155,15 @@ def run_pipeline(limit: int | None = None) -> int:
         return 1
 
     configure_logging(settings.log_level)
-    pipeline = Pipeline(settings)
+    try:
+        pipeline = Pipeline(settings)
+    except DIPTError:
+        logger.exception("Could not start the pipeline; is PostgreSQL running?")
+        return 1
+
     repo = pipeline.repository
     tracked = pipeline.has_fetch_log
+    failures: list[str] = []
 
     started_at = datetime.now(UTC)
     run_id: int | None = None
@@ -86,9 +171,12 @@ def run_pipeline(limit: int | None = None) -> int:
 
     try:
         if tracked:
-            last = repo.get_last_successful_fetch()
-            days_back = _window_since_last_run(last, settings.fetch_days_back)
-            run_id = repo.start_fetch_run(started_at)
+            try:
+                last = repo.get_last_successful_fetch()
+                days_back = _window_since_last_run(last, settings.fetch_days_back)
+                run_id = repo.start_fetch_run(started_at)
+            except RepositoryError:
+                logger.exception("Could not read run history; using the default window")
             logger.info(
                 "Scheduled run %s starting; fetch window = %d day(s)",
                 run_id,
@@ -98,49 +186,73 @@ def run_pipeline(limit: int | None = None) -> int:
             logger.warning(
                 "fetch_log table absent: running with the default %d-day "
                 "window and no run history. Apply "
-                "migrations/001_support_tables.sql to enable incremental fetch.",
+                "migrations/002_dipt_app_schema.sql to enable incremental fetch.",
                 days_back,
             )
 
-        saved = pipeline.fetch(days_back=days_back)
-        pipeline.parse(limit)
-        pipeline.categorise(limit)
-        pipeline.summarise(limit)
-        pipeline.score(limit)
-        pipeline.qa(limit)
-        _export_site(repo, settings)
+        fetch_ok, saved = _run_tracked(
+            repo, "fetch", None, lambda: pipeline.fetch(days_back=days_back)
+        )
+        if not fetch_ok:
+            failures.append("fetch")
 
-    except DIPTError:
-        logger.exception("Scheduled run failed")
-        _finish(repo, run_id, papers_saved=0, status="failed")
+        for stage, model_stage in _CYCLE:
+            model = pipeline.model_for(model_stage) if model_stage else None
+            ok, _ = _run_tracked(
+                repo,
+                stage,
+                model,
+                lambda stage=stage: getattr(pipeline, stage)(limit),
+            )
+            if not ok:
+                failures.append(stage)
+
+        export_ok, _ = _run_tracked(
+            repo, "export", None, lambda: _export_site(repo, settings)
+        )
+        if not export_ok:
+            failures.append("export")
+
+        # The fetch window only depends on whether the fetch itself worked, so
+        # fetch_log tracks that; the other stages are recorded in stage_runs.
+        _finish(
+            repo,
+            run_id,
+            papers_saved=saved if isinstance(saved, int) else 0,
+            status="success" if fetch_ok else "failed",
+        )
+    finally:
         pipeline.close()
-        return 1
-    except Exception:
-        logger.exception("Scheduled run crashed unexpectedly")
-        _finish(repo, run_id, papers_saved=0, status="failed")
-        pipeline.close()
+
+    if failures:
+        logger.error(
+            "Scheduled run finished with failed stage(s): %s. Every other "
+            "stage ran; see stage_runs for details.",
+            ", ".join(failures),
+        )
         return 1
 
-    _finish(repo, run_id, papers_saved=saved, status="success")
-    pipeline.close()
-    logger.info("Scheduled run complete: %d new paper(s) fetched", saved)
+    logger.info(
+        "Scheduled run complete: %d new paper(s) fetched",
+        saved if isinstance(saved, int) else 0,
+    )
     return 0
 
 
-def _export_site(repo, settings) -> None:
-    """Refresh the static-site data files, tolerating any failure.
+def _export_site(repo, settings) -> object:
+    """Refresh the static-site data files.
 
-    A broken export must not fail an otherwise successful pipeline run; the site
-    simply keeps its previous data until the next run.
+    A failure propagates to :func:`_run_tracked`, which records it and lets the
+    cycle finish. The site keeps its previous data until the next good export.
 
     Args:
         repo: The repository.
         settings: Application settings.
+
+    Returns:
+        Whatever :func:`export_site_data` reports.
     """
-    try:
-        export_site_data(repo, settings)
-    except (DIPTError, OSError):
-        logger.exception("Site export step failed; site data left unchanged")
+    return export_site_data(repo, settings)
 
 
 def _finish(repo, run_id: int | None, papers_saved: int, status: str) -> None:

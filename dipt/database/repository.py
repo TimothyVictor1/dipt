@@ -172,6 +172,142 @@ class PaperRepository:
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
 
+    def start_stage_run(self, stage: str, model: str | None = None) -> int | None:
+        """Record that a stage has started, returning the row id.
+
+        Bookkeeping must never be the reason a stage does not run, so a write
+        failure is logged and reported as ``None`` instead of raised.
+
+        Args:
+            stage: The stage name.
+            model: The model tag it uses, if it uses one.
+
+        Returns:
+            The new row id, or ``None`` if it could not be written.
+        """
+        sql = """
+            INSERT INTO dipt_app.stage_runs (stage, model)
+            VALUES (%s, %s)
+            RETURNING id
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (stage, model))
+                    return cur.fetchone()[0]
+        except psycopg2.Error:
+            logger.warning("Could not record the start of stage %s", stage)
+            return None
+
+    def finish_stage_run(
+        self,
+        run_id: int | None,
+        outcome: str,
+        attempted: int = 0,
+        succeeded: int = 0,
+        error_class: str | None = None,
+        error_detail: str | None = None,
+    ) -> None:
+        """Record how a stage ended. Never raises.
+
+        Args:
+            run_id: The id from :meth:`start_stage_run`, or ``None``.
+            outcome: ``ok``, ``failed``, ``timeout`` or ``empty``.
+            attempted: Papers the stage picked up.
+            succeeded: Papers it finished.
+            error_class: Exception class name, when it failed.
+            error_detail: Exception message, truncated, when it failed.
+        """
+        if run_id is None:
+            return
+        sql = """
+            UPDATE dipt_app.stage_runs
+            SET finished_at = now(), outcome = %s, papers_attempted = %s,
+                papers_succeeded = %s, error_class = %s, error_detail = %s
+            WHERE id = %s
+        """
+        detail = (error_detail or "")[:2000] or None
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (
+                            outcome,
+                            attempted,
+                            succeeded,
+                            error_class,
+                            detail,
+                            run_id,
+                        ),
+                    )
+        except psycopg2.Error:
+            logger.warning("Could not record the end of stage run %s", run_id)
+
+    def recent_stage_runs(self, limit: int = 50) -> list[dict]:
+        """Return the most recent stage executions, newest first.
+
+        Args:
+            limit: Maximum rows to return.
+
+        Returns:
+            Dict rows from ``dipt_app.stage_runs`` with a computed
+            ``duration_s``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT id, stage, model, started_at, finished_at, outcome,
+                   papers_attempted, papers_succeeded, error_class,
+                   error_detail,
+                   EXTRACT(EPOCH FROM (COALESCE(finished_at, now())
+                                       - started_at)) AS duration_s
+            FROM dipt_app.stage_runs
+            ORDER BY started_at DESC
+            LIMIT %s
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (limit,))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to list stage runs: {exc}") from exc
+
+    def stage_throughput(self) -> dict[str, float]:
+        """Return measured seconds per paper for each stage.
+
+        Computed from completed runs that finished at least one paper, so an
+        estimated time remaining on the dashboard is based on this machine's
+        real behaviour rather than a guess.
+
+        Returns:
+            A mapping of stage name to median seconds per finished paper.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT stage,
+                   PERCENTILE_CONT(0.5) WITHIN GROUP (
+                       ORDER BY EXTRACT(EPOCH FROM (finished_at - started_at))
+                                / papers_succeeded
+                   ) AS seconds_per_paper
+            FROM dipt_app.stage_runs
+            WHERE finished_at IS NOT NULL AND papers_succeeded > 0
+            GROUP BY stage
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    return {row[0]: float(row[1]) for row in cur.fetchall()}
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to read stage throughput: {exc}") from exc
+
     def save_trl_assessment(
         self,
         paper_id: int,

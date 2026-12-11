@@ -164,7 +164,8 @@ def _paper(paper_id: int) -> dict:
     return {"id": paper_id, "title": f"Paper {paper_id}", "abstract": "abs"}
 
 
-def test_run_keeps_papers_that_meet_the_threshold() -> None:
+def test_run_moves_kept_papers_to_selected() -> None:
+    """A kept paper must leave the queue, or every run would grade it again."""
     client = MagicMock()
     client.chat.return_value = _response(relevance_class="core_se")
     repo = MagicMock()
@@ -174,7 +175,20 @@ def test_run_keeps_papers_that_meet_the_threshold() -> None:
 
     assert summary.kept == 1
     assert summary.excluded == 0
-    repo.update_status.assert_not_called()
+    repo.update_status.assert_called_once_with(1, PaperStatus.SELECTED)
+
+
+def test_run_grades_papers_without_a_pdf_from_their_abstract() -> None:
+    """no_pdf papers were always carried forward on the abstract, so they are
+    graded too rather than silently skipped."""
+    repo = MagicMock()
+    repo.fetch_papers_by_status.return_value = []
+
+    _agent(repo=repo).run()
+
+    statuses = repo.fetch_papers_by_status.call_args[0][0]
+    assert PaperStatus.PARSED in statuses
+    assert PaperStatus.NO_PDF in statuses
 
 
 def test_run_excludes_papers_below_the_threshold() -> None:

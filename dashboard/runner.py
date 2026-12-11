@@ -31,10 +31,12 @@ _STALL_SECONDS = 30 * 60  # no log growth for this long => assume the run died
 STAGES: tuple[str, ...] = (
     "fetch",
     "parse",
+    "select",
     "categorise",
     "summarise",
     "score",
     "qa",
+    "trl",
     "promote",
     "all",
     "stream",

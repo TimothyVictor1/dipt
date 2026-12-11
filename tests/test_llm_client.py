@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
+import httpx
 import ollama
 import pytest
 
@@ -56,6 +57,31 @@ def test_chat_retries_then_succeeds() -> None:
 def test_chat_raises_after_exhausting_retries() -> None:
     inner = MagicMock()
     inner.chat.side_effect = ollama.ResponseError("still busy")
+    with pytest.raises(LLMRequestError):
+        _client(inner).chat("m", "p")
+    assert inner.chat.call_count == 3
+
+
+def test_chat_retries_a_read_timeout_during_a_cold_model_load() -> None:
+    """Regression: a cold 22 GB load timed out and crashed a whole cycle.
+
+    httpx.ReadTimeout is neither ollama.ResponseError nor the builtin
+    ConnectionError, so it used to escape the retry loop entirely. By the
+    second attempt the model has finished loading.
+    """
+    inner = MagicMock()
+    inner.chat.side_effect = [
+        httpx.ReadTimeout("model still loading"),
+        {"message": {"content": "ok"}},
+    ]
+    assert _client(inner).chat("m", "p") == "ok"
+    assert inner.chat.call_count == 2
+
+
+def test_chat_wraps_persistent_transport_errors_as_llm_errors() -> None:
+    """Agents catch LLMError; a raw httpx error must never reach them."""
+    inner = MagicMock()
+    inner.chat.side_effect = httpx.ConnectError("ollama is restarting")
     with pytest.raises(LLMRequestError):
         _client(inner).chat("m", "p")
     assert inner.chat.call_count == 3

@@ -78,26 +78,93 @@ def test_run_pipeline_records_success_and_narrows_window() -> None:
     pipeline.close.assert_called_once()
 
 
-def test_run_pipeline_records_failure_on_stage_error() -> None:
-    pipeline = MagicMock()
-    pipeline.has_fetch_log = True
-    pipeline.repository.start_fetch_run.return_value = 5
-    pipeline.repository.get_last_successful_fetch.return_value = None
-    pipeline.categorise.side_effect = SourceRequestError("openalex", "boom")
-
+def _run(pipeline: MagicMock) -> int:
     patches = _patched(pipeline)
     for p in patches:
         p.start()
     try:
-        rc = scheduler.run_pipeline()
+        return scheduler.run_pipeline()
     finally:
         for p in patches:
             p.stop()
 
+
+def test_a_failed_stage_does_not_stop_the_stages_after_it() -> None:
+    """Regression: one failing stage used to abort the whole cycle.
+
+    Every stage reads its own status queue, so a categorisation failure must
+    not stop scoring papers that were summarised earlier, nor the export.
+    """
+    pipeline = MagicMock()
+    pipeline.has_fetch_log = True
+    pipeline.repository.start_fetch_run.return_value = 5
+    pipeline.repository.get_last_successful_fetch.return_value = None
+    pipeline.fetch.return_value = 3
+    pipeline.categorise.side_effect = SourceRequestError("openalex", "boom")
+
+    rc = _run(pipeline)
+
+    assert rc == 1, "a failed stage must still make the cycle exit non-zero"
+    pipeline.summarise.assert_called_once()
+    pipeline.score.assert_called_once()
+    pipeline.qa.assert_called_once()
+    pipeline.trl.assert_called_once()
+    pipeline.close.assert_called_once()
+    outcomes = [
+        c.args[1] for c in pipeline.repository.finish_stage_run.call_args_list
+    ]
+    assert "failed" in outcomes
+
+
+def test_fetch_log_tracks_the_fetch_not_the_other_stages() -> None:
+    """The fetch window depends only on whether the fetch worked."""
+    pipeline = MagicMock()
+    pipeline.has_fetch_log = True
+    pipeline.repository.start_fetch_run.return_value = 5
+    pipeline.repository.get_last_successful_fetch.return_value = None
+    pipeline.fetch.return_value = 3
+    pipeline.score.side_effect = SourceRequestError("x", "boom")
+
+    _run(pipeline)
+
+    finish = pipeline.repository.finish_fetch_run.call_args[0]
+    assert finish[2] == 3 and finish[3] == "success"
+
+
+def test_a_failed_fetch_is_recorded_and_the_backlog_still_runs() -> None:
+    pipeline = MagicMock()
+    pipeline.has_fetch_log = True
+    pipeline.repository.start_fetch_run.return_value = 5
+    pipeline.repository.get_last_successful_fetch.return_value = None
+    pipeline.fetch.side_effect = SourceRequestError("arxiv", "offline")
+
+    rc = _run(pipeline)
+
     assert rc == 1
     finish = pipeline.repository.finish_fetch_run.call_args[0]
     assert finish[2] == 0 and finish[3] == "failed"
-    pipeline.close.assert_called_once()
+    pipeline.parse.assert_called_once()
+    pipeline.summarise.assert_called_once()
+
+
+def test_an_unexpected_crash_in_a_stage_is_contained() -> None:
+    """A bug that is not a DIPTError is recorded, not allowed to kill the run."""
+    pipeline = MagicMock()
+    pipeline.has_fetch_log = True
+    pipeline.repository.start_fetch_run.return_value = 5
+    pipeline.repository.get_last_successful_fetch.return_value = None
+    pipeline.fetch.return_value = 0
+    pipeline.select.side_effect = ZeroDivisionError("bug")
+
+    rc = _run(pipeline)
+
+    assert rc == 1
+    pipeline.categorise.assert_called_once()
+    classes = [
+        c.kwargs.get("error_class")
+        for c in pipeline.repository.finish_stage_run.call_args_list
+    ]
+    assert "ZeroDivisionError" in classes
 
 
 def test_run_pipeline_runs_untracked_without_support_tables() -> None:
