@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T19:06:18.634214+00:00",
-  "count": 50,
+  "generated_at": "2026-12-11T23:50:16.049983+00:00",
+  "count": 51,
   "papers": [
     {
       "id": 942,
@@ -1414,6 +1414,51 @@
         "open-source-software-engineering",
         "mining-software-repositories-msr",
         "software-engineering-professional-practice"
+      ],
+      "share_post": ""
+    },
+    {
+      "id": 976,
+      "title": "Engineering for Crisis Management: A User-Centred Analysis of Disaster Mobile Applications",
+      "abstract": "Disaster mobile apps play an increasingly important role in disseminating hazard information and supporting communities during emergency situations. This study presents a comprehensive analysis of these mobile applications, focusing on their features, user-reported challenges, and opportunities for improvement. We first examined the landscape of disaster mobile apps by analysing 70 apps identified through a combination of methods, including those from the literature, the Google Play Store, and the App Store. The analysis categorised apps based on disaster focus, geographic coverage, popularity, monetisation strategies, and features across the disaster lifecycle. We then extracted, translated and analysed user reviews using topic modelling and sentiment analysis to identify key concerns and recurring issues. The results show that most applications prioritise response-related functionalities, with limited support for preparedness and recovery. User feedback highlights critical challenges related to technical reliability, usability, accessibility, and information clarity. Based on these findings, we propose a set of recommendations for developers and emergency management agencies to improve the reliability, inclusiveness, and overall effectiveness of disaster mobile apps. These include adopting lifecycle-oriented design approaches, strengthening multilingual support, improving technical robustness, and integrating user feedback into development processes. This work contributes to the growing body of research on human-centred disaster risk reduction by providing empirical insights and actionable guidance for the design of more reliable and inclusive disaster communication systems.",
+      "authors": [
+        "Muhamad Syukron",
+        "Anuradha Madugalla",
+        "Mojtaba Shahin",
+        "John Grundy"
+      ],
+      "doi": null,
+      "url": "https://arxiv.org/abs/2407.08145",
+      "source": "arxiv",
+      "published_date": "2026-05-06",
+      "review_state": "in_review",
+      "score": null,
+      "score_rationale": "",
+      "trl": null,
+      "trl_evidence": "",
+      "trl_rubric": "",
+      "relevance_class": null,
+      "se_extent": null,
+      "se_topics": [],
+      "selection_reason": "",
+      "summary_strategy": "sectioned",
+      "summary_coverage": 0.808,
+      "summary_text": "Research Problem:\nThe effectiveness of disaster mobile applications is compromised by issues such as delayed warnings, confusing interfaces, and accessibility barriers. Prior research on disaster warning apps is limited by small sample sizes of user reviews. This study aims to address this gap by analyzing a large-scale dataset of user reviews and app features.\n\nMethodology:\nThe study employed a mixed-method approach combining feature analysis of 70 selected disaster mobile apps with large-scale text mining of over 48,000 user reviews. The authors used topic modeling and sentiment analysis to identify latent themes in user discussions and assess emotional tone. The app landscape analysis categorized applications by disaster scope, geographic coverage, popularity, monetization strategy, and features aligned with the disaster management lifecycle stages.\n\nKey Findings:\nMost disaster mobile apps prioritize response-related functionalities while offering limited support for preparedness and recovery phases. User reviews revealed significant challenges regarding technical reliability, usability, accessibility, and multilingual support. The study identified specific topics requiring urgent resolution, including app crashes, account registration issues, and server connectivity problems.\n\nIndustrial Implications:\nDevelopers and emergency management agencies should adopt lifecycle-oriented design, strengthen multilingual support, improve technical robustness, and integrate user feedback into development processes. Practitioners should prioritize improving app stability, simplifying account registration flows, and addressing privacy concerns to enhance trust and usability. The study's findings can inform the development of more effective and user-centered disaster mobile applications.",
+      "summary": {
+        "research_problem": "The effectiveness of disaster mobile applications is compromised by issues such as delayed warnings, confusing interfaces, and accessibility barriers. Prior research on disaster warning apps is limited by small sample sizes of user reviews. This study aims to address this gap by analyzing a large-scale dataset of user reviews and app features.",
+        "methodology": "The study employed a mixed-method approach combining feature analysis of 70 selected disaster mobile apps with large-scale text mining of over 48,000 user reviews. The authors used topic modeling and sentiment analysis to identify latent themes in user discussions and assess emotional tone. The app landscape analysis categorized applications by disaster scope, geographic coverage, popularity, monetization strategy, and features aligned with the disaster management lifecycle stages.",
+        "key_findings": "Most disaster mobile apps prioritize response-related functionalities while offering limited support for preparedness and recovery phases. User reviews revealed significant challenges regarding technical reliability, usability, accessibility, and multilingual support. The study identified specific topics requiring urgent resolution, including app crashes, account registration issues, and server connectivity problems.",
+        "industrial_implications": "Developers and emergency management agencies should adopt lifecycle-oriented design, strengthen multilingual support, improve technical robustness, and integrate user feedback into development processes. Practitioners should prioritize improving app stability, simplifying account registration flows, and addressing privacy concerns to enhance trust and usability. The study's findings can inform the development of more effective and user-centered disaster mobile applications."
+      },
+      "categories": [
+        "Software for Cyber-Physical Systems",
+        "Cooperative and Human Aspects of SE (CHASE)",
+        "Software Requirements"
+      ],
+      "category_slugs": [
+        "software-for-cyber-physical-systems",
+        "cooperative-and-human-aspects-of-se-chase",
+        "software-requirements"
       ],
       "share_post": ""
     },

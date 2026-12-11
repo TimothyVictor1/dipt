@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-11T19:06:18.634214+00:00",
-  "papers": 50,
+  "generated_at": "2026-12-11T23:50:16.049983+00:00",
+  "papers": 51,
   "excluded": 0,
   "review_states": {
     "approved": 30,
-    "in_review": 20
+    "in_review": 21
   },
   "relevance_classes": {},
   "summary_coverage": {
-    "measured": 0,
-    "median": null
+    "measured": 1,
+    "median": 0.808
   },
   "two_scores": {
     "pairs": 0,

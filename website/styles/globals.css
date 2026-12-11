@@ -52,7 +52,7 @@
   --ox-link: var(--ox-info-fg);
 
   /* Type — families. --font-inter is injected by next/font in _app.js. */
-  --ox-font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont,
+  --ox-font-sans: var(--font-inter, "Inter"), "Inter", -apple-system, BlinkMacSystemFont,
     "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
   --ox-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", monospace;
@@ -913,9 +913,10 @@ a:visited {
   .entity-body {
     grid-template-columns: 1fr;
   }
+  /* Results first on a phone; the filters follow them. With the filters
+     first, a reader scrolled past five groups before seeing any paper. */
   .rail {
     position: static;
-    order: -1;
   }
   .entity-side {
     flex-direction: row;
@@ -1193,10 +1194,21 @@ a:visited {
 }
 
 @media (max-width: 900px) {
+  /* The bar grows a second row on a phone, so every link stays visible
+     instead of scrolling out of sight. */
+  .appbar-inner {
+    height: auto;
+    min-height: var(--ox-topbar-height);
+    flex-wrap: wrap;
+    row-gap: var(--ox-space-1);
+    padding-top: var(--ox-space-2);
+    padding-bottom: var(--ox-space-2);
+  }
   .appbar-nav {
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: wrap;
+    gap: var(--ox-space-1) var(--ox-space-4);
+    margin-left: 0;
+    width: 100%;
   }
   .result-row {
     flex-direction: column;

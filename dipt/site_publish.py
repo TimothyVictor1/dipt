@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import io
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -48,8 +49,14 @@ _API: Final[str] = "https://api.netlify.com/api/v1"
 _BUILD_TIMEOUT_SECONDS: Final[int] = 15 * 60
 _DEPLOY_WAIT_SECONDS: Final[int] = 10 * 60
 _POLL_SECONDS: Final[int] = 5
-#: Windows installs npm as a .cmd shim beside node.exe.
-_NPM_FALLBACK: Final[Path] = Path(r"C:\Program Files\nodejs\npm.cmd")
+#: Where Node.js is looked for when it is not on PATH: a per-user install
+#: unpacked into %LOCALAPPDATA%\Programs\nodejs (no administrator rights
+#: needed), then the system-wide installer's location. Windows ships npm as a
+#: .cmd shim beside node.exe.
+_NPM_FALLBACKS: Final[tuple[Path, ...]] = (
+    Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "nodejs" / "npm.cmd",
+    Path(r"C:\Program Files\nodejs\npm.cmd"),
+)
 
 
 class PublishError(DIPTError):
@@ -78,8 +85,9 @@ def _npm() -> str:
     found = shutil.which("npm") or shutil.which("npm.cmd")
     if found:
         return found
-    if _NPM_FALLBACK.exists():
-        return str(_NPM_FALLBACK)
+    for candidate in _NPM_FALLBACKS:
+        if candidate.exists():
+            return str(candidate)
     raise PublishError("npm was not found. Install Node.js 22 to publish the site.")
 
 
@@ -90,6 +98,10 @@ def build_site() -> None:
         PublishError: If either step fails.
     """
     npm = _npm()
+    # The build runs `node` itself, so Node's folder must be on PATH even when
+    # it was found through a fallback location rather than through PATH.
+    env = dict(os.environ)
+    env["PATH"] = str(Path(npm).parent) + os.pathsep + env.get("PATH", "")
     steps = []
     if not (_SITE_DIR / "node_modules").exists():
         steps.append([npm, "ci", "--no-audit", "--no-fund"])
@@ -99,6 +111,7 @@ def build_site() -> None:
         result = subprocess.run(  # noqa: S603 - fixed command, no shell, no user input
             command,
             cwd=_SITE_DIR,
+            env=env,
             capture_output=True,
             text=True,
             timeout=_BUILD_TIMEOUT_SECONDS,

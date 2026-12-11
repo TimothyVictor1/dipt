@@ -91,7 +91,7 @@ def test_create_site_explains_a_taken_name(mock_post) -> None:
 def test_build_explains_a_missing_node_install() -> None:
     with (
         patch("dipt.site_publish.shutil.which", return_value=None),
-        patch.object(site_publish, "_NPM_FALLBACK", site_publish.Path("Z:/nope/npm.cmd")),
+        patch.object(site_publish, "_NPM_FALLBACKS", (site_publish.Path("Z:/nope/npm.cmd"),)),
         pytest.raises(PublishError, match=r"Node\.js"),
     ):
         site_publish.build_site()

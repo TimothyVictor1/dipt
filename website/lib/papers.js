@@ -62,6 +62,29 @@ export function getAllPapers() {
   return papersData.papers ?? [];
 }
 
+/**
+ * The fields a results-list card displays, and nothing else.
+ *
+ * List pages are pre-rendered with their data embedded in the page, so every
+ * field passed here is downloaded by every visitor. Passing whole records
+ * (abstract, summary, rationale, share post) made the home page 431 kB with
+ * only 50 papers, and it would grow by megabytes as the corpus grows.
+ */
+export function toListItem(p) {
+  return {
+    id: p.id,
+    title: p.title,
+    authors: (p.authors ?? []).slice(0, 4),
+    published_date: p.published_date ?? null,
+    source: p.source ?? null,
+    categories: p.categories ?? [],
+    category_slugs: p.category_slugs ?? [],
+    score: p.score ?? null,
+    trl: p.trl ?? null,
+    review_state: p.review_state ?? 'approved',
+  };
+}
+
 export function getPaperById(id) {
   const wanted = String(id);
   return getAllPapers().find((p) => String(p.id) === wanted) ?? null;
@@ -103,7 +126,7 @@ export function getRelatedPapers(id, limit = 6) {
       (a, b) => b.shared - a.shared || (b.p.score ?? 0) - (a.p.score ?? 0)
     )
     .slice(0, limit)
-    .map((x) => x.p);
+    .map((x) => toListItem(x.p));
 }
 
 /**
@@ -116,7 +139,6 @@ export function getSearchIndex() {
     title: p.title,
     authors: (p.authors ?? []).join(', '),
     categories: (p.categories ?? []).join(', '),
-    abstract: p.abstract ?? '',
     problem: p.summary?.research_problem ?? '',
     findings: p.summary?.key_findings ?? '',
     score: p.score ?? null,

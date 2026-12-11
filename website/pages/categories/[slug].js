@@ -5,6 +5,7 @@ import {
   getAllCategories,
   getCategoryBySlug,
   getPapersInCategory,
+  toListItem,
 } from '@/lib/papers';
 
 export async function getStaticPaths() {
@@ -17,9 +18,9 @@ export async function getStaticPaths() {
 export async function getStaticProps({ params }) {
   const category = getCategoryBySlug(params.slug);
   if (!category) return { notFound: true };
-  const papers = getPapersInCategory(params.slug).sort(
-    (a, b) => (b.score ?? 0) - (a.score ?? 0)
-  );
+  const papers = getPapersInCategory(params.slug)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+    .map(toListItem);
   return { props: { category, papers } };
 }
 
@@ -37,8 +38,8 @@ export default function CategoryPage({ category, papers }) {
         {category.name}
       </h1>
       <p className="page-sub" style={{ marginBottom: 16 }}>
-        {papers.length} approved paper{papers.length === 1 ? '' : 's'}, highest
-        industrial-relevance score first.
+        {papers.length} paper{papers.length === 1 ? '' : 's'}, highest
+        industrial relevance score first.
       </p>
       <div className="serp-results">
         {papers.map((p) => (

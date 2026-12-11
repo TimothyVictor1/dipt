@@ -45,6 +45,11 @@
     "count": 4
   },
   {
+    "name": "Cooperative and Human Aspects of SE (CHASE)",
+    "slug": "cooperative-and-human-aspects-of-se-chase",
+    "count": 4
+  },
+  {
     "name": "Software Construction",
     "slug": "software-construction",
     "count": 4
@@ -55,13 +60,13 @@
     "count": 3
   },
   {
-    "name": "Cooperative and Human Aspects of SE (CHASE)",
-    "slug": "cooperative-and-human-aspects-of-se-chase",
+    "name": "Search-Based and Fuzz Testing (SBFT)",
+    "slug": "search-based-and-fuzz-testing-sbft",
     "count": 3
   },
   {
-    "name": "Search-Based and Fuzz Testing (SBFT)",
-    "slug": "search-based-and-fuzz-testing-sbft",
+    "name": "Software Requirements",
+    "slug": "software-requirements",
     "count": 3
   },
   {
@@ -102,11 +107,6 @@
   {
     "name": "Software Maintenance",
     "slug": "software-maintenance",
-    "count": 2
-  },
-  {
-    "name": "Software Requirements",
-    "slug": "software-requirements",
     "count": 2
   },
   {
@@ -177,6 +177,11 @@
   {
     "name": "Software Quality",
     "slug": "software-quality",
+    "count": 1
+  },
+  {
+    "name": "Software for Cyber-Physical Systems",
+    "slug": "software-for-cyber-physical-systems",
     "count": 1
   }
 ]

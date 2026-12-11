@@ -5,6 +5,7 @@ import Layout from '@/components/Layout';
 import PaperCard from '@/components/PaperCard';
 import {
   REVIEW_STATES,
+  toListItem,
   getAllPapers,
   getAllCategories,
   getSearchIndex,
@@ -15,7 +16,7 @@ import {
 export async function getStaticProps() {
   return {
     props: {
-      papers: getAllPapers(),
+      papers: getAllPapers().map(toListItem),
       categories: getAllCategories(),
       sources: getSources(),
       index: getSearchIndex(),
@@ -33,8 +34,7 @@ const FUSE_OPTIONS = {
     { name: 'categories', weight: 0.2 },
     { name: 'problem', weight: 0.15 },
     { name: 'findings', weight: 0.15 },
-    { name: 'authors', weight: 0.05 },
-    { name: 'abstract', weight: 0.05 },
+    { name: 'authors', weight: 0.1 },
   ],
 };
 
