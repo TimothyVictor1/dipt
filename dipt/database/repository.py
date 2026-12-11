@@ -31,6 +31,35 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+#: A normalised title shorter than this is too generic to treat two papers as
+#: the same one on title alone.
+_MIN_DEDUP_TITLE_CHARS = 20
+
+
+def normalise_title(title: str | None) -> str:
+    """Return a title as lower-case letters and digits separated by spaces.
+
+    The Python twin of the normalisation in :meth:`PaperRepository.insert_paper`, used where duplicates
+    are found outside SQL.
+
+    Args:
+        title: A paper title.
+
+    Returns:
+        The normalised title.
+    """
+    lowered = (title or "").lower()
+    out = []
+    previous_space = True
+    for ch in lowered:
+        if ("a" <= ch <= "z") or ("0" <= ch <= "9"):
+            out.append(ch)
+            previous_space = False
+        elif not previous_space:
+            out.append(" ")
+            previous_space = True
+    return "".join(out).strip()
+
 
 class PaperRepository:
     """Repository for all paper- and category-related persistence.
@@ -44,22 +73,45 @@ class PaperRepository:
 
     # ── Writes: papers ──────────────────────────────────────────────────
     def insert_paper(self, record: PaperRecord) -> bool:
-        """Insert a paper, ignoring duplicates by ``source_id``.
+        """Insert a paper unless the same paper is already stored.
+
+        Three things count as "already stored": the same ``source_id``, the
+        same DOI, or the same normalised title. The title rule catches the
+        common case of an arXiv preprint and the journal version of one paper
+        arriving from different sources, which would otherwise cost a full
+        run of model time and appear on the site twice. Titles shorter than
+        :data:`_MIN_DEDUP_TITLE_CHARS` after normalising are exempt, so two
+        different papers that share a generic title are not merged.
+
+        The check and the insert are one statement, so nothing can be inserted
+        between them.
 
         Args:
             record: The normalised paper to insert.
 
         Returns:
-            ``True`` if a new row was inserted, ``False`` if it already existed.
+            ``True`` if a new row was inserted, ``False`` if the paper was
+            already stored.
 
         Raises:
-            RepositoryError: If the insert fails for any non-duplicate reason.
+            RepositoryError: If the insert fails for any other reason.
         """
+        # The three regexp_replace expressions are the SQL twin of
+        # normalise_title(); keep them identical to it.
         sql = """
             INSERT INTO papers
                 (title, abstract, authors, doi, source, source_id,
                  pdf_url, published_date, status)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s
+            WHERE NOT EXISTS (
+                SELECT 1 FROM papers
+                WHERE (%s::text IS NOT NULL AND doi = %s)
+                   OR (
+                       length(btrim(regexp_replace(lower(%s), '[^a-z0-9]+', ' ', 'g'))) >= %s
+                       AND btrim(regexp_replace(lower(title), '[^a-z0-9]+', ' ', 'g'))
+                           = btrim(regexp_replace(lower(%s), '[^a-z0-9]+', ' ', 'g'))
+                   )
+            )
             ON CONFLICT (source_id) DO NOTHING
             RETURNING id
         """
@@ -73,6 +125,11 @@ class PaperRepository:
             record.pdf_url,
             record.published_date,
             PaperStatus.FETCHED.value,
+            record.doi,
+            record.doi,
+            record.title,
+            _MIN_DEDUP_TITLE_CHARS,
+            record.title,
         )
         try:
             with self._pool.connection() as conn:
@@ -1813,7 +1870,7 @@ class PaperRepository:
                 WHERE paper_id = p.id
                 ORDER BY created_at DESC LIMIT 1
             ) sr ON TRUE
-            WHERE p.status NOT IN (%s, %s)
+            WHERE p.status NOT IN (%s, %s, %s)
             ORDER BY s.relevance_score DESC NULLS LAST,
                      p.published_date DESC NULLS LAST, p.id DESC
         """
@@ -1822,7 +1879,11 @@ class PaperRepository:
                 with conn.cursor() as cur:
                     cur.execute(
                         sql,
-                        (PaperStatus.EXCLUDED.value, PaperStatus.REJECTED.value),
+                        (
+                            PaperStatus.EXCLUDED.value,
+                            PaperStatus.REJECTED.value,
+                            PaperStatus.DUPLICATE.value,
+                        ),
                     )
                     columns = [desc[0] for desc in cur.description]
                     rows = [

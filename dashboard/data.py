@@ -40,6 +40,7 @@ STATUS_ORDER: tuple[str, ...] = (
     "scored",
     "approved",
     "rejected",
+    "duplicate",
 )
 
 # Agent key -> (human label, module-default prompt, required format fields).

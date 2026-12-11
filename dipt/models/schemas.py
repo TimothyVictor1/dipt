@@ -33,6 +33,10 @@ class PaperStatus(str, Enum):
     #: an exclusion can be reviewed and reversed. This is distinct from
     #: ``REJECTED``, which the quality gate applies before a paper is stored.
     EXCLUDED = "excluded"
+    #: The same paper is already stored, usually as an arXiv preprint of a
+    #: journal article or the reverse. The row is kept, never deleted, but no
+    #: model time is spent on it and it is not published twice.
+    DUPLICATE = "duplicate"
 
 
 class PaperSource(str, Enum):

@@ -25,7 +25,7 @@ REMAINING_STAGES: Final[dict[str, tuple[str, ...]]] = {
 
 #: Statuses at which a paper needs no further processing.
 FINISHED: Final[frozenset[str]] = frozenset(
-    {"approved", "excluded", "rejected", "no_text"}
+    {"approved", "excluded", "rejected", "no_text", "duplicate"}
 )
 
 
