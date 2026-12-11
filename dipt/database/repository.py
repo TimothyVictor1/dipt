@@ -1333,6 +1333,153 @@ class PaperRepository:
                 f"Failed to list approved papers: {exc}"
             ) from exc
 
+    def list_published_papers(self) -> list[dict]:
+        """Return every summarised paper with everything the public site shows.
+
+        The site used to publish approved papers only. The review asked for
+        every paper with its summary and both scores, so this returns each
+        paper that has a summary, whatever stage it has reached, and its status
+        travels with it: a reader can tell an approved paper from one still
+        awaiting QA, and from one QA flagged.
+
+        Excluded and rejected papers are not here; they have no summary and
+        are published separately by :meth:`list_excluded_papers`.
+
+        TRL and selection keep their full history, so the most recent of each
+        is taken.
+
+        Returns:
+            Dict rows ordered by relevance score, then recency.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT
+                p.id, p.title, p.abstract, p.authors, p.doi, p.source,
+                p.published_date, p.status, p.pdf_url, p.source_id,
+                s.relevance_score, s.score_rationale,
+                su.summary_text,
+                (
+                    SELECT array_agg(c.name ORDER BY pc.confidence DESC)
+                    FROM paper_categories pc
+                    JOIN categories c ON c.id = pc.category_id
+                    WHERE pc.paper_id = p.id
+                ) AS categories,
+                t.trl, t.evidence AS trl_evidence,
+                t.confidence AS trl_confidence, t.rubric_version,
+                sd.relevance_class, sd.se_extent, sd.se_topics,
+                sd.reason AS selection_reason,
+                sr.strategy AS summary_strategy, sr.coverage AS summary_coverage,
+                (
+                    SELECT COUNT(*) FROM qa_flags q
+                    WHERE q.paper_id = p.id AND NOT q.resolved
+                ) AS open_flags
+            FROM papers p
+            JOIN summaries su ON su.paper_id = p.id
+            LEFT JOIN scores s ON s.paper_id = p.id
+            LEFT JOIN LATERAL (
+                SELECT trl, evidence, confidence, rubric_version
+                FROM dipt_app.trl_assessments
+                WHERE paper_id = p.id
+                ORDER BY assessed_at DESC LIMIT 1
+            ) t ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT relevance_class, se_extent, se_topics, reason
+                FROM dipt_app.selection_decisions
+                WHERE paper_id = p.id
+                ORDER BY decided_at DESC LIMIT 1
+            ) sd ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT strategy, coverage
+                FROM dipt_app.summary_runs
+                WHERE paper_id = p.id
+                ORDER BY created_at DESC LIMIT 1
+            ) sr ON TRUE
+            WHERE p.status NOT IN (%s, %s)
+            ORDER BY s.relevance_score DESC NULLS LAST,
+                     p.published_date DESC NULLS LAST, p.id DESC
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (PaperStatus.EXCLUDED.value, PaperStatus.REJECTED.value),
+                    )
+                    columns = [desc[0] for desc in cur.description]
+                    rows = [
+                        dict(zip(columns, row, strict=True))
+                        for row in cur.fetchall()
+                    ]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to list published papers: {exc}"
+            ) from exc
+
+        for row in rows:
+            row["abstract"] = row["abstract"] or ""
+            row["authors"] = list(row["authors"]) if row["authors"] else []
+            row["categories"] = list(row["categories"]) if row["categories"] else []
+            row["se_topics"] = list(row["se_topics"]) if row["se_topics"] else []
+            row["summary"] = row.pop("summary_text") or ""
+            row["score_rationale"] = row["score_rationale"] or ""
+            if row["published_date"] is not None:
+                row["published_date"] = row["published_date"].isoformat()
+        return rows
+
+    def list_excluded_papers(self) -> list[dict]:
+        """Return every excluded paper with the reason it was excluded.
+
+        Published so a reader can judge the selection itself, not only its
+        output: the review asked to see what was left out and why.
+
+        Returns:
+            Dict rows, most recently judged first.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id, p.title, p.abstract, p.authors, p.source,
+                   p.published_date, p.source_id,
+                   sd.relevance_class, sd.se_extent, sd.se_topics,
+                   sd.reason, sd.confidence, sd.model, sd.decided_at
+            FROM papers p
+            JOIN LATERAL (
+                SELECT relevance_class, se_extent, se_topics, reason,
+                       confidence, model, decided_at
+                FROM dipt_app.selection_decisions
+                WHERE paper_id = p.id
+                ORDER BY decided_at DESC LIMIT 1
+            ) sd ON TRUE
+            WHERE p.status = %s
+            ORDER BY sd.decided_at DESC, p.id DESC
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (PaperStatus.EXCLUDED.value,))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = [
+                        dict(zip(columns, row, strict=True))
+                        for row in cur.fetchall()
+                    ]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to list excluded papers: {exc}"
+            ) from exc
+
+        for row in rows:
+            row["abstract"] = row["abstract"] or ""
+            row["authors"] = list(row["authors"]) if row["authors"] else []
+            row["se_topics"] = list(row["se_topics"]) if row["se_topics"] else []
+            if row["published_date"] is not None:
+                row["published_date"] = row["published_date"].isoformat()
+            if row["decided_at"] is not None:
+                row["decided_at"] = row["decided_at"].isoformat()
+        return rows
+
     # ── Category administration ─────────────────────────────────────────
     def list_all_categories(self) -> list[dict]:
         """Return every category, active or not, with its paper count.

@@ -1,20 +1,24 @@
-"""Export approved papers to the static-site data files.
+"""Export the corpus to the static-site data files.
 
 The public site (``website/``) is a static Next.js + Fuse.js build with no
-server and no database access. This module is the bridge: it reads every
-``approved`` paper from PostgreSQL and writes three files the site consumes at
-build time:
+server and no database access. This module is the bridge: it reads PostgreSQL
+and writes the files the site consumes at build time:
 
-* ``website/data/papers.json``     - the full record set, including the parsed
-                                     four-part summary, score, and categories.
-* ``website/data/categories.json`` - categories that have at least one approved
-                                     paper, with counts, for the browse view.
-* ``website/public/rss.xml``       - an RSS 2.0 feed of the most recent
-                                     approved papers.
+* ``website/data/papers.json``     - every paper that has a summary, whatever
+                                     stage it has reached, with its four-part
+                                     summary, both scores, its selection grade
+                                     and its review state.
+* ``website/data/excluded.json``   - papers the selection agent excluded, with
+                                     the recorded reason, so the selection can
+                                     be judged and not only its output.
+* ``website/data/stats.json``      - corpus counts, summary coverage, and the
+                                     comparison between the two scores.
+* ``website/data/categories.json`` - categories present, with counts.
+* ``website/public/rss.xml``       - an RSS 2.0 feed of approved papers.
 
-Run it after any stage that can approve papers (the scheduler does this
-automatically). A change to ``papers.json`` is what a Cloudflare Pages / CI
-build watches to rebuild and redeploy the site.
+Run it after any stage that changes what the site shows (the scheduler does
+this at the end of every cycle). Netlify rebuilds the site whenever these files
+change in the repository.
 
 Entry point:
 
@@ -43,6 +47,14 @@ logger = logging.getLogger(__name__)
 
 _SITE_DIR: Final[Path] = Path(__file__).resolve().parents[1] / "website"
 _RSS_ITEM_LIMIT: Final[int] = 50
+
+#: Below this many papers with both scores, a correlation is reported but
+#: labelled indicative. It is never presented as a finding.
+_MIN_PAIRS_FOR_A_FINDING: Final[int] = 30
+
+#: How far apart the two normalised scores must be for a paper to be listed as
+#: a disagreement worth a human look.
+_DISAGREEMENT_GAP: Final[float] = 0.35
 
 # Headers written by :meth:`PaperSummary.to_text`, in order.
 _SUMMARY_HEADERS: Final[tuple[tuple[str, str], ...]] = (
@@ -102,30 +114,224 @@ def _split_summary(summary_text: str) -> dict[str, str]:
     return sections
 
 
+def _original_url(row: dict) -> str:
+    """Return the best link to the original paper.
+
+    Args:
+        row: A repository row.
+
+    Returns:
+        A DOI link where there is a DOI, otherwise the source's own page,
+        otherwise the PDF, otherwise an empty string.
+    """
+    doi = (row.get("doi") or "").strip()
+    if doi:
+        return f"https://doi.org/{doi}"
+    for key in ("source_id", "pdf_url"):
+        value = (row.get(key) or "").strip()
+        if value.startswith(("https://", "http://")):
+            return value
+    return ""
+
+
+def _review_state(row: dict) -> str:
+    """Return where a paper stands, in terms a reader can act on.
+
+    Args:
+        row: A repository row.
+
+    Returns:
+        ``approved``, ``flagged`` (QA raised an issue it could not fix), or
+        ``in_review`` (summarised but not yet through scoring and QA).
+    """
+    if row["status"] == "approved":
+        return "approved"
+    if row.get("open_flags"):
+        return "flagged"
+    return "in_review"
+
+
 def _paper_payload(row: dict) -> dict:
     """Shape one repository row into the site's paper record.
 
     Args:
-        row: A row from :meth:`PaperRepository.list_approved_papers`.
+        row: A row from :meth:`PaperRepository.list_published_papers`.
 
     Returns:
         The JSON-serialisable paper record.
     """
+    coverage = row.get("summary_coverage")
     return {
         "id": row["id"],
         "title": row["title"],
         "abstract": row["abstract"],
         "authors": row["authors"],
         "doi": row["doi"],
+        "url": _original_url(row),
         "source": row["source"],
         "published_date": row["published_date"],
+        "review_state": _review_state(row),
         "score": row["relevance_score"],
         "score_rationale": row["score_rationale"],
+        "trl": row.get("trl"),
+        "trl_evidence": row.get("trl_evidence") or "",
+        "trl_rubric": row.get("rubric_version") or "",
+        "relevance_class": row.get("relevance_class"),
+        "se_extent": row.get("se_extent"),
+        "se_topics": row.get("se_topics") or [],
+        "selection_reason": row.get("selection_reason") or "",
+        "summary_strategy": row.get("summary_strategy"),
+        "summary_coverage": round(coverage, 3) if coverage is not None else None,
         "summary_text": row["summary"],
         "summary": _split_summary(row["summary"]),
         "categories": row["categories"],
         "category_slugs": [_slugify(c) for c in row["categories"]],
         "share_post": share_store.get(row["id"]) or "",
+    }
+
+
+def _excluded_payload(row: dict) -> dict:
+    """Shape one excluded paper for the selection page.
+
+    Args:
+        row: A row from :meth:`PaperRepository.list_excluded_papers`.
+
+    Returns:
+        The JSON-serialisable record.
+    """
+    return {
+        "id": row["id"],
+        "title": row["title"],
+        "abstract": row["abstract"],
+        "authors": row["authors"],
+        "source": row["source"],
+        "url": _original_url(row),
+        "published_date": row["published_date"],
+        "relevance_class": row["relevance_class"],
+        "se_extent": row["se_extent"],
+        "se_topics": row["se_topics"],
+        "reason": row["reason"] or "",
+        "confidence": row["confidence"],
+        "model": row["model"],
+        "decided_at": row["decided_at"],
+    }
+
+
+def _ranks(values: list[float]) -> list[float]:
+    """Return average ranks, so tied values share a rank.
+
+    Args:
+        values: The values to rank.
+
+    Returns:
+        Ranks starting at 1, in the input order.
+    """
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    ranks = [0.0] * len(values)
+    position = 0
+    while position < len(order):
+        end = position
+        while end + 1 < len(order) and values[order[end + 1]] == values[order[position]]:
+            end += 1
+        average = (position + end) / 2 + 1
+        for k in range(position, end + 1):
+            ranks[order[k]] = average
+        position = end + 1
+    return ranks
+
+
+def spearman(xs: list[float], ys: list[float]) -> float | None:
+    """Return Spearman's rank correlation, or ``None`` if it is undefined.
+
+    Rank correlation rather than Pearson, because neither scale is interval:
+    the step from TRL 4 to 5 is not the same size as from 8 to 9, and the
+    relevance score was never calibrated.
+
+    Args:
+        xs: First variable.
+        ys: Second variable, paired with ``xs``.
+
+    Returns:
+        The coefficient in ``[-1, 1]``, or ``None`` for fewer than three
+        pairs or a constant variable.
+    """
+    if len(xs) != len(ys) or len(xs) < 3:
+        return None
+    rx, ry = _ranks(xs), _ranks(ys)
+    n = len(xs)
+    mean_x, mean_y = sum(rx) / n, sum(ry) / n
+    cov = sum((a - mean_x) * (b - mean_y) for a, b in zip(rx, ry, strict=True))
+    var_x = sum((a - mean_x) ** 2 for a in rx)
+    var_y = sum((b - mean_y) ** 2 for b in ry)
+    if var_x == 0 or var_y == 0:
+        return None
+    return cov / (var_x * var_y) ** 0.5
+
+
+def _build_stats(papers: list[dict], excluded: list[dict], generated: datetime) -> dict:
+    """Assemble corpus figures and the two-score comparison.
+
+    Args:
+        papers: Shaped paper records.
+        excluded: Shaped excluded records.
+        generated: Export time.
+
+    Returns:
+        The JSON-serialisable statistics document.
+    """
+    pairs = [
+        (paper["score"], paper["trl"], paper)
+        for paper in papers
+        if paper["score"] is not None and paper["trl"] is not None
+    ]
+    rho = spearman([p[0] for p in pairs], [p[1] for p in pairs])
+    disagreements = [
+        {
+            "id": paper["id"],
+            "title": paper["title"],
+            "score": score,
+            "trl": trl,
+        }
+        for score, trl, paper in sorted(
+            pairs,
+            key=lambda item: -abs(item[0] / 10 - item[1] / 9),
+        )
+        if abs(score / 10 - trl / 9) >= _DISAGREEMENT_GAP
+    ][:15]
+
+    coverages = [
+        paper["summary_coverage"]
+        for paper in papers
+        if paper["summary_coverage"] is not None
+    ]
+    states: dict[str, int] = {}
+    for paper in papers:
+        states[paper["review_state"]] = states.get(paper["review_state"], 0) + 1
+    classes: dict[str, int] = {}
+    for paper in papers:
+        if paper["relevance_class"]:
+            classes[paper["relevance_class"]] = classes.get(paper["relevance_class"], 0) + 1
+
+    return {
+        "generated_at": generated.isoformat(),
+        "papers": len(papers),
+        "excluded": len(excluded),
+        "review_states": states,
+        "relevance_classes": classes,
+        "summary_coverage": {
+            "measured": len(coverages),
+            "median": sorted(coverages)[len(coverages) // 2] if coverages else None,
+        },
+        "two_scores": {
+            "pairs": len(pairs),
+            "spearman": round(rho, 3) if rho is not None else None,
+            "indicative_only": len(pairs) < _MIN_PAIRS_FOR_A_FINDING,
+            "points": [
+                {"id": paper["id"], "score": score, "trl": trl}
+                for score, trl, paper in pairs
+            ],
+            "disagreements": disagreements,
+        },
     }
 
 
@@ -201,22 +407,37 @@ def _render_rss(papers: list[dict], settings: Settings, generated: datetime) -> 
     )
 
 
-def export_site_data(repo: PaperRepository, settings: Settings) -> int:
-    """Write ``papers.json``, ``categories.json`` and ``rss.xml``.
+def _write_json(path: Path, payload: object) -> None:
+    """Write JSON atomically, so a build never reads a half-written file.
 
     Args:
-        repo: The repository to read approved papers from.
+        path: Destination.
+        payload: JSON-serialisable data.
+    """
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    temporary.replace(path)
+
+
+def export_site_data(repo: PaperRepository, settings: Settings) -> int:
+    """Write every site data file.
+
+    Args:
+        repo: The repository to read from.
         settings: Application settings.
 
     Returns:
-        The number of approved papers exported.
+        The number of papers exported.
 
     Raises:
         DIPTError: If the database read fails.
         OSError: If a file cannot be written.
     """
-    rows = repo.list_approved_papers()
-    papers = [_paper_payload(row) for row in rows]
+    papers = [_paper_payload(row) for row in repo.list_published_papers()]
+    excluded = [_excluded_payload(row) for row in repo.list_excluded_papers()]
+    approved = [paper for paper in papers if paper["review_state"] == "approved"]
     categories = _build_categories(papers)
     generated = datetime.now(UTC)
 
@@ -230,19 +451,24 @@ def export_site_data(repo: PaperRepository, settings: Settings) -> int:
         "count": len(papers),
         "papers": papers,
     }
-    (data_dir / "papers.json").write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    _write_json(data_dir / "papers.json", payload)
+    _write_json(
+        data_dir / "excluded.json",
+        {"generated_at": generated.isoformat(), "count": len(excluded),
+         "papers": excluded},
     )
-    (data_dir / "categories.json").write_text(
-        json.dumps(categories, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    _write_json(data_dir / "stats.json", _build_stats(papers, excluded, generated))
+    _write_json(data_dir / "categories.json", categories)
     (public_dir / "rss.xml").write_text(
-        _render_rss(papers, settings, generated), encoding="utf-8"
+        _render_rss(approved, settings, generated), encoding="utf-8"
     )
 
     logger.info(
-        "Site export: %d approved paper(s), %d categor(y|ies) -> %s",
+        "Site export: %d paper(s) (%d approved), %d excluded, "
+        "%d categor(y|ies) -> %s",
         len(papers),
+        len(approved),
+        len(excluded),
         len(categories),
         _SITE_DIR,
     )

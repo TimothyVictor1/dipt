@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-11T19:06:18.634214+00:00",
+  "papers": 50,
+  "excluded": 0,
+  "review_states": {
+    "approved": 30,
+    "in_review": 20
+  },
+  "relevance_classes": {},
+  "summary_coverage": {
+    "measured": 0,
+    "median": null
+  },
+  "two_scores": {
+    "pairs": 0,
+    "spearman": null,
+    "indicative_only": true,
+    "points": [],
+    "disagreements": []
+  }
+}
