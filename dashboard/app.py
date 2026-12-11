@@ -305,11 +305,14 @@ def view_schedule() -> None:
     """Turn the automated full-pipeline schedule on/off and watch it."""
     st.header("Schedule")
     st.caption(
-        "When enabled, a background daemon runs the whole pipeline "
-        "(fetch -> parse -> categorise -> summarise -> score -> qa -> site "
-        "export) every N hours, fetching only papers newer than the last "
-        "successful run. It does NOT survive a machine reboot - for that, use "
-        "the OS scheduler (see docs/SCHEDULING.md)."
+        "When enabled, a background daemon runs the whole pipeline (fetch, "
+        "parse, select, categorise, summarise, score, qa, trl, feedback, then "
+        "the site export) every N hours, fetching only papers newer than the "
+        "last successful run. While papers are still waiting it keeps "
+        "processing them after a short rest, without fetching again. A failed "
+        "stage is recorded under Stage health and does not stop the others. "
+        "The schedule resumes on its own after a reboot once the sign-in tasks "
+        "are installed (scripts/windows/install_autostart.ps1)."
     )
 
     stat = schedule.status()
