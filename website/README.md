@@ -1,59 +1,51 @@
-# DIPT public site
+# DIPT public website
 
-A static Next.js (pages router) + Fuse.js site listing every `approved` paper
-with its summary, industrial-relevance score, and categories. No server, no
-database access at runtime: all data is baked in at build time.
-
-## Data flow
+A static Next.js site: no server and no database. Every page is generated at
+build time from the JSON files in `data/`, which the research machine writes.
 
 ```
-PostgreSQL (approved papers)
-   -> python -m dipt.site_export
-        website/data/papers.json        (full records + parsed summary)
-        website/data/categories.json    (category facet with counts)
-        website/public/rss.xml          (RSS 2.0 feed)
-   -> npm run build
-        website/out/                    (static site for Cloudflare Pages)
+website/
+  data/           papers.json, excluded.json, stats.json, categories.json
+                  (written by python -m dipt.site_export; do not edit by hand)
+  pages/          the pages: papers, a paper, topics, scores, selection, about
+  components/     layout, result rows, the feedback form, the share panel
+  lib/papers.js   build-time data access and display labels
+  public/         rss.xml, __forms.html (Netlify form definition), _headers
+  out/            the built site, created by npm run build (not committed)
 ```
 
-`dipt.site_export` runs automatically at the end of every scheduled pipeline
-run (`python -m dipt.scheduler`). You can also run it by hand any time.
+## Build
 
-## Develop
-
-```
-cd website
-npm install
-npm run dev            # http://localhost:3000, reads data/*.json
-```
-
-If `data/papers.json` does not exist yet, run `python -m dipt.site_export`
-first (from the project root). It writes an empty-but-valid file when there are
-no approved papers, so the build still succeeds.
-
-## Build and deploy
+Needs Node.js 20.9 or later (22 is what the research machine uses).
 
 ```
-cd website
 npm ci
-npm run build          # -> out/  (output: 'export' in next.config.js)
+npm run build      # writes out/
 ```
 
-Deploy `out/` to any static host. For Cloudflare Pages:
+To look at the result locally:
 
-- Connect the repo, set build command `npm run build`, output directory
-  `website/out`, and root directory `website`.
-- A commit that changes `website/data/papers.json` triggers a rebuild, so the
-  site refreshes whenever the pipeline approves new papers.
-- Or deploy straight from the production machine:
-  `npx wrangler pages deploy out`.
+```
+python -m http.server 8090 --directory out
+```
 
-## Pages
+The feedback form cannot submit locally; it needs Netlify, and says so.
 
-| Route | Source |
-|-------|--------|
-| `/` | All papers, client-side Fuse.js search, category + min-score filters. |
-| `/papers/[id]/` | One paper: four-part summary, score + rationale, abstract. |
-| `/categories/` | Every category with an approved paper. |
-| `/categories/[slug]/` | Papers in one category, highest score first. |
-| `/rss.xml` | Feed of the 50 most recent approved papers. |
+## Deploy
+
+The research machine builds and uploads the site to Netlify after every
+scheduled cycle (`python -m dipt.site_publish`). See `docs/DEPLOYMENT.md` in
+the project root.
+
+## Things that are easy to break
+
+- **The feedback form is declared twice**: in `components/FeedbackForm.js`
+  and in `public/__forms.html`. Netlify only registers fields it finds in the
+  static file, so a field added to one must be added to the other.
+- **The font variable lives on `:root`** (`pages/_app.js`). Moving it onto a
+  wrapper element makes every page fall back to Times New Roman, because
+  `--ox-font-sans` is defined on `:root` in terms of it.
+- **List pages pass slim records** (`toListItem` in `lib/papers.js`). Passing
+  whole paper records embeds every summary in every list page.
+- **Design tokens**: colours, sizes and radii come from the `--ox-*` custom
+  properties at the top of `styles/globals.css`. Do not hard-code them.
