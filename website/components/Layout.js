@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 /**
- * Page chrome: head tags, a minimal OpenAlex-style top bar (brand + nav only —
+ * Page chrome: head tags, a minimal OpenAlex-style top bar (brand and nav only;
  * search is the hero on the results page, not in the bar), and a footer.
  *
  * The footer carries a discreet "operator mode" toggle. It is the only thing
@@ -24,8 +24,8 @@ export default function Layout({ children, title, description }) {
   }, []);
 
   const fullTitle = title
-    ? `${title} — DIPT`
-    : 'DIPT — Software Engineering research monitor';
+    ? `${title} | DIPT`
+    : 'DIPT | Software Engineering research monitor';
 
   function toggleOperator() {
     try {
@@ -67,7 +67,9 @@ export default function Layout({ children, title, description }) {
           <nav className="appbar-nav">
             <Link href="/">Papers</Link>
             <Link href="/categories/">Topics</Link>
-            <a href="/rss.xml">RSS</a>
+            <Link href="/scores/">Scores</Link>
+            <Link href="/selection/">Selection</Link>
+            <Link href="/about/">How it works</Link>
           </nav>
         </div>
       </header>
@@ -77,10 +79,11 @@ export default function Layout({ children, title, description }) {
       <footer className="site-footer">
         <div className="footer-inner">
           <p>
-            DIPT — automated Software Engineering research monitoring. SERL
+            DIPT: automated Software Engineering research monitoring. SERL
             Sweden, Blekinge Institute of Technology. Papers are read and
-            summarised by local models; every listed paper passed a
-            consistency check.
+            summarised by models running on the group&apos;s own machine.
+            Approved papers passed an automated consistency check; others are
+            marked as in review. <a href="/rss.xml">RSS feed of approved papers</a>.
           </p>
           <button
             type="button"

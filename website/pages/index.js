@@ -4,6 +4,7 @@ import Fuse from 'fuse.js';
 import Layout from '@/components/Layout';
 import PaperCard from '@/components/PaperCard';
 import {
+  REVIEW_STATES,
   getAllPapers,
   getAllCategories,
   getSearchIndex,
@@ -43,6 +44,13 @@ const SCORE_STEPS = [
   { v: 8, label: '8 and up' },
 ];
 
+/** TRL bands that mean something to a reader, rather than nine buckets. */
+const TRL_BANDS = [
+  { key: 'early', label: 'Early research (TRL 1 to 3)', test: (t) => t >= 1 && t <= 3 },
+  { key: 'lab', label: 'Validated in lab (TRL 4)', test: (t) => t === 4 },
+  { key: 'field', label: 'Real environment (TRL 5 and up)', test: (t) => t >= 5 },
+];
+
 const CAT_LIMIT = 8;
 
 export default function Home({
@@ -57,6 +65,8 @@ export default function Home({
   const [category, setCategory] = useState('');
   const [minScore, setMinScore] = useState(0);
   const [source, setSource] = useState('');
+  const [state, setState] = useState('');
+  const [trlBand, setTrlBand] = useState('');
   const [sort, setSort] = useState('score');
   const [showAllCats, setShowAllCats] = useState(false);
 
@@ -85,10 +95,17 @@ export default function Home({
       list = list.filter((p) => (p.category_slugs ?? []).includes(category));
     if (source) list = list.filter((p) => p.source === source);
     if (minScore > 0) list = list.filter((p) => (p.score ?? 0) >= minScore);
+    if (state) list = list.filter((p) => p.review_state === state);
+    if (trlBand) {
+      const band = TRL_BANDS.find((b) => b.key === trlBand);
+      list = list.filter((p) => p.trl != null && band.test(p.trl));
+    }
 
     const sorted = [...list];
     if (sort === 'score')
       sorted.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    else if (sort === 'trl')
+      sorted.sort((a, b) => (b.trl ?? 0) - (a.trl ?? 0))
     else if (sort === 'date')
       sorted.sort((a, b) =>
         String(b.published_date || '').localeCompare(
@@ -98,7 +115,7 @@ export default function Home({
     else if (sort === 'title')
       sorted.sort((a, b) => a.title.localeCompare(b.title));
     return sorted;
-  }, [papers, fuse, byId, query, category, source, minScore, sort]);
+  }, [papers, fuse, byId, query, category, source, minScore, state, trlBand, sort]);
 
   const catName = category
     ? categories.find((c) => c.slug === category)?.name
@@ -110,7 +127,22 @@ export default function Home({
       ? { key: 's', label: `score ${minScore}+`, clear: () => setMinScore(0) }
       : null,
     source ? { key: 'src', label: source, clear: () => setSource('') } : null,
+    state
+      ? { key: 'st', label: REVIEW_STATES[state], clear: () => setState('') }
+      : null,
+    trlBand
+      ? {
+          key: 'trl',
+          label: TRL_BANDS.find((b) => b.key === trlBand).label,
+          clear: () => setTrlBand(''),
+        }
+      : null,
   ].filter(Boolean);
+
+  const stateCounts = Object.keys(REVIEW_STATES).map((key) => ({
+    key,
+    count: papers.filter((p) => p.review_state === key).length,
+  }));
 
   const shownCats = showAllCats ? categories : categories.slice(0, CAT_LIMIT);
 
@@ -170,6 +202,7 @@ export default function Home({
               Sort
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
                 <option value="score">Relevance score</option>
+                <option value="trl">Readiness (TRL)</option>
                 <option value="date">Newest</option>
                 <option value="title">Title A–Z</option>
               </select>
@@ -189,6 +222,31 @@ export default function Home({
         </main>
 
         <aside className="rail">
+          <div className="groupby">
+            <div className="groupby-title">By review state</div>
+            <button
+              type="button"
+              className={`groupby-row${!state ? ' on' : ''}`}
+              onClick={() => setState('')}
+            >
+              <span className="label">All papers</span>
+              <span className="count">{papers.length}</span>
+            </button>
+            {stateCounts
+              .filter((s) => s.count > 0)
+              .map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  className={`groupby-row${state === s.key ? ' on' : ''}`}
+                  onClick={() => setState(state === s.key ? '' : s.key)}
+                >
+                  <span className="label">{REVIEW_STATES[s.key]}</span>
+                  <span className="count">{s.count}</span>
+                </button>
+              ))}
+          </div>
+
           <div className="groupby">
             <div className="groupby-title">By topic</div>
             <button
@@ -249,6 +307,33 @@ export default function Home({
               </button>
             ))}
           </div>
+
+          {papers.some((p) => p.trl != null) ? (
+            <div className="groupby">
+              <div className="groupby-title">By technology readiness</div>
+              <button
+                type="button"
+                className={`groupby-row${!trlBand ? ' on' : ''}`}
+                onClick={() => setTrlBand('')}
+              >
+                <span className="label">Any level</span>
+                <span className="count">{papers.length}</span>
+              </button>
+              {TRL_BANDS.map((b) => (
+                <button
+                  key={b.key}
+                  type="button"
+                  className={`groupby-row${trlBand === b.key ? ' on' : ''}`}
+                  onClick={() => setTrlBand(trlBand === b.key ? '' : b.key)}
+                >
+                  <span className="label">{b.label}</span>
+                  <span className="count">
+                    {papers.filter((p) => p.trl != null && b.test(p.trl)).length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           {sources.length > 1 ? (
             <div className="groupby">

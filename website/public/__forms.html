@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Form definitions</title>
+  </head>
+  <body>
+    <!--
+      Netlify registers a form only when it finds it in static HTML at deploy
+      time. The real form is rendered by React on each paper page, so this
+      file declares the same form, with exactly the same field names, for
+      Netlify to find. It is also the address the React form posts to,
+      because a Next.js page route cannot receive the submission.
+
+      If a field is added to components/FeedbackForm.js it must be added here
+      too, or Netlify silently drops it.
+    -->
+    <form name="paper-feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="paper-feedback" />
+      <input type="text" name="bot-field" />
+      <input type="text" name="paper_id" />
+      <input type="text" name="paper_title" />
+      <select name="rating">
+        <option value="relevant">relevant</option>
+        <option value="not_relevant">not_relevant</option>
+        <option value="summary_wrong">summary_wrong</option>
+        <option value="score_wrong">score_wrong</option>
+        <option value="other">other</option>
+      </select>
+      <textarea name="comment"></textarea>
+      <input type="text" name="name" />
+    </form>
+  </body>
+</html>

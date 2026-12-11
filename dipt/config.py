@@ -59,6 +59,10 @@ class Settings(BaseSettings):
         model_scoring: Model used for industrial-relevance scoring.
         model_qa: Model used for the QA consistency check.
         model_trl: Model used for the Technology Readiness Level assessment.
+        model_feedback: Model used to sort reader feedback.
+        netlify_api_token: Netlify personal access token, used only to read
+            website feedback. Empty disables the import.
+        netlify_site_id: The Netlify site whose feedback is imported.
         model_promote: Model used to draft the shareable social post.
         contact_email: Email used in API polite-pool headers.
         core_api_key: Optional API key for the CORE source.
@@ -108,6 +112,9 @@ class Settings(BaseSettings):
     # independent reading of the same summary, and two readings from one
     # model family would share its blind spots.
     model_trl: str = Field(default="gemma3:27b")
+    # Sorting reader feedback is a short classification over untrusted text,
+    # so the fast sparse model is plenty.
+    model_feedback: str = Field(default="qwen3.6:35b-a3b")
     model_promote: str = Field(default="qwen3.6:35b-a3b")
 
     # Sources
@@ -117,6 +124,10 @@ class Settings(BaseSettings):
     # Public site
     site_base_url: str = Field(default="https://dipt.pages.dev")
     site_title: str = Field(default="DIPT - SE Research Monitor")
+
+    # Website feedback import. Both empty means the import is skipped.
+    netlify_api_token: str = Field(default="", repr=False)
+    netlify_site_id: str = Field(default="")
 
     # Storage
     pdf_dir: Path = Field(default=Path("pdfs"))

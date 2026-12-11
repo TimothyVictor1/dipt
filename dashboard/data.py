@@ -102,6 +102,7 @@ MODEL_STAGES: tuple[tuple[str, str], ...] = (
     ("scoring", "Scoring"),
     ("qa", "QA review"),
     ("trl", "Readiness (TRL)"),
+    ("feedback", "Feedback sorting"),
     ("promote", "Share post"),
 )
 

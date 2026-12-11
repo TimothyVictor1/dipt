@@ -37,6 +37,7 @@ STAGES: tuple[str, ...] = (
     "score",
     "qa",
     "trl",
+    "feedback",
     "promote",
     "all",
     "stream",

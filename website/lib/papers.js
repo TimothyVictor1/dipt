@@ -8,6 +8,51 @@
  */
 import papersData from '@/data/papers.json';
 import categoriesData from '@/data/categories.json';
+import excludedData from '@/data/excluded.json';
+import statsData from '@/data/stats.json';
+
+/** Short names for the European TRL scale, level 1 to 9. */
+export const TRL_LEVELS = {
+  1: 'Basic principles observed',
+  2: 'Concept formulated',
+  3: 'Proof of concept',
+  4: 'Validated in the lab',
+  5: 'Validated in a relevant environment',
+  6: 'Demonstrated in a relevant environment',
+  7: 'Prototype in operation',
+  8: 'System complete and qualified',
+  9: 'Proven in operation',
+};
+
+/** Software Engineering relevance grades, closest first. */
+export const RELEVANCE_CLASSES = {
+  core_se: 'Core Software Engineering',
+  se_adjacent: 'SE-adjacent',
+  general_cs: 'General computer science',
+  not_se: 'Not Software Engineering',
+};
+
+export const SE_EXTENT = {
+  main_focus: 'main focus',
+  substantial: 'substantial',
+  minor: 'minor',
+  none: 'none',
+};
+
+/** Where a paper stands in the pipeline, in terms a reader can act on. */
+export const REVIEW_STATES = {
+  approved: 'Approved',
+  in_review: 'In review',
+  flagged: 'Flagged by QA',
+};
+
+export function getStats() {
+  return statsData ?? {};
+}
+
+export function getExcludedPapers() {
+  return excludedData?.papers ?? [];
+}
 
 export function getGeneratedAt() {
   return papersData.generated_at ?? null;
@@ -75,6 +120,7 @@ export function getSearchIndex() {
     problem: p.summary?.research_problem ?? '',
     findings: p.summary?.key_findings ?? '',
     score: p.score ?? null,
+    trl: p.trl ?? null,
     published_date: p.published_date ?? null,
   }));
 }

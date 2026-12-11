@@ -1,0 +1,34 @@
+# Netlify build settings for the public DIPT site.
+#
+# The site is a fully static Next.js export: Netlify runs the build, then
+# serves website/out. There is no server and no database behind it. The data
+# is baked in at build time from website/data/*.json, which the research
+# machine regenerates and commits after each scheduled cycle. Every push that
+# changes those files triggers a new deploy.
+
+[build]
+  base = "website"
+  command = "npm ci && npm run build"
+  publish = "out"
+
+[build.environment]
+  # Pinned so a Node release on Netlify's side cannot change the build.
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Conservative security headers. The site embeds no third-party scripts, so
+# none of these restrict anything it actually does.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+# The form definition file exists for Netlify's form detection and as the
+# address submissions post to. It is not a page anyone should land on.
+[[headers]]
+  for = "/__forms.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * "Share this paper" panel — for the site owner only.
+ * "Share this paper" panel, for the site owner only.
  *
  * Renders nothing unless operator mode is on (a flag the owner sets from the
  * footer, stored in localStorage). A visitor who arrives from a shared
@@ -53,7 +53,7 @@ export default function ShareBox({ post, title }) {
       <p className="share-hint">
         {post
           ? 'A draft post is ready. Edit it if you like, then post. The link points to this page.'
-          : 'No draft was generated. Write a line and share it — the link points to this page.'}
+          : 'No draft was generated. Write a line and share it; the link points to this page.'}
       </p>
       <textarea
         className="share-text"

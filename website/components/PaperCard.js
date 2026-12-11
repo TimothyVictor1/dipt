@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { REVIEW_STATES } from '@/lib/papers';
 
 /**
  * Industrial-relevance score badge. Soft semantic colour: green 8+, amber 5-7,
@@ -8,7 +9,7 @@ export function ScoreChip({ score, withLabel = false }) {
   if (score === null || score === undefined) return null;
   const band = score >= 8 ? 'high' : score >= 5 ? 'mid' : 'low';
   return (
-    <span className={`score score-${band}`} title="Industrial-relevance score">
+    <span className={`score score-${band}`} title="Industrial relevance, 1 to 10">
       {Number(score).toFixed(1)}
       {withLabel ? <span className="score-cap">&nbsp;/ 10</span> : null}
     </span>
@@ -16,8 +17,30 @@ export function ScoreChip({ score, withLabel = false }) {
 }
 
 /**
- * One result row in the SERP list: title, meta line, topic tags, score aside.
- * `compact` is used by the related-papers rail — same shape, tighter tag cap.
+ * Technology Readiness Level badge. Deliberately neutral in colour: a low TRL
+ * is not a bad paper, it is an early one, and colouring it red would say
+ * otherwise.
+ */
+export function TrlChip({ trl }) {
+  if (trl === null || trl === undefined) return null;
+  return (
+    <span className="trl" title={`Technology Readiness Level ${trl} of 9`}>
+      TRL {trl}
+    </span>
+  );
+}
+
+/** Review-state badge. Approved papers carry none, so the list stays quiet. */
+export function StateBadge({ state }) {
+  if (!state || state === 'approved') return null;
+  return (
+    <span className={`state state-${state}`}>{REVIEW_STATES[state] ?? state}</span>
+  );
+}
+
+/**
+ * One result row in the results list: title, meta line, topic tags, scores.
+ * `compact` is used by the related-papers rail, with a tighter tag cap.
  */
 export default function PaperCard({ paper, compact = false }) {
   const authors = paper.authors ?? [];
@@ -44,6 +67,8 @@ export default function PaperCard({ paper, compact = false }) {
         ) : null}
       </div>
       <div className="result-aside">
+        <StateBadge state={paper.review_state} />
+        <TrlChip trl={paper.trl} />
         <ScoreChip score={paper.score} />
       </div>
     </article>

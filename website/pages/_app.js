@@ -3,7 +3,7 @@ import '@/styles/globals.css';
 
 /*
  * Inter is the OpenAlex UI typeface. next/font downloads it at build time and
- * self-hosts the files in the static export — no runtime request to Google,
+ * self-hosts the files in the static export, so there is no runtime request to Google,
  * so it stays GDPR-clean. `variable` exposes it as --font-inter, which
  * globals.css folds into --ox-font-sans.
  */

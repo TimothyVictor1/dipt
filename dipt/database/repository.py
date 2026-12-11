@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import psycopg2
 
@@ -24,6 +25,9 @@ from dipt.models.schemas import (
     SelectionStage,
     TRLAssessment,
 )
+
+if TYPE_CHECKING:
+    from dipt.feedback import CleanFeedback
 
 logger = logging.getLogger(__name__)
 
@@ -171,6 +175,222 @@ class PaperRepository:
             return [dict(zip(columns, row, strict=True)) for row in rows]
         except psycopg2.Error as exc:
             raise RepositoryError(f"Failed to fetch papers by status: {exc}") from exc
+
+    # ── Reader feedback ─────────────────────────────────────────────────
+    def known_paper_ids(self) -> set[int]:
+        """Return every paper id, so imported feedback can be checked cheaply.
+
+        Returns:
+            The set of ids in ``papers``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id FROM papers")
+                    return {row[0] for row in cur.fetchall()}
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to list paper ids: {exc}") from exc
+
+    def save_feedback(
+        self,
+        record: CleanFeedback,
+        source: str = "dashboard",
+        external_id: str | None = None,
+    ) -> int | None:
+        """Store one validated feedback record.
+
+        Takes a :class:`~dipt.feedback.CleanFeedback` rather than loose
+        fields, so nothing reaches this table without passing validation.
+
+        Args:
+            record: The cleaned feedback.
+            source: ``dashboard``, ``public`` or ``import``.
+            external_id: The Netlify submission id, for imported feedback.
+
+        Returns:
+            The new row id, or ``None`` if this external id was imported
+            before.
+
+        Raises:
+            RepositoryError: If the insert fails.
+        """
+        sql = """
+            INSERT INTO dipt_app.paper_feedback
+                (paper_id, source, rating, comment, submitter_name, external_id)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            ON CONFLICT (external_id) WHERE external_id IS NOT NULL DO NOTHING
+            RETURNING id
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (
+                            record.paper_id,
+                            source,
+                            record.rating,
+                            record.comment or None,
+                            record.submitter_name,
+                            external_id,
+                        ),
+                    )
+                    row = cur.fetchone()
+                    return row[0] if row else None
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to save feedback: {exc}") from exc
+
+    def list_feedback(
+        self,
+        status: str | None = None,
+        limit: int = 200,
+    ) -> list[dict]:
+        """Return feedback with its paper title and latest review, newest first.
+
+        Args:
+            status: Restrict to one status, or ``None`` for all.
+            limit: Maximum rows.
+
+        Returns:
+            Dict rows.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT f.id, f.paper_id, p.title, f.source, f.rating, f.comment,
+                   f.submitter_name, f.status, f.submitted_at,
+                   r.classification, r.summary AS review_summary,
+                   r.model AS review_model
+            FROM dipt_app.paper_feedback f
+            JOIN papers p ON p.id = f.paper_id
+            LEFT JOIN LATERAL (
+                SELECT classification, summary, model
+                FROM dipt_app.feedback_reviews
+                WHERE feedback_id = f.id
+                ORDER BY reviewed_at DESC LIMIT 1
+            ) r ON TRUE
+            WHERE (%s::text IS NULL OR f.status = %s)
+            ORDER BY f.submitted_at DESC
+            LIMIT %s
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (status, status, limit))
+                    columns = [desc[0] for desc in cur.description]
+                    return [
+                        dict(zip(columns, row, strict=True))
+                        for row in cur.fetchall()
+                    ]
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to list feedback: {exc}") from exc
+
+    def pending_feedback(self, limit: int | None = None) -> list[dict]:
+        """Return feedback not yet reviewed, with the paper's title.
+
+        Args:
+            limit: Maximum rows.
+
+        Returns:
+            Dict rows with ``id``, ``paper_id``, ``title``, ``rating`` and
+            ``comment``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT f.id, f.paper_id, p.title, f.rating, f.comment
+            FROM dipt_app.paper_feedback f
+            JOIN papers p ON p.id = f.paper_id
+            WHERE f.status = 'new'
+            ORDER BY f.submitted_at ASC
+        """
+        params: list = []
+        if limit is not None:
+            sql += " LIMIT %s"
+            params.append(limit)
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, tuple(params))
+                    columns = [desc[0] for desc in cur.description]
+                    return [
+                        dict(zip(columns, row, strict=True))
+                        for row in cur.fetchall()
+                    ]
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to list pending feedback: {exc}") from exc
+
+    def record_feedback_review(
+        self,
+        feedback_id: int,
+        classification: str,
+        summary: str,
+        model: str,
+    ) -> None:
+        """Store a review and mark the feedback reviewed, in one transaction.
+
+        This writes to the feedback tables only. It is the review agent's
+        entire write path, which is what keeps that agent unable to touch a
+        paper, a summary or a score however a comment is worded.
+
+        Args:
+            feedback_id: The feedback reviewed.
+            classification: The proposed category.
+            summary: The proposed one-line reading.
+            model: Model tag that produced it.
+
+        Raises:
+            RepositoryError: If the write fails.
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO dipt_app.feedback_reviews
+                            (feedback_id, classification, summary, model)
+                        VALUES (%s, %s, %s, %s)
+                        """,
+                        (feedback_id, classification, summary, model),
+                    )
+                    cur.execute(
+                        """
+                        UPDATE dipt_app.paper_feedback SET status = 'reviewed'
+                        WHERE id = %s AND status = 'new'
+                        """,
+                        (feedback_id,),
+                    )
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to record the review of feedback {feedback_id}: {exc}"
+            ) from exc
+
+    def set_feedback_status(self, feedback_id: int, status: str) -> None:
+        """Set a feedback record's status, as an operator.
+
+        Args:
+            feedback_id: The record.
+            status: ``new``, ``reviewed``, ``actioned`` or ``dismissed``.
+
+        Raises:
+            RepositoryError: If the update fails, including an unknown status.
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "UPDATE dipt_app.paper_feedback SET status = %s WHERE id = %s",
+                        (status, feedback_id),
+                    )
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to update feedback {feedback_id}: {exc}"
+            ) from exc
 
     def start_stage_run(self, stage: str, model: str | None = None) -> int | None:
         """Record that a stage has started, returning the row id.

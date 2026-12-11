@@ -70,6 +70,7 @@ _CYCLE: tuple[tuple[str, str | None], ...] = (
     ("score", "scoring"),
     ("qa", "qa"),
     ("trl", "trl"),
+    ("feedback", "feedback"),
 )
 
 

@@ -937,3 +937,277 @@ a:visited {
     gap: var(--ox-space-3);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Second score, review state, feedback, and the Scores / Selection / About
+ * pages. Every value comes from the tokens above.
+ * ------------------------------------------------------------------------- */
+.result-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--ox-space-1_5);
+  max-width: 220px;
+}
+
+/* TRL is neutral on purpose: a low level means early, not bad. */
+.trl {
+  display: inline-flex;
+  padding: var(--ox-space-0_5) var(--ox-space-1_5);
+  border-radius: var(--ox-radius-xs);
+  font: var(--ox-type-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ox-info-fg);
+  background: var(--ox-info-bg);
+  border: 1px solid var(--ox-info-border);
+}
+
+.state {
+  display: inline-flex;
+  padding: var(--ox-space-0_5) var(--ox-space-1_5);
+  border-radius: var(--ox-radius-xs);
+  font: var(--ox-type-caption);
+  white-space: nowrap;
+  border: 1px solid var(--ox-border-default);
+  color: var(--ox-text-tertiary);
+  background: var(--ox-bg-muted);
+}
+.state-flagged {
+  color: var(--ox-danger-fg);
+  background: var(--ox-danger-bg);
+  border-color: var(--ox-danger-border);
+}
+
+.state-banner {
+  margin-top: var(--ox-space-4);
+  padding: var(--ox-space-3) var(--ox-space-4);
+  border-radius: var(--ox-radius-md);
+  font: var(--ox-type-body);
+  border: 1px solid var(--ox-warning-border);
+  background: var(--ox-warning-bg);
+  color: var(--ox-text-secondary);
+}
+.state-banner.state-flagged {
+  border-color: var(--ox-danger-border);
+  background: var(--ox-danger-bg);
+}
+
+.metrics-foot {
+  margin-top: var(--ox-space-2);
+  padding: 0 var(--ox-space-2);
+  font: var(--ox-type-caption);
+}
+
+.feedback {
+  margin-top: var(--ox-space-6);
+}
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ox-space-4);
+}
+.feedback-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ox-space-1_5);
+  font: var(--ox-type-label);
+  color: var(--ox-text-secondary);
+}
+.feedback-label select,
+.feedback-label input,
+.feedback-label textarea {
+  font: var(--ox-type-body);
+  color: var(--ox-text-primary);
+  background: var(--ox-bg-base);
+  border: 1px solid var(--ox-border-strong);
+  border-radius: var(--ox-radius-sm);
+  padding: var(--ox-space-1_5) var(--ox-space-2_5);
+  max-width: 100%;
+}
+.feedback-label textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.feedback-label select:focus,
+.feedback-label input:focus,
+.feedback-label textarea:focus {
+  outline: none;
+  box-shadow: var(--ox-focus-ring);
+}
+.feedback-count {
+  align-self: flex-end;
+  font: var(--ox-type-caption);
+  color: var(--ox-text-muted);
+}
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ox-space-3);
+}
+.feedback-error {
+  font: var(--ox-type-label);
+  color: var(--ox-danger-fg);
+}
+.feedback-done {
+  font: var(--ox-type-body);
+  color: var(--ox-success-fg);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* The honeypot: present for bots, invisible and unreachable for people. */
+.hidden-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.prose .section-title {
+  font: var(--ox-type-h1);
+  margin-top: var(--ox-space-8);
+}
+.prose p,
+.prose ol,
+.prose table {
+  margin-top: var(--ox-space-3);
+}
+.steps {
+  padding-left: var(--ox-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ox-space-2);
+  font: var(--ox-type-prose);
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--ox-type-body);
+}
+.ref-table th,
+.ref-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--ox-space-2);
+  border-bottom: 1px solid var(--ox-border-subtle);
+}
+.ref-table th {
+  font: var(--ox-type-label);
+  color: var(--ox-text-tertiary);
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ox-space-4);
+  margin-top: var(--ox-space-5);
+}
+.stat {
+  flex: 1 1 180px;
+  border: 1px solid var(--ox-border-default);
+  border-radius: var(--ox-radius-md);
+  padding: var(--ox-space-4);
+}
+.stat-value {
+  font: var(--ox-type-display);
+  color: var(--ox-text-primary);
+}
+.stat-label {
+  font: var(--ox-type-caption);
+  color: var(--ox-text-tertiary);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-top: var(--ox-space-5);
+}
+.chart-grid {
+  stroke: var(--ox-border-subtle);
+  stroke-width: 1;
+}
+.chart-tick {
+  font: var(--ox-type-caption);
+  fill: var(--ox-text-muted);
+}
+.chart-label {
+  font: var(--ox-type-label);
+  fill: var(--ox-text-tertiary);
+}
+.chart-point {
+  fill: var(--ox-info-fg);
+  fill-opacity: 0.35;
+  stroke: var(--ox-info-fg);
+  stroke-width: 1;
+}
+
+.disagree-list,
+.excluded-list {
+  list-style: none;
+  padding: 0;
+  margin-top: var(--ox-space-3);
+  border: 1px solid var(--ox-border-default);
+  border-radius: var(--ox-radius-md);
+}
+.disagree-list li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ox-space-0_5);
+  padding: var(--ox-space-3) var(--ox-space-4);
+  border-bottom: 1px solid var(--ox-border-subtle);
+}
+.disagree-list li:last-child {
+  border-bottom: 0;
+}
+.disagree-scores {
+  font: var(--ox-type-caption);
+  color: var(--ox-text-tertiary);
+}
+.excluded-row {
+  padding: var(--ox-space-3) var(--ox-space-4);
+  border-bottom: 1px solid var(--ox-border-subtle);
+}
+.excluded-row:last-child {
+  border-bottom: 0;
+}
+.excluded-reason {
+  margin-top: var(--ox-space-1_5);
+  font: var(--ox-type-body);
+  color: var(--ox-text-secondary);
+}
+.cat-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ox-space-4);
+  min-height: 32px;
+  padding: var(--ox-space-1) var(--ox-space-2);
+}
+
+@media (max-width: 900px) {
+  .appbar-nav {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .result-row {
+    flex-direction: column;
+    gap: var(--ox-space-2);
+  }
+  .result-aside {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .ref-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

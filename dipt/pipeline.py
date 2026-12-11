@@ -40,6 +40,8 @@ from dipt.agents.qa_agent import QAAgent
 from dipt.agents.quality_gate import QualityGate
 from dipt.agents.scoring_agent import ScoringAgent
 from dipt.agents.selection_agent import SelectionAgent
+from dipt.feedback import import_from_netlify as feedback_import
+from dipt.agents.feedback_agent import FeedbackAgent, RepositoryFeedbackStore
 from dipt.agents.trl_agent import TRLAgent
 from dipt.agents.share_agent import SharePostAgent
 from dipt.agents.summarisation_agent import SummarisationAgent
@@ -390,6 +392,34 @@ class Pipeline:
         _check_total_failure("trl", summary.assessed, summary.failed)
         return StageResult(summary.total, summary.assessed)
 
+    def feedback(self, limit: int | None) -> StageResult:
+        """Import website feedback, then propose a reading of each new item.
+
+        The import is skipped, not failed, when Netlify is not configured. The
+        review agent only ever writes to the feedback tables.
+
+        Args:
+            limit: Optional cap on feedback items to review.
+        """
+        imported = feedback_import(self._repo, self._settings)
+        agent = FeedbackAgent(
+            self._llm,
+            RepositoryFeedbackStore(self._repo),
+            self._model("feedback"),
+        )
+        summary = agent.run(limit=limit)
+        logger.info(
+            "Feedback summary: imported=%d reviewed=%d failed=%d",
+            imported.imported,
+            summary.reviewed,
+            summary.failed,
+        )
+        _check_total_failure("feedback", summary.reviewed, summary.failed)
+        return StageResult(
+            imported.imported + summary.total,
+            imported.imported + summary.reviewed,
+        )
+
     def promote(self, limit: int | None) -> None:
         """Draft the shareable social post for approved papers that lack one.
 
@@ -528,6 +558,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
             "score",
             "qa",
             "trl",
+            "feedback",
             "promote",
             "all",
             "stream",
@@ -571,6 +602,7 @@ def _run_stage(pipeline: Pipeline, stage: str, limit: int | None) -> None:
         "score": lambda: pipeline.score(limit),
         "qa": lambda: pipeline.qa(limit),
         "trl": lambda: pipeline.trl(limit),
+        "feedback": lambda: pipeline.feedback(limit),
         "promote": lambda: pipeline.promote(limit),
     }[stage]()
 
