@@ -74,19 +74,29 @@ class OllamaClient:
         self._base_backoff = base_backoff_seconds
         self._auto_pull = auto_pull
         self._pulled: set[str] = set()
-        self._ready: set[str] = set()
+        # The model this client last loaded and believes is resident alone.
+        self._resident: str | None = None
 
     def ensure_loaded(self, model: str) -> bool:
-        """Load ``model`` into memory under the long load timeout.
+        """Make ``model`` the only model loaded, under the long load timeout.
 
-        An empty-prompt generate request makes Ollama load the model and
-        return without producing text. Doing this before the first real
-        request means a slow cold load is waited out on its own generous
-        timeout, and the generation that follows gets its full timeout for
-        the work itself.
+        Two things happen, in order.
 
-        Never raises. A failure here is logged and the real request proceeds
-        as before, where the retry and auto-download logic handles it.
+        Every other resident model is unloaded first. Measured on this
+        machine with Ollama 0.40 on the ROCm backend: llama3.1:70b loads in
+        38 seconds when nothing else is loaded, but when qwen3.6 was already
+        resident its load stalled, holding 40 GB with no disk reads and almost
+        no CPU, until the request timed out, twice in a row. That held even
+        though Ollama reported both models fitting in GPU memory. Keeping one
+        model resident at a time is the rule this project already followed in
+        principle; this is where it is enforced.
+
+        Then the model is loaded with an empty prompt, which makes Ollama load
+        it and return without generating, under a 45 minute timeout of its own,
+        so the request that follows gets its full timeout for the work itself.
+
+        Never raises. A failure here is logged and the real request proceeds,
+        where the retry and auto-download logic decides the outcome.
 
         Args:
             model: The model tag.
@@ -94,19 +104,39 @@ class OllamaClient:
         Returns:
             ``True`` if the model is loaded and ready.
         """
-        if model in self._ready:
+        if self._resident == model:
             return True
         started = time.monotonic()
         try:
+            self._unload_others(model)
             self._loader.generate(model=model, prompt="", keep_alive=_KEEP_ALIVE)
         except (ollama.ResponseError, httpx.HTTPError, ConnectionError) as exc:
             logger.warning("Could not pre-load model '%s': %s", model, exc)
+            self._resident = None
             return False
         elapsed = time.monotonic() - started
         if elapsed > 30:
             logger.info("Model '%s' loaded in %.0f s", model, elapsed)
-        self._ready.add(model)
+        self._resident = model
         return True
+
+    def _unload_others(self, model: str) -> None:
+        """Unload every resident model except ``model``.
+
+        Args:
+            model: The model about to be used.
+        """
+        listing = self._loader.ps()
+        models = listing.get("models", []) if isinstance(listing, dict) else getattr(listing, "models", [])
+        for entry in models or []:
+            name = (
+                entry.get("model") or entry.get("name")
+                if isinstance(entry, dict)
+                else getattr(entry, "model", None) or getattr(entry, "name", None)
+            )
+            if name and name != model:
+                logger.info("Unloading '%s' before loading '%s'", name, model)
+                self._loader.generate(model=name, prompt="", keep_alive=0)
 
     def chat(
         self,
@@ -212,7 +242,7 @@ class OllamaClient:
                     # The model may have been evicted and be reloading, so the
                     # next attempt loads it again under the long timeout
                     # instead of spending its generation budget on the load.
-                    self._ready.discard(model)
+                    self._resident = None
                 if self._try_pull_missing(model, exc):
                     # Downloaded the model just now - retry immediately without
                     # counting this as a failed attempt.

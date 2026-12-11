@@ -181,3 +181,45 @@ def test_a_failed_pre_load_does_not_block_the_request() -> None:
     inner.chat.return_value = {"message": {"content": "ok"}}
 
     assert _client(inner).chat("m", "p") == "ok"
+
+
+# ── one resident model at a time ─────────────────────────────────────────
+def test_switching_models_unloads_the_previous_one_first() -> None:
+    """Measured: a 70B load stalled whenever another model was resident."""
+    inner = MagicMock()
+    inner.chat.return_value = {"message": {"content": "ok"}}
+    inner.ps.return_value = {"models": [{"model": "small"}]}
+    client = _client(inner)
+
+    client.chat("small", "p")
+    inner.generate.reset_mock()
+    client.chat("large", "p")
+
+    calls = [(c.kwargs["model"], c.kwargs["keep_alive"]) for c in inner.generate.call_args_list]
+    assert calls == [("small", 0), ("large", "30m")], "unload first, then load"
+
+
+def test_reusing_the_resident_model_does_not_reload_it() -> None:
+    inner = MagicMock()
+    inner.chat.return_value = {"message": {"content": "ok"}}
+    inner.ps.return_value = {"models": []}
+    client = _client(inner)
+
+    for _ in range(3):
+        client.chat("m", "p")
+
+    assert inner.generate.call_count == 1
+
+
+def test_unload_reads_the_object_shaped_listing_from_newer_clients() -> None:
+    """ollama-python returns a ProcessResponse object, not a dict."""
+    from types import SimpleNamespace
+
+    inner = MagicMock()
+    inner.chat.return_value = {"message": {"content": "ok"}}
+    inner.ps.return_value = SimpleNamespace(models=[SimpleNamespace(model="other")])
+
+    _client(inner).chat("mine", "p")
+
+    unloaded = [c.kwargs["model"] for c in inner.generate.call_args_list if c.kwargs["keep_alive"] == 0]
+    assert unloaded == ["other"]
