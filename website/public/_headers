@@ -1,0 +1,12 @@
+# Security headers for deploys uploaded from the research machine.
+# netlify.toml carries the same headers, but Netlify only reads that file for
+# deploys it builds from Git; an uploaded deploy reads this one instead.
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+/__forms.html
+  X-Robots-Tag: noindex

@@ -32,6 +32,7 @@ from dipt.config import get_settings
 from dipt.exceptions import DIPTError, RepositoryError
 from dipt.logging_config import configure_logging
 from dipt.pipeline import Pipeline, StageResult
+from dipt import site_publish
 from dipt.site_export import export_site_data
 
 logger = logging.getLogger(__name__)
@@ -222,6 +223,13 @@ def run_pipeline(limit: int | None = None, fetch: bool = True) -> int:
         )
         if not export_ok:
             failures.append("export")
+        else:
+            # Skipped, not failed, until Netlify is configured on this machine.
+            publish_ok, _ = _run_tracked(
+                repo, "publish", None, lambda: site_publish.publish(settings)
+            )
+            if not publish_ok:
+                failures.append("publish")
 
         # The fetch window only depends on whether the fetch itself worked, so
         # fetch_log tracks that; the other stages are recorded in stage_runs.

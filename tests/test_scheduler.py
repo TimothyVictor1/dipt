@@ -44,6 +44,7 @@ def _patched(pipeline: MagicMock):
         patch.object(scheduler, "configure_logging"),
         patch.object(scheduler, "Pipeline", return_value=pipeline),
         patch.object(scheduler, "export_site_data"),
+        patch.object(scheduler.site_publish, "publish"),
     )
 
 
@@ -186,3 +187,20 @@ def test_run_pipeline_runs_untracked_without_support_tables() -> None:
     pipeline.repository.finish_fetch_run.assert_not_called()
     # Falls back to the configured default window (no explicit days_back gap).
     pipeline.fetch.assert_called_once()
+
+
+def test_the_site_is_not_published_when_the_export_failed() -> None:
+    """Uploading after a failed export would publish stale or partial data."""
+    pipeline = MagicMock()
+    pipeline.has_fetch_log = True
+    pipeline.repository.start_fetch_run.return_value = 5
+    pipeline.repository.get_last_successful_fetch.return_value = None
+    pipeline.fetch.return_value = 0
+
+    patches = list(_patched(pipeline))
+    with patches[0], patches[1], patches[2], patches[3] as export, patches[4] as publish:
+        export.side_effect = OSError("disk full")
+        rc = scheduler.run_pipeline()
+
+    assert rc == 1
+    publish.assert_not_called()
