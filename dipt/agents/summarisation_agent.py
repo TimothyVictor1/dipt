@@ -581,7 +581,9 @@ class SummarisationAgent:
 
         Returns:
             A :class:`PaperSummary`, or ``None`` if the response is not an
-            object or every section is empty.
+            object or any of the four sections is empty. Summaries are
+            published as soon as they exist, before QA, so a summary missing a
+            section is refused here rather than shown to readers.
         """
         text = response.strip()
         if text.startswith("```"):
@@ -601,10 +603,13 @@ class SummarisationAgent:
             name: str(data.get(name, "") or "").strip()
             for name in _SECTION_NAMES
         }
-        result = PaperSummary(**sections)
-        if result.is_empty():
+        missing = [name for name, text in sections.items() if not text]
+        if missing:
+            logger.warning(
+                "Summary refused: missing section(s) %s", ", ".join(missing)
+            )
             return None
-        return result
+        return PaperSummary(**sections)
 
     def _safe_update(self, paper_id: int, status: PaperStatus) -> None:
         """Update paper status, logging any repository failure.

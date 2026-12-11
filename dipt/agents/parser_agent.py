@@ -20,6 +20,7 @@ import requests
 from dipt.config import Settings
 from dipt.database.repository import PaperRepository
 from dipt.exceptions import RepositoryError
+from dipt.injection import find_review_steering
 from dipt.models.schemas import PaperStatus
 
 logger = logging.getLogger(__name__)
@@ -160,9 +161,36 @@ class ParserAgent:
             self._safe_update(paper_id, PaperStatus.NO_TEXT)
             return "no_text"
 
+        self._flag_review_steering(paper_id, text)
         self._safe_update(paper_id, PaperStatus.PARSED, str(text_path))
         logger.info("Paper %d parsed (%d chars)", paper_id, len(text))
         return "parsed"
+
+    def _flag_review_steering(self, paper_id: int, text: str) -> None:
+        """Flag a paper whose text tries to steer an AI reviewer.
+
+        The paper is still processed; a person decides what to make of it.
+
+        Args:
+            paper_id: Paper primary key.
+            text: The extracted text.
+        """
+        excerpts = find_review_steering(text)
+        if not excerpts:
+            return
+        logger.warning(
+            "Paper %d contains text that appears aimed at an AI reviewer", paper_id
+        )
+        description = (
+            "The extracted text contains wording that appears aimed at an AI "
+            "reviewer. It may be hidden in the PDF, or quoted in a paper about "
+            "this attack. Check the scores by hand. Excerpt: "
+            + " | ".join(f'"{e}"' for e in excerpts)
+        )
+        try:
+            self._repo.save_qa_flag(paper_id, "review_steering_text", description[:2000])
+        except RepositoryError:
+            logger.exception("Could not record the flag for paper %d", paper_id)
 
     def _download_pdf(self, url: str, save_path: Path) -> bool:
         """Download a URL to disk if it is a genuine PDF.

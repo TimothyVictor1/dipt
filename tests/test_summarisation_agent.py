@@ -62,17 +62,27 @@ def test_parse_response_returns_none_when_not_an_object() -> None:
     assert SummarisationAgent._parse_response('["a", "b"]') is None
 
 
-def test_parse_response_accepts_partial_and_extra_keys() -> None:
-    """Missing keys become empty; unknown keys are ignored."""
+def test_parse_response_ignores_unknown_keys() -> None:
+    complete = (
+        '{"research_problem": "rp", "methodology": "me", "key_findings": "kf", '
+        '"industrial_implications": "ii", "notes": "ignored"}'
+    )
+    result = SummarisationAgent._parse_response(complete)
+
+    assert result is not None
+    assert result.research_problem == "rp"
+
+
+def test_parse_response_refuses_a_summary_missing_a_section() -> None:
+    """Summaries are published before QA, so a partial one must not be stored.
+
+    This used to be accepted, with the missing sections left empty.
+    """
     partial = (
         '{"research_problem": "Only this one is present.", '
         '"notes": "ignored", "methodology": ""}'
     )
-    result = SummarisationAgent._parse_response(partial)
-
-    assert result is not None
-    assert result.research_problem == "Only this one is present."
-    assert result.methodology == ""
+    assert SummarisationAgent._parse_response(partial) is None
 
 
 def test_parse_response_strips_code_fence() -> None:
