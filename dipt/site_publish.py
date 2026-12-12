@@ -113,7 +113,11 @@ def build_site() -> None:
             cwd=_SITE_DIR,
             env=env,
             capture_output=True,
-            text=True,
+            # npm and Next.js print UTF-8 (box-drawing characters in the route
+            # table). Windows' default code page cannot decode them, which
+            # loses the output and would hide the reason for a failed build.
+            encoding="utf-8",
+            errors="replace",
             timeout=_BUILD_TIMEOUT_SECONDS,
             check=False,
         )

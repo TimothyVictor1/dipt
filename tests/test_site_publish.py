@@ -95,3 +95,27 @@ def test_build_explains_a_missing_node_install() -> None:
         pytest.raises(PublishError, match=r"Node\.js"),
     ):
         site_publish.build_site()
+
+
+def test_build_decodes_output_as_utf8(tmp_path) -> None:
+    """npm's UTF-8 output must be readable, so a failed build shows its reason.
+
+    Regression test: decoded with the Windows code page, the route table's
+    box-drawing characters raised in the reader thread and the output was lost.
+    """
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(kwargs)
+        return site_publish.subprocess.CompletedProcess(command, 1, "", "build broke ┌")
+
+    (tmp_path / "node_modules").mkdir()
+    with (
+        patch("dipt.site_publish.shutil.which", return_value="npm"),
+        patch.object(site_publish, "_SITE_DIR", tmp_path),
+        patch("dipt.site_publish.subprocess.run", side_effect=fake_run),
+        pytest.raises(PublishError, match="build broke"),
+    ):
+        site_publish.build_site()
+    assert calls[0]["encoding"] == "utf-8"
+    assert calls[0]["errors"] == "replace"
