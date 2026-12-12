@@ -86,10 +86,18 @@ Feedback on the website is collected by Netlify Forms, which only works once
 it is switched on for the site:
 
 1. In Netlify, open the site, then Forms.
-2. Choose "Enable form detection".
+2. Choose "Turn on form detection".
 
 Do this before the first publish, or publish again afterwards, because Netlify
-looks for forms while it processes a deploy.
+looks for forms while it processes a deploy. Afterwards the Forms page lists
+one form, `paper-feedback`.
+
+### 1.3a Make the site public
+
+New Netlify projects can start private, visible only to members of the Netlify
+team; every page then answers 401 and visitors are sent to a Netlify login.
+In the site's settings, under General, Project visibility, choose "Edit
+visibility", then "Customize this project's visibility", Public, and Save.
 
 ### 1.4 First publish
 
