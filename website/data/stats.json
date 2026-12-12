@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T23:50:16.049983+00:00",
+  "generated_at": "2026-12-12T09:45:32.716938+00:00",
   "papers": 51,
   "excluded": 0,
   "review_states": {
@@ -8,14 +8,172 @@
   },
   "relevance_classes": {},
   "summary_coverage": {
-    "measured": 1,
-    "median": 0.808
+    "measured": 31,
+    "median": 0.833
   },
   "two_scores": {
-    "pairs": 0,
-    "spearman": null,
-    "indicative_only": true,
-    "points": [],
-    "disagreements": []
+    "pairs": 30,
+    "spearman": 0.005,
+    "indicative_only": false,
+    "points": [
+      {
+        "id": 951,
+        "score": 7.5,
+        "trl": 4
+      },
+      {
+        "id": 944,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 938,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 933,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 946,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 945,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 955,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 943,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 942,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 936,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 935,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 934,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 932,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 930,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 928,
+        "score": 6.0,
+        "trl": 2
+      },
+      {
+        "id": 954,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 952,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 949,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 948,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 941,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 931,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 929,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 926,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 939,
+        "score": 5.0,
+        "trl": 5
+      },
+      {
+        "id": 937,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 927,
+        "score": 5.0,
+        "trl": 2
+      },
+      {
+        "id": 953,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 950,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 947,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 940,
+        "score": 5.0,
+        "trl": 4
+      }
+    ],
+    "disagreements": [
+      {
+        "id": 928,
+        "title": "Software Engineering for Self-Adaptive Robotics: A Research Agenda",
+        "score": 6.0,
+        "trl": 2
+      }
+    ]
   }
 }
