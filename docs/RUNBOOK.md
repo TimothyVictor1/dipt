@@ -64,9 +64,22 @@ the model's, and the paper continues to categorisation on the next run.
 
 ### Re-summarise papers
 
-`python -m scripts.rescore --ids 12,34` rewinds papers to be scored again. To
-summarise again, set their status back to `categorised` in the database; the
-previous summary is kept in `dipt_app.summary_runs`.
+```
+python -m scripts.resummarise --status approved --dry-run
+python -m scripts.resummarise --ids 926,927
+```
+
+This summarises each paper again with the current summariser, then scores,
+QA-checks and assesses TRL from the new summary. It works phase by phase, so
+each model loads once. A paper whose new summary fails keeps everything it
+had. The previous summary is kept in `dipt_app.summary_runs`, and the previous
+scores are written to `runs/resummarise-<time>.csv` first, because the scores
+table keeps only the latest. If it is interrupted, run the same command again
+with the ids it printed; each paper continues from where it stopped. Allow 4
+to 6 minutes per paper, and do not run it during a scheduled cycle.
+
+`python -m scripts.rescore --ids 12,34` only re-scores. It deletes the papers'
+scores and open QA flags, so prefer `resummarise` unless that is what you want.
 
 ### Publish the website now
 
