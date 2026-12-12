@@ -29,8 +29,9 @@ proves anything.
 
 Usage, from the project root:
 
-    python -m scripts.eval_selection --write-gold --sample 10
-    python -m scripts.eval_selection --sample 5
+    python -m scripts.eval_selection --write-gold --sample 20
+    python -m scripts.eval_selection --sample 20
+    python -m scripts.eval_selection --gold     # once the labels are filled in
     python -m scripts.eval_selection --sample 25 --models qwen3.6:35b-a3b,gemma3:27b
 
 Each model is loaded in turn, one at a time, because the machine runs a single
@@ -113,8 +114,55 @@ def _load_sample(repo: PaperRepository, sample: int, seed: int) -> list[dict]:
     return sorted(drawn, key=lambda paper: paper["id"])
 
 
+def gold_paper_ids(path: Path = _GOLD_PATH) -> list[int]:
+    """Return every paper id listed in the gold file, labelled or not.
+
+    Args:
+        path: The gold file.
+
+    Returns:
+        The ids in file order; empty when the file is absent.
+    """
+    if not path.exists():
+        return []
+    ids: list[int] = []
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            try:
+                ids.append(int(row["paper_id"]))
+            except (ValueError, KeyError):
+                continue
+    return ids
+
+
+def _load_gold_papers(repo: PaperRepository, path: Path = _GOLD_PATH) -> list[dict]:
+    """Return the papers listed in the gold file, whatever their status now.
+
+    The random sample is drawn from papers waiting at ``parsed``, and that pool
+    changes every time the pipeline runs. Labels are written against fixed
+    papers, so a scored comparison must grade exactly those papers.
+
+    Args:
+        repo: Repository to read from.
+        path: The gold file.
+
+    Returns:
+        Paper row dicts, ordered by id.
+    """
+    wanted = set(gold_paper_ids(path))
+    if not wanted:
+        return []
+    rows = repo.fetch_papers_by_status(list(PaperStatus))
+    return sorted(
+        (row for row in rows if row["id"] in wanted), key=lambda paper: paper["id"]
+    )
+
+
 def write_gold_template(papers: list[dict], path: Path = _GOLD_PATH) -> Path:
     """Write a gold-label template with the judgement column left empty.
+
+    Refuses to overwrite a file that already holds labels: those are a
+    person's work and cannot be regenerated.
 
     Args:
         papers: Papers to list in the template.
@@ -122,7 +170,14 @@ def write_gold_template(papers: list[dict], path: Path = _GOLD_PATH) -> Path:
 
     Returns:
         The path written.
+
+    Raises:
+        FileExistsError: If ``path`` already contains filled-in labels.
     """
+    if read_gold(path):
+        raise FileExistsError(
+            f"{path} already has labels filled in; move it aside to write a new one"
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(_GOLD_FIELDS))
@@ -331,10 +386,20 @@ def main(argv: list[str] | None = None) -> int:
             "gold_class column empty, then exit without calling any model."
         ),
     )
+    parser.add_argument(
+        "--gold",
+        action="store_true",
+        help=(
+            "Grade exactly the papers listed in eval/selection_gold.csv instead "
+            "of a random sample. Use this once the labels are filled in."
+        ),
+    )
     args = parser.parse_args(argv)
 
     if args.sample <= 0:
         parser.error("--sample must be a positive integer")
+    if args.gold and args.write_gold:
+        parser.error("--gold and --write-gold cannot be combined")
 
     configure_logging()
     settings = get_settings()
@@ -342,23 +407,33 @@ def main(argv: list[str] | None = None) -> int:
     try:
         pool = ConnectionPool(settings)
         repo = PaperRepository(pool)
-        papers = _load_sample(repo, args.sample, args.seed)
+        if args.gold:
+            papers = _load_gold_papers(repo)
+        else:
+            papers = _load_sample(repo, args.sample, args.seed)
     except DIPTError as exc:
         logger.error("Could not load a sample: %s", exc)
         return 1
 
     if not papers:
-        logger.error("No parsed papers are available to evaluate.")
+        if args.gold:
+            logger.error("None of the papers in %s were found.", _GOLD_PATH)
+        else:
+            logger.error("No parsed papers are available to evaluate.")
         return 1
 
     if args.write_gold:
-        path = write_gold_template(papers)
+        try:
+            path = write_gold_template(papers)
+        except FileExistsError as exc:
+            logger.error("%s", exc)
+            return 1
         print(f"\nWrote {path} with {len(papers)} papers.")
         print(
             "Fill in gold_class with one of: "
             + ", ".join(grade.value for grade in RelevanceClass)
         )
-        print("Then re-run without --write-gold to score the models against it.")
+        print("Then run with --gold to score the models against it.")
         return 0
 
     models = [m.strip() for m in args.models.split(",") if m.strip()]
