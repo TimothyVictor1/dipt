@@ -177,6 +177,12 @@ Tailscale prints the address, of the form
 or laptop and sign in with the dashboard password. The `--bg` setting persists
 across reboots.
 
+The first time, Tailscale may answer "Serve is not enabled on your tailnet"
+and print a link. Open it signed in to the owning account. The page offers
+HTTPS certificates and, ticked by default, Tailscale Funnel: **untick Funnel**
+so the button reads "Enable HTTPS", then click it. `tailscale serve --bg 8501`
+then completes, and `tailscale serve status` should say "(tailnet only)".
+
 Use `serve`, never `funnel`. Funnel would put the operator console on the
 public internet.
 
