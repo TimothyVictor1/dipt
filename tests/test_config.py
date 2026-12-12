@@ -63,6 +63,18 @@ def test_fetch_days_back_out_of_range_is_rejected() -> None:
         Settings(db_password="x", fetch_days_back=0)  # type: ignore[call-arg]
 
 
+def test_selection_threshold_defaults_to_se_adjacent() -> None:
+    """Selection keeps SE-adjacent papers unless told otherwise."""
+    settings = Settings(db_password="x")  # type: ignore[call-arg]
+    assert settings.selection_threshold == "se_adjacent"
+
+
+def test_unknown_selection_threshold_is_rejected() -> None:
+    """A threshold that is not one of the four grades must fail validation."""
+    with pytest.raises(ValidationError):
+        Settings(db_password="x", selection_threshold="mostly_se")  # type: ignore[call-arg]
+
+
 def test_env_example_lists_exactly_the_settings() -> None:
     """The template the next person copies must not drift from the settings."""
     from pathlib import Path

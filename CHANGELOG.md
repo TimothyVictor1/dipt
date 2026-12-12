@@ -11,6 +11,12 @@ Changes made after the final review with Tony and Michael, on branch
   and grades each paper core SE, SE-adjacent, general computer science or not
   SE. Papers below the threshold are excluded with their reason, never
   deleted, and can be restored from the dashboard. Every judgement is kept.
+- Four models from four vendors were compared on 20 randomly drawn papers;
+  `qwen3.6:35b-a3b` stays, and the threshold turned out to matter far more
+  than the model. The threshold is now a setting, `SELECTION_THRESHOLD`.
+  Results and the reasoning are in `docs/SELECTION.md`.
+- `eval/selection_gold.csv` lists the same 20 papers, ready for a person to
+  label, and `scripts/eval_selection.py --gold` grades exactly those papers.
 - The OpenAlex source, filtered to 14 verified SE journals, had produced no
   approved paper, because 127 of its papers were stored without a PDF link.
   Link coverage rose from 33% to 100% against the live API, and journal papers

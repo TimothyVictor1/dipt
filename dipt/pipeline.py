@@ -51,7 +51,7 @@ from dipt.database.connection import ConnectionPool
 from dipt.database.repository import PaperRepository
 from dipt.exceptions import DIPTError, RepositoryError
 from dipt.logging_config import configure_logging
-from dipt.models.schemas import PaperStatus
+from dipt.models.schemas import PaperStatus, RelevanceClass
 from dipt.sources.arxiv import ArxivSource
 from dipt.sources.base import PaperSourceFetcher
 from dipt.sources.openalex import OpenAlexSource
@@ -202,6 +202,7 @@ class Pipeline:
             self._repo,
             self._model("selection"),
             prompt_template=self._prompt("selection"),
+            threshold=RelevanceClass(self._settings.selection_threshold),
         )
 
     def _build_trl(self) -> TRLAgent:

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -100,6 +101,13 @@ class Settings(BaseSettings):
     # so the two can be moved to different model families: a checker that
     # shares a family with the thing it checks shares its blind spots.
     model_selection: str = Field(default="qwen3.6:35b-a3b")
+    # The least close grade a paper may have and still be kept. se_adjacent
+    # keeps Software Engineering proper and work close to it; core_se keeps
+    # only the former, which on the measured sample excludes about half of
+    # what the gate admits. See docs/SELECTION.md.
+    selection_threshold: Literal["core_se", "se_adjacent", "general_cs", "not_se"] = Field(
+        default="se_adjacent"
+    )
     model_categorisation: str = Field(default="qwen3.6:35b-a3b")
     model_summarisation: str = Field(default="llama3.1:70b")
     # The per-section pass of a long paper runs eight or nine times per paper
