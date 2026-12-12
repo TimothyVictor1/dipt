@@ -16,7 +16,7 @@ Measured on 12 December 2026, on this machine.
 | Reads | Title and abstract | Head and tail of the full text (12,000 characters), or the abstract when there is no PDF |
 | Answers | Yes or no | One of four grades, with a reason, the SE topics and a confidence |
 | On a model failure | Rejects the paper (fails closed, because fetch cannot be undone) | Leaves the paper alone (it is stored, so nothing is lost by waiting) |
-| Model | `qwen3.6:35b-a3b` | `qwen3.6:35b-a3b` |
+| Model | `qwen3.6:35b-a3b` (Alibaba) | `mistral-small:latest` (Mistral) |
 
 The gate stays because a cheap check before storage is still worth having.
 Selection exists because a yes or no on an abstract cannot express what the
@@ -94,25 +94,27 @@ That right-hand column is one reader's view of four abstracts, written down
 so it can be checked. It is not a gold label, and agreement between models is
 not correctness: four models can agree and all be wrong.
 
-### Decision: keep `qwen3.6:35b-a3b`
+### Decision: `mistral-small:latest`
 
-- **No model did better on this evidence.** Its two exclusions are both
-  defensible, and gemma3 made the only two clear errors.
-- **It is 3 to 10 times faster.** The 483 papers waiting at `parsed` take
-  about 45 minutes with it, about 2 hours with mistral-small and about 8 hours
-  with llama3.1.
-- **It never gave an unusable answer**, and neither did the others.
+Decided on 12 December 2026, after the comparison above.
 
-**The caveat.** The gate and selection now use the same model family. DIPT's
-rule elsewhere is that a checker must not share a vendor with what it checks,
-because it shares its blind spots. Two things soften that here: selection
-reads the full text, where the gate read only the abstract, and on this sample
-the same family excluded 2 of the 20 papers its own gate had admitted, as many
-as any other vendor. If independence matters more than speed,
-`mistral-small:latest` is the alternative. It agreed with the majority on all
-20 keep or exclude decisions, and it differed from qwen3.6 only on paper 1135.
-Switch it in the dashboard (Settings, Agent models) or with `MODEL_SELECTION` in
-`.env`; no code changes.
+- **It is a different vendor from the quality gate.** Selection is a second
+  check on papers the gate already admitted. DIPT's rule is that a checker
+  must not share a vendor with what it checks, because a model from the same
+  family shares the blind spots it is meant to catch. The gate runs
+  `qwen3.6:35b-a3b`, so selection on qwen3.6 would break that rule.
+- **It agreed with the majority on all 20 keep or exclude decisions**, the
+  only model to do so. It differed from qwen3.6 only on paper 1135, and it
+  correctly excluded paper 1747 and kept paper 1922, the two papers gemma3 got
+  wrong.
+- **It never gave an unusable answer.**
+- **The cost is time, and it is affordable.** About 16 seconds a paper against
+  qwen3.6's 6: a weekly fetch of 100 papers takes under half an hour, and the
+  483-paper backlog about 2 hours, overnight.
+
+`qwen3.6:35b-a3b` is the fallback if speed ever matters more than
+independence. Switch in the dashboard (Settings, Agent models) or with
+`MODEL_SELECTION` in `.env`; no code changes.
 
 ## The threshold is the real lever
 
@@ -129,12 +131,31 @@ selection removes 2 of them, about 10%. The review estimated that about half
 of what DIPT reported was not really Software Engineering; at `core_se`,
 qwen3.6 removes 9 of 20, which is closer to that estimate.
 
-Which threshold is right is a decision for the research group, not a
-technical one. `se_adjacent` keeps tools, datasets and methods that software
-engineers use; `core_se` keeps only papers whose subject is Software
-Engineering itself. To change it, set `SELECTION_THRESHOLD=core_se` in `.env`.
-It applies to papers selected from then on. Papers already approved are not
-re-judged.
+### Decision: keep `se_adjacent`
+
+Decided on 12 December 2026. `core_se` is closer to the review's estimate,
+but on this evidence it is not a reliable line to cut at:
+
+| Threshold | All four models agree on keep or exclude | Pairwise agreement |
+|---|---:|---:|
+| `se_adjacent` | 16 of 20 | 17 to 19 of 20 |
+| `core_se` | 10 of 20 | 13 to 16 of 20 |
+
+At `core_se`, whether half the papers are kept depends on which model reads
+them, not on the papers. The line between `core_se` and `se_adjacent` is
+exactly where models disagree most, so cutting there would exclude papers
+largely at random, and an excluded paper is never seen by anyone.
+
+`se_adjacent` removes what every model calls general computer science or not
+Software Engineering, which is the clear part of the review's complaint. The
+finer distinction is not thrown away: every paper's grade is stored and shown
+on its page on the website and in the dashboard, so a reader can see at a
+glance which papers are core Software Engineering and which are adjacent.
+
+Revisit this once `eval/selection_gold.csv` has human labels (below). If the
+labels show the models are accurate at the `core_se` line, set
+`SELECTION_THRESHOLD=core_se` in `.env`. It applies to papers selected from
+then on; papers already approved are not re-judged.
 
 ## Fixing the source, not just filtering it
 

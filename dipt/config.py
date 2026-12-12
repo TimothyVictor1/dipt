@@ -100,7 +100,9 @@ class Settings(BaseSettings):
     # The graded full-text selection classifier. Kept separate from the gate
     # so the two can be moved to different model families: a checker that
     # shares a family with the thing it checks shares its blind spots.
-    model_selection: str = Field(default="qwen3.6:35b-a3b")
+    # A different vendor from the quality gate it double-checks; see
+    # docs/SELECTION.md for the comparison behind the choice.
+    model_selection: str = Field(default="mistral-small:latest")
     # The least close grade a paper may have and still be kept. se_adjacent
     # keeps Software Engineering proper and work close to it; core_se keeps
     # only the former, which on the measured sample excludes about half of

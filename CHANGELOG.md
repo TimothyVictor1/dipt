@@ -11,10 +11,16 @@ Changes made after the final review with Tony and Michael, on branch
   and grades each paper core SE, SE-adjacent, general computer science or not
   SE. Papers below the threshold are excluded with their reason, never
   deleted, and can be restored from the dashboard. Every judgement is kept.
-- Four models from four vendors were compared on 20 randomly drawn papers;
-  `qwen3.6:35b-a3b` stays, and the threshold turned out to matter far more
-  than the model. The threshold is now a setting, `SELECTION_THRESHOLD`.
-  Results and the reasoning are in `docs/SELECTION.md`.
+- Four models from four vendors were compared on 20 randomly drawn papers.
+  Selection now runs on `mistral-small:latest`, a different vendor from the
+  quality gate it double-checks, and the only model that matched the majority
+  on every keep or exclude decision. The threshold stays at `se_adjacent`: at
+  `core_se` the models agree on only 10 of 20 papers. The threshold is a
+  setting, `SELECTION_THRESHOLD`. Results and reasoning are in
+  `docs/SELECTION.md`.
+- Papers published before selection existed were graded without changing
+  their status (`scripts/grade_published.py`), so every paper on the website
+  shows its grade.
 - `eval/selection_gold.csv` lists the same 20 papers, ready for a person to
   label, and `scripts/eval_selection.py --gold` grades exactly those papers.
 - The OpenAlex source, filtered to 14 verified SE journals, had produced no

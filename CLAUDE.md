@@ -65,7 +65,8 @@ idempotent). The pool's search path is `public,dipt_app`. New tables go in
 
 | Stage | Model | Vendor |
 |---|---|---|
-| quality gate, selection, categorise | `qwen3.6:35b-a3b` | Alibaba |
+| quality gate, categorise | `qwen3.6:35b-a3b` | Alibaba |
+| selection | `mistral-small:latest` | Mistral |
 | summarise, per section | `qwen3.6:35b-a3b` | Alibaba |
 | summarise, combine | `llama3.1:70b` | Meta |
 | score | `deepseek-r1:70b` | DeepSeek |

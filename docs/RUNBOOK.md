@@ -81,6 +81,18 @@ to 6 minutes per paper, and do not run it during a scheduled cycle.
 `python -m scripts.rescore --ids 12,34` only re-scores. It deletes the papers'
 scores and open QA flags, so prefer `resummarise` unless that is what you want.
 
+### Grade papers that have no selection grade
+
+```
+python -m scripts.grade_published --dry-run
+python -m scripts.grade_published
+```
+
+Grades every published paper that has no Software Engineering grade, such as
+papers summarised before selection existed, and records the judgement. It
+never changes a paper's status, so nothing published is excluded by it. Then
+export and publish the website.
+
 ### Publish the website now
 
 ```

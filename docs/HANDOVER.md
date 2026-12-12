@@ -15,7 +15,7 @@ For Professor Tony Gorschek, Michael, and whoever runs DIPT next.
   over Tailscale, behind a password. From it you can start runs, change the
   model each stage uses, edit the prompts, read feedback, restore excluded
   papers and see the health of every stage.
-- **This repository**, with the code, 420 automated tests, and these documents.
+- **This repository**, with the code, 423 automated tests, and these documents.
 
 ## Accounts the group should own
 
@@ -26,8 +26,8 @@ closes.
 | What | Now | Should be | How |
 |---|---|---|---|
 | GitHub repository `TimothyVictor1/dipt` | A student's account, **public** | A SERL or BTH organisation | GitHub, Settings, Transfer ownership. Consider making it private. |
-| Netlify account | Created during deployment | An account the group keeps | Netlify, Team settings, invite members, transfer ownership |
-| Tailscale account | Created during deployment | Tony's | Tony creates it and signs in the machine; see DEPLOYMENT.md |
+| Netlify account | A project account created for DIPT | An account the group keeps | Netlify, Team settings, invite members, transfer ownership |
+| Tailscale account | A project account created for DIPT | Tony's, or the group's | Invite members from the admin console, or sign the machine in to the new account and run `tailscale serve --bg 8501` again; see DEPLOYMENT.md |
 | Windows sign-in on the machine | `sepro` | An account the group controls | Windows settings; then reinstall the sign-in tasks under it |
 | `CONTACT_EMAIL` in `.env` | A student address | A group address | Edit `.env`. It is sent to arXiv and OpenAlex as a courtesy contact. |
 
@@ -44,17 +44,19 @@ the repository.
 
 ## Things to do now
 
-1. **Rotate the database password.** The live password was committed in an
-   old version of `.env.example`, and the repository is public, so it is in
-   the published history. PostgreSQL accepts connections only from the machine
-   itself, so it cannot be used from outside, but rotate it anyway. As the
-   application role, in psql:
-   `ALTER ROLE dipt_user PASSWORD '<new password>';` then update
-   `DB_PASSWORD` in `.env` and restart the dashboard.
-2. **Set the dashboard password**, if not done:
-   `python -m scripts.set_dashboard_password`.
-3. **Follow DEPLOYMENT.md** to finish Netlify, Tailscale and the sign-in tasks.
-4. **Turn on the schedule** in the dashboard.
+Done on 12 December 2026: the database password was rotated (the old one,
+which is in the public history, is refused), the dashboard password is set,
+the site is live at https://dipt-serl.netlify.app, and the dashboard is
+served over Tailscale only, at https://sedevice.tail584a51.ts.net.
+
+1. **Give the professor access to the dashboard.** Invite them from the
+   Tailscale admin console, or move the Tailscale account to them (see the
+   table above). They install the Tailscale app, sign in, and open the address.
+2. **Rotate again whenever someone leaves.** In psql, as the application role:
+   `ALTER ROLE dipt_user PASSWORD '<new password>';`, then update
+   `DB_PASSWORD` in `.env` and restart the dashboard. The dashboard password is
+   changed with `python -m scripts.set_dashboard_password`.
+3. **Check the schedule is on** in the dashboard.
 
 ## Things worth doing next
 
@@ -62,7 +64,7 @@ In rough order of value:
 
 1. **Label the selection sample.** Fill in the `gold_class` column of
    `eval/selection_gold.csv` (20 real papers) with your own judgement, then
-   run `python -m scripts.eval_selection --sample 20`. That turns the
+   run `python -m scripts.eval_selection --gold`. That turns the
    selection's model comparison from agreement into accuracy, and tells you
    whether it really keeps only Software Engineering papers.
 2. **Validate the relevance score.** Score about 40 papers by hand and compare

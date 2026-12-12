@@ -98,7 +98,7 @@ Three behaviours matter in production:
 | Stage | Default model | Vendor |
 |---|---|---|
 | quality gate | `qwen3.6:35b-a3b` | Alibaba |
-| selection | `qwen3.6:35b-a3b` | Alibaba |
+| selection | `mistral-small:latest` | Mistral |
 | categorise | `qwen3.6:35b-a3b` | Alibaba |
 | summarise, per section | `qwen3.6:35b-a3b` | Alibaba |
 | summarise, combine | `llama3.1:70b` | Meta |
