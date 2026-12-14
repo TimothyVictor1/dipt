@@ -217,3 +217,26 @@ def test_run_aggregates_outcomes(_sleep: MagicMock) -> None:
     assert summary.passed == 2
     assert summary.auto_fixed == 0
     assert summary.flagged == 0
+
+
+# ── today's date ───────────────────────────────────────────────────────────
+def test_review_prompt_starts_with_todays_date_even_for_an_edited_prompt() -> None:
+    """Without it gemma3 failed a 2026 paper for citing "future" 2025 events."""
+    from datetime import UTC, datetime
+
+    agent = QAAgent(
+        client=MagicMock(),
+        repository=MagicMock(),
+        model="test-model",
+        summariser=MagicMock(),
+        scorer=MagicMock(),
+        prompt_template="Edited {title} {summary} {score} {rationale}",
+    )
+    _wire_stored_outputs(agent)
+    agent._client.chat.return_value = _PASS_RESPONSE
+
+    agent.check_paper(_paper())
+
+    prompt = agent._client.chat.call_args[0][1]
+    assert prompt.startswith(f"Today's date is {datetime.now(UTC):%d %B %Y}.")
+    assert "Edited An Empirical Study of Flaky Tests" in prompt

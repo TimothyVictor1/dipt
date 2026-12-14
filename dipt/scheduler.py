@@ -122,6 +122,10 @@ def _run_tracked(
 
     if isinstance(result, StageResult):
         attempted, succeeded = result.attempted, result.succeeded
+    elif isinstance(result, site_publish.PublishResult):
+        # Counted in files uploaded. A skip (Netlify not configured on this
+        # machine) stays "empty"; a real deploy must not look like one.
+        attempted = succeeded = 0 if result.skipped else max(result.files, 1)
     elif isinstance(result, int):
         attempted = succeeded = result
     else:

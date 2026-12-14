@@ -21,6 +21,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Final
 
 from dipt.agents.llm_client import OllamaClient
@@ -81,11 +82,20 @@ FAIL the review if any of the following is true:
 - The rationale is empty, or plainly inconsistent with the score (for example a
   score of 9 with a rationale that describes no practical value).
 
+Do NOT fail the review because the summary mentions dates, events, tools or
+models you do not know. Papers are often newer than your training data, so a
+recent year is never a defect on its own.
+
 Return ONLY a JSON object with these keys:
 - "passed": true if the review passes, false if it fails
 - "target": when it fails, the single output to regenerate, "summary" or
   "score"; when it passes, "none"
 - "reason": one sentence explaining the verdict"""
+
+
+def _date_line() -> str:
+    """Return the line telling the review model today's date."""
+    return f"Today's date is {datetime.now(UTC):%d %B %Y}.\n\n"
 
 
 @dataclass
@@ -281,7 +291,10 @@ class QAAgent:
                 reason="Stored summary or score is missing.",
             )
 
-        prompt = self._prompt_template.format(
+        # The review model otherwise assumes its training cut-off is today and
+        # fails any summary that mentions a later year (measured on gemma3).
+        # Prepended, not a placeholder, so edited prompts get it too.
+        prompt = _date_line() + self._prompt_template.format(
             title=paper["title"],
             summary=summary_text,
             score=score["relevance_score"],

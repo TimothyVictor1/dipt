@@ -204,3 +204,26 @@ def test_the_site_is_not_published_when_the_export_failed() -> None:
 
     assert rc == 1
     publish.assert_not_called()
+
+
+# ── publish bookkeeping ──────────────────────────────────────────────────
+def test_a_real_publish_is_recorded_as_ok_with_its_file_count() -> None:
+    """A deploy recorded as "empty" reads like "Netlify is not configured"."""
+    repo = MagicMock()
+    repo.start_stage_run.return_value = 5
+    result = scheduler.site_publish.PublishResult(deploy_id="d", url="u", files=280)
+
+    ok, _ = scheduler._run_tracked(repo, "publish", None, lambda: result)
+
+    assert ok
+    repo.finish_stage_run.assert_called_once_with(5, "ok", attempted=280, succeeded=280)
+
+
+def test_a_skipped_publish_is_recorded_as_empty() -> None:
+    repo = MagicMock()
+    repo.start_stage_run.return_value = 6
+    skipped = scheduler.site_publish.PublishResult(skipped=True)
+
+    scheduler._run_tracked(repo, "publish", None, lambda: skipped)
+
+    repo.finish_stage_run.assert_called_once_with(6, "empty", attempted=0, succeeded=0)
