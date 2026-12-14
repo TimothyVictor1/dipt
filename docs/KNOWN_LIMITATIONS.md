@@ -49,7 +49,7 @@ papers from CORE, DBLP, Crossref, Semantic Scholar and Zenodo, but those came
 from an earlier prototype on a single day in May 2026; there are no working
 fetchers for them.
 
-**OpenAlex yields only open-access papers.** About 50 journal papers have only
+**OpenAlex yields only open-access papers.** About 20 journal papers have only
 a publisher DOI link, which redirects to a page that blocks automated
 downloads. Those papers stay at `no_pdf` and are summarised from the abstract
 if they pass selection. DIPT does not work around publisher access controls.
@@ -85,8 +85,8 @@ speed per stage is shown in Stage health.
 
 ## The website
 
-**It is as current as the last successful cycle.** Publishing is skipped until
-Netlify is configured on the machine.
+**It is as current as the last successful cycle.** On a machine where Netlify
+is not configured, publishing is skipped.
 
 **Feedback goes through Netlify Forms**, which has a monthly allowance on the
 free plan; check Netlify's current terms if feedback volume grows.
@@ -99,11 +99,11 @@ through QA can carry an error QA would have caught.
 
 ## Security
 
-**The database password was committed.** The original `.env.example` carried
-the live database password, and the repository is public, so it is in the
-published history. PostgreSQL accepts connections only from the machine
-itself, so it cannot be used from the network, but it should be rotated. See
-HANDOVER.md.
+**An old database password is in the public history.** The original
+`.env.example` carried the live database password, and the repository is
+public. It was rotated on 12 December 2026 and the old one is refused.
+PostgreSQL accepts connections only from the machine itself. Rotate again
+whenever someone with access leaves; see HANDOVER.md.
 
 **The dashboard login is a single shared password.** There are no individual
 accounts and no record of who did what. Tailscale limits who can reach it at

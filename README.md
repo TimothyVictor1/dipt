@@ -90,7 +90,7 @@ schedule does. `python -m dipt.site_export` rewrites the website data.
 ## Development
 
 ```
-python -m pytest        # 392 tests, no models or database needed
+python -m pytest        # 423 tests, no models or database needed
 python -m ruff check .  # must be clean
 ```
 

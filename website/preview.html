@@ -1,12 +1,12 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>DIPT — Software Engineering research monitor (preview)</title>
+<title>DIPT: Software Engineering research monitor (preview)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* OpenAlex (openalex-gui) design tokens — light mode only. */
+  /* OpenAlex (openalex-gui) design tokens, light mode only. */
   :root{
     --ox-bg-base:#fff; --ox-bg-subtle:#fafafa; --ox-bg-muted:#f5f5f5; --ox-bg-emphasis:#ebebeb;
     --ox-text-primary:#171717; --ox-text-secondary:#3f3f3f; --ox-text-tertiary:#5c5c5c;
@@ -159,7 +159,7 @@
   }
 </style>
 
-<div class="banner">Preview of the exported data — not the production Next.js build (needs Node.js). Same design and behaviour.</div>
+<div class="banner">Preview of the exported data, not the production Next.js build (needs Node.js). Same design and behaviour.</div>
 
 <header class="appbar"><div class="appbar-inner">
   <span class="brand"><span class="brand-mark"></span>DIPT</span>
@@ -190,7 +190,7 @@
 </div>
 
 <footer class="site-footer"><div class="footer-inner">
-  <p>DIPT — automated Software Engineering research monitoring. SERL Sweden, Blekinge Institute of Technology. Papers are read and summarised by local models; every listed paper passed a consistency check.</p>
+  <p>DIPT: automated Software Engineering research monitoring. SERL Sweden, Blekinge Institute of Technology. Papers are read and summarised by local models; every listed paper passed a consistency check.</p>
   <button class="operator-toggle" id="op-toggle">Operator mode: off</button>
 </div></footer>
 
@@ -309,7 +309,7 @@ function openWork(p){
     <section class="share">
       <span class="share-flag">Operator</span>
       <h3>Share this paper</h3>
-      <p class="share-hint">${p.share_post?"A draft post is ready. Edit it if you like, then post. The link points to this page.":"No draft was generated. Write a line and share it — the link points to this page."}</p>
+      <p class="share-hint">${p.share_post?"A draft post is ready. Edit it if you like, then post. The link points to this page.":"No draft was generated. Write a line and share it; the link points to this page."}</p>
       <textarea class="share-text" id="sharetext" rows="5">${esc(post)}</textarea>
       <div class="share-actions">
         <a class="btn" target="_blank" rel="noreferrer" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}&url=${encodeURIComponent(url)}">Share on X</a>
@@ -355,7 +355,7 @@ Promise.all([
   state.papers=data.papers||[]; state.cats=cats||[]; state.generatedAt=data.generated_at||"";
   state.srcs=[...new Set(state.papers.map(p=>p.source).filter(Boolean))].sort();
   render();
-}).catch(e=>{ $("#list").innerHTML='<p class="serp-empty">Could not load data/papers.json — run  python -m dipt.site_export  first. ('+e+')</p>'; });
+}).catch(e=>{ $("#list").innerHTML='<p class="serp-empty">Could not load data/papers.json; run  python -m dipt.site_export  first. ('+e+')</p>'; });
 
 $("#sort").onchange=e=>{state.sort=e.target.value;render()};
 $("#op-toggle").textContent = "Operator mode: " + (operator?"on":"off");

@@ -41,7 +41,7 @@ time, including scheduled cycles.
 
 ### Change the model a stage uses
 
-Dashboard, Settings, Models. The change applies from the next run and needs no
+Dashboard, Settings, Agent models. The change applies from the next run and needs no
 code change. Check two things first:
 
 - The model is installed, or can be downloaded; the dashboard offers to.
@@ -50,7 +50,7 @@ code change. Check two things first:
 
 ### Edit a prompt or rubric
 
-Dashboard, Settings, Prompts. Keep every `{placeholder}` the default prompt
+Dashboard, Settings, Agent prompts. Keep every `{placeholder}` the default prompt
 has; the editor refuses to save one that drops a required placeholder. If you
 change the TRL level definitions, also raise `RUBRIC_VERSION` in
 `dipt/agents/trl_agent.py`, because assessments under different definitions
