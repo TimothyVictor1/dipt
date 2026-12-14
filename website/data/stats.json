@@ -1,12 +1,15 @@
 {
-  "generated_at": "2026-12-12T19:06:45.704957+00:00",
+  "generated_at": "2026-12-14T06:11:05.752151+00:00",
   "papers": 51,
   "excluded": 0,
   "review_states": {
     "approved": 30,
     "in_review": 21
   },
-  "relevance_classes": {},
+  "relevance_classes": {
+    "se_adjacent": 33,
+    "core_se": 18
+  },
   "summary_coverage": {
     "measured": 31,
     "median": 0.833
