@@ -78,6 +78,9 @@ Changes made after the final review with Tony and Michael, on branch
 - A real website upload is recorded in Stage health as `ok` with its file
   count. It was recorded as `empty`, which reads as "Netlify is not
   configured".
+- A scheduled cycle no longer fails after the first successful fetch. The
+  stored fetch time has no time zone and could not be compared with the
+  current time.
 - Verified end to end on 14 December 2026: one scheduled cycle of 25 papers
   ran every stage with no failure, approved 24 papers and published them.
 

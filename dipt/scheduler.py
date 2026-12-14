@@ -56,7 +56,13 @@ def _window_since_last_run(last_started: datetime | None, default_days: int) -> 
     if last_started is None:
         return default_days
 
-    now = datetime.now(last_started.tzinfo or UTC)
+    if last_started.tzinfo is None:
+        # fetch_log.started_at is a timestamp without time zone, which
+        # PostgreSQL stores in the session's zone, this machine's local time.
+        # Subtracting it from an aware "now" raised TypeError and failed
+        # every cycle after the first successful fetch.
+        last_started = last_started.astimezone()
+    now = datetime.now(UTC)
     gap_days = math.ceil((now - last_started).total_seconds() / 86400)
     return max(1, min(_MAX_WINDOW_DAYS, gap_days + _OVERLAP_DAYS))
 

@@ -36,6 +36,12 @@ def test_window_clamped_to_max() -> None:
     assert scheduler._window_since_last_run(last, default_days=7) == 365
 
 
+def test_window_accepts_a_naive_local_time_from_the_database() -> None:
+    """fetch_log stores local time without a zone; this once failed every cycle."""
+    last = (datetime.now(UTC) - timedelta(hours=20)).astimezone().replace(tzinfo=None)
+    assert scheduler._window_since_last_run(last, default_days=7) == 2
+
+
 # ── run_pipeline orchestration ───────────────────────────────────────────
 def _patched(pipeline: MagicMock):
     """Patch the scheduler's collaborators around a fake pipeline."""
