@@ -17,7 +17,7 @@ Start with `docs/ARCHITECTURE.md`; operations are in `docs/RUNBOOK.md`.
 
 ```bash
 python -m dipt.pipeline <stage> [limit] [--days D]
-#   batch fetch parse select categorise summarise score qa trl feedback promote all stream
+#   batch fetch parse select categorise summarise score qa trl detail feedback promote all stream
 python -m dipt.scheduler [limit] [--no-fetch]   # one scheduled cycle
 python -m pytest                                # must pass
 python -m ruff check .                          # lint gate; must be clean
@@ -30,7 +30,10 @@ backlog to try something out.
 ## Architecture
 
 Pipeline: `fetch, parse, select, categorise, summarise, score, qa -> approved`,
-with `trl` on any summarised paper, `feedback`, and `promote`.
+with `trl` and `detail` (the one-page detailed summary) on any summarised
+paper, `feedback`, and `promote`. A person can add one paper from the
+dashboard (`dipt/manual_ingest.py`); it carries a human selection decision
+and every stage takes it first.
 
 **A paper's `status` column is the only coordination mechanism between
 stages.** Nothing else is shared. That is what makes every stage restartable
@@ -71,6 +74,7 @@ idempotent). The pool's search path is `public,dipt_app`. New tables go in
 | summarise, combine | `llama3.1:70b` | Meta |
 | score | `deepseek-r1:70b` | DeepSeek |
 | qa, trl | `gemma3:27b` | Google |
+| detail (one-page summary) | `qwen3.6:35b-a3b` | Alibaba |
 | feedback, promote | `qwen3.6:35b-a3b` | Alibaba |
 
 Defaults in `dipt/config.py`; `.env` overrides them; `config/model_overrides.json`

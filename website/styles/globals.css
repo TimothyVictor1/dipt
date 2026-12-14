@@ -672,6 +672,43 @@ a:visited {
   font: var(--ox-type-prose);
   color: var(--ox-text-secondary);
 }
+.summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ox-space-3);
+  margin-bottom: var(--ox-space-4);
+}
+.summary-head > h2 {
+  font: var(--ox-type-h2);
+  margin: 0;
+}
+.summary-tabs {
+  display: inline-flex;
+  border: 1px solid var(--ox-border-default);
+  border-radius: var(--ox-radius-sm);
+  overflow: hidden;
+}
+.summary-tab {
+  font: var(--ox-type-label);
+  color: var(--ox-text-tertiary);
+  background: var(--ox-bg-base);
+  border: 0;
+  padding: var(--ox-space-1_5) var(--ox-space-3);
+  cursor: pointer;
+}
+.summary-tab + .summary-tab {
+  border-left: 1px solid var(--ox-border-default);
+}
+.summary-tab[aria-selected='true'] {
+  background: var(--ox-accent);
+  color: var(--ox-accent-on);
+}
+.summary-tab:focus-visible {
+  outline: 2px solid var(--ox-info-fg);
+  outline-offset: -2px;
+}
 .summary-raw {
   margin: 0;
   white-space: pre-wrap;

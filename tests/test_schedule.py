@@ -90,7 +90,7 @@ def test_disable_writes_stop_flag_and_kills_daemon(_tmp_runs, monkeypatch) -> No
     monkeypatch.setattr(runner, "pid_alive", lambda pid: pid == 777)
     killed = MagicMock()
     monkeypatch.setattr(schedule.subprocess, "run", killed)
-    monkeypatch.setattr(schedule, "scheduled_cycles", lambda limit=3: [])
+    monkeypatch.setattr(schedule, "scheduled_cycles", lambda limit=3, include_processing=False: [])
 
     schedule.disable()
 
@@ -162,6 +162,28 @@ def test_scheduled_cycles_filters_to_scheduled_stage(monkeypatch) -> None:
     monkeypatch.setattr(runner, "list_runs", lambda limit=60: runs)
     got = schedule.scheduled_cycles()
     assert [r.stage for r in got] == ["scheduled"]
+
+
+def test_switching_off_also_stops_a_processing_only_cycle(_tmp_runs, monkeypatch) -> None:
+    """Processing cycles drain the backlog between fetches; off must stop them too."""
+    processing = runner.Run(
+        run_id="20260101-000000-processing",
+        stage="processing",
+        limit=15,
+        pid=2,
+        started_at=datetime.now(UTC),
+        status="running",
+        exit_code=None,
+        duration_s=1.0,
+        log_path=schedule.RUNS_DIR / "p.log",
+    )
+    monkeypatch.setattr(runner, "list_runs", lambda limit=60: [processing])
+    stopped = MagicMock()
+    monkeypatch.setattr(runner, "stop_run", stopped)
+
+    schedule.disable()
+
+    stopped.assert_called_once_with("20260101-000000-processing")
 
 
 # ── daemon loop ──────────────────────────────────────────────────────────

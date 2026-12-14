@@ -8,6 +8,7 @@ parameterised, eliminating SQL-injection risk.
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
@@ -142,6 +143,55 @@ class PaperRepository:
                 f"Failed to insert paper '{record.source_id}': {exc}"
             ) from exc
 
+    def find_paper(
+        self, source_id: str, doi: str | None, title: str
+    ) -> dict | None:
+        """Find a stored paper by the same rules :meth:`insert_paper` dedups on.
+
+        Used when a person adds a paper that is already stored, so the
+        existing row is moved forward instead of a second copy being made.
+
+        Args:
+            source_id: The source identifier.
+            doi: The DOI, if any.
+            title: The title.
+
+        Returns:
+            ``{"id", "status", "pdf_url", "full_text_path"}``, or ``None``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT id, status, pdf_url, full_text_path
+            FROM papers
+            WHERE source_id = %s
+               OR (%s::text IS NOT NULL AND doi = %s)
+               OR (
+                   length(btrim(regexp_replace(lower(%s), '[^a-z0-9]+', ' ', 'g'))) >= %s
+                   AND btrim(regexp_replace(lower(title), '[^a-z0-9]+', ' ', 'g'))
+                       = btrim(regexp_replace(lower(%s), '[^a-z0-9]+', ' ', 'g'))
+               )
+            ORDER BY (status = 'duplicate') ASC, id ASC
+            LIMIT 1
+        """
+        params = (source_id, doi, doi, title, _MIN_DEDUP_TITLE_CHARS, title)
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, params)
+                    row = cur.fetchone()
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to look up the paper: {exc}") from exc
+        if row is None:
+            return None
+        return {
+            "id": row[0],
+            "status": row[1],
+            "pdf_url": row[2],
+            "full_text_path": row[3],
+        }
+
     def update_status(
         self,
         paper_id: int,
@@ -204,11 +254,17 @@ class PaperRepository:
             raise ValueError("statuses must not be empty")
 
         status_values = [s.value for s in statuses]
+        # A paper a person added or restored goes ahead of the backlog: it is
+        # the one somebody is waiting for.
         sql = """
             SELECT id, title, abstract, status, full_text_path, source, pdf_url
             FROM papers
             WHERE status = ANY(%s)
             ORDER BY
+                EXISTS (
+                    SELECT 1 FROM dipt_app.selection_decisions h
+                    WHERE h.paper_id = papers.id AND h.stage = 'human'
+                ) DESC,
                 CASE source
                     WHEN 'arxiv'    THEN 1
                     WHEN 'openalex' THEN 2
@@ -869,7 +925,12 @@ class PaperRepository:
                 SELECT 1 FROM dipt_app.trl_assessments t
                 WHERE t.paper_id = p.id
             )
-            ORDER BY p.id ASC
+            ORDER BY
+                EXISTS (
+                    SELECT 1 FROM dipt_app.selection_decisions h
+                    WHERE h.paper_id = p.id AND h.stage = 'human'
+                ) DESC,
+                p.id ASC
         """
         params: list = []
         if limit is not None:
@@ -887,6 +948,203 @@ class PaperRepository:
             raise RepositoryError(
                 f"Failed to list papers without a TRL: {exc}"
             ) from exc
+
+    # ── Detailed summaries ──────────────────────────────────────────────
+    def save_detailed_summary(
+        self,
+        paper_id: int,
+        parts: Sequence[tuple[str, str]],
+        body: str,
+        word_count: int,
+        strategy: str,
+        chars_total: int,
+        chars_read: int,
+        rounds: int,
+        model_notes: str | None,
+        model_write: str,
+    ) -> int:
+        """Store a one-page detailed summary. Append-only; the latest is shown.
+
+        Args:
+            paper_id: The paper summarised.
+            parts: ``(heading, text)`` pairs in reading order.
+            body: The same text as plain text with headings.
+            word_count: Words in the summary.
+            strategy: ``single`` or ``sectioned``.
+            chars_total: Length of the paper's body.
+            chars_read: Characters of the body read.
+            rounds: Condensing rounds needed.
+            model_notes: Model that took section notes, if any.
+            model_write: Model that wrote the page.
+
+        Returns:
+            The id of the inserted row.
+
+        Raises:
+            RepositoryError: If the insert fails.
+        """
+        sql = """
+            INSERT INTO dipt_app.detailed_summaries
+                (paper_id, parts, body, word_count, strategy, chars_total,
+                 chars_read, rounds, model_notes, model_write)
+            VALUES (%s, %s::jsonb, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """
+        payload = json.dumps([{"heading": h, "text": t} for h, t in parts])
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        sql,
+                        (
+                            paper_id,
+                            payload,
+                            body,
+                            word_count,
+                            strategy,
+                            chars_total,
+                            chars_read,
+                            rounds,
+                            model_notes,
+                            model_write,
+                        ),
+                    )
+                    return cur.fetchone()[0]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to save the detailed summary for paper {paper_id}: {exc}"
+            ) from exc
+
+    def fetch_papers_without_detailed_summary(
+        self, limit: int | None = None
+    ) -> list[dict]:
+        """Return summarised papers with extracted text and no detailed summary.
+
+        Papers a person added or restored come first, then approved papers,
+        because those are the ones readers are looking at.
+
+        Args:
+            limit: Maximum rows to return.
+
+        Returns:
+            Dict rows with ``id``, ``title`` and ``full_text_path``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id, p.title, p.full_text_path
+            FROM papers p
+            JOIN summaries s ON s.paper_id = p.id
+            WHERE p.full_text_path IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM dipt_app.detailed_summaries d
+                  WHERE d.paper_id = p.id
+              )
+            ORDER BY
+                EXISTS (
+                    SELECT 1 FROM dipt_app.selection_decisions h
+                    WHERE h.paper_id = p.id AND h.stage = 'human'
+                ) DESC,
+                (p.status = 'approved') DESC,
+                p.id ASC
+        """
+        params: list = []
+        if limit is not None:
+            sql += " LIMIT %s"
+            params.append(limit)
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, tuple(params))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to list papers without a detailed summary: {exc}"
+            ) from exc
+
+    def latest_detailed_summaries(self) -> dict[int, dict]:
+        """Return the latest detailed summary of every paper that has one.
+
+        Returns:
+            ``{paper_id: {"parts": [...], "word_count": int, "strategy": str,
+            "chars_total": int, "chars_read": int, "model": str,
+            "created_at": datetime}}``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT DISTINCT ON (paper_id)
+                   paper_id, parts, word_count, strategy, chars_total,
+                   chars_read, model_write, created_at
+            FROM dipt_app.detailed_summaries
+            ORDER BY paper_id, created_at DESC, id DESC
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    rows = cur.fetchall()
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to read detailed summaries: {exc}"
+            ) from exc
+        return {
+            row[0]: {
+                "parts": row[1] if isinstance(row[1], list) else json.loads(row[1]),
+                "word_count": row[2],
+                "strategy": row[3],
+                "chars_total": row[4],
+                "chars_read": row[5],
+                "model": row[6],
+                "created_at": row[7],
+            }
+            for row in rows
+        }
+
+    def get_detailed_summary(self, paper_id: int) -> dict | None:
+        """Return the latest detailed summary of one paper, or ``None``.
+
+        Args:
+            paper_id: The paper.
+
+        Returns:
+            The same shape as one value of :meth:`latest_detailed_summaries`.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT parts, word_count, strategy, chars_total, chars_read,
+                   model_write, created_at
+            FROM dipt_app.detailed_summaries
+            WHERE paper_id = %s
+            ORDER BY created_at DESC, id DESC
+            LIMIT 1
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (paper_id,))
+                    row = cur.fetchone()
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to read the detailed summary for paper {paper_id}: {exc}"
+            ) from exc
+        if row is None:
+            return None
+        return {
+            "parts": row[0] if isinstance(row[0], list) else json.loads(row[0]),
+            "word_count": row[1],
+            "strategy": row[2],
+            "chars_total": row[3],
+            "chars_read": row[4],
+            "model": row[5],
+            "created_at": row[6],
+        }
 
     def two_score_comparison(self) -> list[dict]:
         """Return both scores side by side for every paper that has both.
@@ -1559,7 +1817,12 @@ class PaperRepository:
                   SELECT 1 FROM qa_flags q
                   WHERE q.paper_id = p.id AND q.resolved = FALSE
               )
-            ORDER BY id ASC
+            ORDER BY
+                EXISTS (
+                    SELECT 1 FROM dipt_app.selection_decisions h
+                    WHERE h.paper_id = p.id AND h.stage = 'human'
+                ) DESC,
+                id ASC
         """
         params: list = [PaperStatus.SCORED.value]
         if limit is not None:

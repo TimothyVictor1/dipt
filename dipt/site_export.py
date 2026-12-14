@@ -190,6 +190,32 @@ def _paper_payload(row: dict) -> dict:
     }
 
 
+def _detailed_payload(detailed: dict[int, dict], published: set[int]) -> dict:
+    """Shape the detailed summaries of published papers for the site.
+
+    Args:
+        detailed: From :meth:`PaperRepository.latest_detailed_summaries`.
+        published: Ids of the papers the site lists.
+
+    Returns:
+        ``{"<paper id>": {"parts", "word_count", "coverage"}}``.
+    """
+    out: dict[str, dict] = {}
+    for paper_id, row in sorted(detailed.items()):
+        if paper_id not in published:
+            continue
+        total = row["chars_total"]
+        out[str(paper_id)] = {
+            "parts": [
+                {"heading": part["heading"], "text": part["text"]}
+                for part in row["parts"]
+            ],
+            "word_count": row["word_count"],
+            "coverage": round(min(row["chars_read"] / total, 1.0), 3) if total else None,
+        }
+    return out
+
+
 def _excluded_payload(row: dict) -> dict:
     """Shape one excluded paper for the selection page.
 
@@ -458,6 +484,12 @@ def export_site_data(repo: PaperRepository, settings: Settings) -> int:
          "papers": excluded},
     )
     _write_json(data_dir / "stats.json", _build_stats(papers, excluded, generated))
+    # Kept out of papers.json, which every listing page inlines: only a
+    # paper's own page needs its one-page summary.
+    _write_json(
+        data_dir / "detailed.json",
+        _detailed_payload(repo.latest_detailed_summaries(), {p["id"] for p in papers}),
+    )
     _write_json(data_dir / "categories.json", categories)
     (public_dir / "rss.xml").write_text(
         _render_rss(approved, settings, generated), encoding="utf-8"

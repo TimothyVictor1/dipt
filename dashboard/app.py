@@ -143,6 +143,11 @@ _STAGE_HELP: dict[str, tuple[str, str | None]] = {
         "to its own table; never touches the relevance score.",
         "trl",
     ),
+    "detail": (
+        "One-page detailed summary from the full text, beside the short "
+        "four-part one. Written to its own table; never changes a status.",
+        "detail",
+    ),
     "feedback": (
         "Import new website feedback from Netlify, then propose a category "
         "for each new item. Proposes only.",
@@ -630,8 +635,125 @@ def view_paper_browser() -> None:
     st.markdown("**Summary**")
     st.text(detail["summary"] or "Not summarised yet.")
 
+    _detailed_summary_block(repo, int(paper_id))
+
     with st.expander("Abstract"):
         st.write(detail["abstract"] or "(no abstract)")
+
+
+def _detailed_summary_block(repo, paper_id: int) -> None:
+    """Show a paper's one-page detailed summary, if it has one."""
+    try:
+        detailed = repo.get_detailed_summary(paper_id)
+    except DIPTError as exc:
+        st.caption(f"Could not load the detailed summary: {exc}")
+        return
+    if detailed is None:
+        st.caption(
+            "No detailed summary yet. The `detail` stage writes one for every "
+            "summarised paper with full text."
+        )
+        return
+    read = (
+        f"{detailed['chars_read'] / detailed['chars_total']:.0%} of the paper"
+        if detailed["chars_total"]
+        else "the paper"
+    )
+    with st.expander(f"Detailed summary ({detailed['word_count']} words)", expanded=False):
+        st.caption(f"Read from {read} by {detailed['model']}.")
+        for part in detailed["parts"]:
+            st.markdown(f"**{part['heading']}**")
+            st.write(part["text"])
+
+
+# ── Add a paper ───────────────────────────────────────────────────────────
+def view_add_paper() -> None:
+    """Add one paper by link or upload, ahead of the backlog."""
+    from dipt import manual_ingest
+    from dipt.models.schemas import RelevanceClass
+
+    st.header("Add a paper")
+    st.caption(
+        "Give DIPT a paper of your choice: an arXiv link, a DOI, or a PDF. It "
+        "is read in full, however long, and goes ahead of the backlog. It gets "
+        "the short four-part summary, both scores, and a one-page detailed "
+        "summary, and appears on the website once summarised."
+    )
+    repo = _repo()
+    settings = get_settings()
+
+    grade = st.selectbox(
+        "Your Software Engineering grade for it",
+        ("core_se", "se_adjacent"),
+        help="Recorded as your decision, so the selection model cannot exclude it.",
+    )
+    by_link, by_upload = st.tabs(["Link or DOI", "Upload a PDF"])
+
+    with by_link, st.form("add_by_link"):
+        reference_text = st.text_input(
+            "arXiv link or id, or DOI",
+            placeholder="https://arxiv.org/abs/2401.12345 or 10.1145/1234567.1234568",
+        )
+        submitted = st.form_submit_button("Add paper")
+    if submitted:
+        reference = manual_ingest.parse_reference(reference_text)
+        if reference is None:
+            st.error("That is not an arXiv link or id, or a DOI.")
+        else:
+            try:
+                with st.spinner("Looking it up and reading the PDF..."):
+                    if reference.kind == "arxiv":
+                        record = manual_ingest.lookup_arxiv(reference.value, settings)
+                    else:
+                        record = manual_ingest.lookup_doi(reference.value, settings)
+                    result = manual_ingest.add_paper(
+                        repo, settings, record, RelevanceClass(grade)
+                    )
+            except DIPTError as exc:
+                st.error(str(exc))
+            else:
+                st.session_state["added_paper"] = result
+
+    with by_upload, st.form("add_by_upload"):
+        title = st.text_input("Title")
+        authors = st.text_input("Authors (optional, separated by commas)")
+        upload = st.file_uploader("PDF", type=["pdf"])
+        uploaded = st.form_submit_button("Add paper")
+    if uploaded:
+        if upload is None:
+            st.error("Choose a PDF first.")
+        else:
+            data = upload.getvalue()
+            try:
+                record = manual_ingest.upload_record(title, data, authors)
+                with st.spinner("Reading the PDF..."):
+                    result = manual_ingest.add_paper(
+                        repo, settings, record, RelevanceClass(grade), pdf_bytes=data
+                    )
+            except DIPTError as exc:
+                st.error(str(exc))
+            else:
+                st.session_state["added_paper"] = result
+
+    result = st.session_state.get("added_paper")
+    if result is None:
+        return
+    st.success(result.message)
+    st.markdown(
+        "The next pipeline cycle takes it first. Or process it now: this runs "
+        "one short cycle that carries it through every stage and publishes "
+        "the website. A long paper can take 10 to 30 minutes."
+    )
+    if st.button("Process it now", key="process_added"):
+        try:
+            run = runner.start_scheduled_cycle(limit=1, fetch=False)
+        except runner.RunnerBusy as exc:
+            st.warning(
+                f"{exc} It will be processed first when that run finishes; "
+                "nothing else is needed."
+            )
+        else:
+            st.info(f"Started run {run.run_id}. Follow it under Run pipeline.")
 
 
 # ── QA queue ──────────────────────────────────────────────────────────────
@@ -1236,6 +1358,7 @@ VIEWS = {
     "Pipeline status": view_pipeline_status,
     "Stage health": view_stage_health,
     "Paper browser": view_paper_browser,
+    "Add a paper": view_add_paper,
     "Selection and scores": view_selection_scores,
     "QA queue": view_qa_queue,
     "Feedback": view_feedback,

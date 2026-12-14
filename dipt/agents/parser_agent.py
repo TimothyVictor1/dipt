@@ -147,6 +147,54 @@ class ParserAgent:
             self._safe_update(paper_id, PaperStatus.NO_PDF)
             return "no_pdf"
 
+        return self._extract_and_store(paper_id, pdf_path)
+
+    def parse_one(self, paper_id: int, pdf_url: str) -> str:
+        """Download and extract one paper now, as the batch run would.
+
+        Used when a person adds a paper from the dashboard.
+
+        Args:
+            paper_id: Paper primary key.
+            pdf_url: Direct PDF URL, possibly empty.
+
+        Returns:
+            ``"parsed"``, ``"no_pdf"`` or ``"no_text"``.
+        """
+        return self._process_paper(paper_id, pdf_url)
+
+    def parse_upload(self, paper_id: int, pdf_bytes: bytes) -> str:
+        """Store an uploaded PDF and extract its text.
+
+        Args:
+            paper_id: Paper primary key.
+            pdf_bytes: The file's contents.
+
+        Returns:
+            ``"parsed"``, ``"no_pdf"`` (not a PDF) or ``"no_text"``.
+        """
+        if not pdf_bytes.startswith(_PDF_MAGIC):
+            self._safe_update(paper_id, PaperStatus.NO_PDF)
+            return "no_pdf"
+        pdf_path = self._settings.pdf_dir / f"paper_{paper_id}.pdf"
+        try:
+            pdf_path.write_bytes(pdf_bytes)
+        except OSError:
+            logger.exception("Failed to write the uploaded PDF for paper %d", paper_id)
+            self._safe_update(paper_id, PaperStatus.NO_PDF)
+            return "no_pdf"
+        return self._extract_and_store(paper_id, pdf_path)
+
+    def _extract_and_store(self, paper_id: int, pdf_path: Path) -> str:
+        """Extract a stored PDF's text, save it, and advance the paper.
+
+        Args:
+            paper_id: Paper primary key.
+            pdf_path: The PDF on disk.
+
+        Returns:
+            ``"parsed"`` or ``"no_text"``.
+        """
         text = self._extract_text(pdf_path)
         if len(text) < _MIN_TEXT_LENGTH:
             logger.info("Paper %d yielded only %d chars", paper_id, len(text))

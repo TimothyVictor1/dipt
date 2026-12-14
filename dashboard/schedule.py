@@ -142,9 +142,21 @@ def daemon_running() -> bool:
     return pid is not None and runner.pid_alive(pid)
 
 
-def scheduled_cycles(limit: int = 15) -> list[runner.Run]:
-    """Return recent full scheduled cycles, newest first."""
-    return [r for r in runner.list_runs(limit=60) if r.stage == "scheduled"][:limit]
+def scheduled_cycles(
+    limit: int = 15, include_processing: bool = False
+) -> list[runner.Run]:
+    """Return recent scheduled cycles, newest first.
+
+    Args:
+        limit: How many to return.
+        include_processing: Also return processing-only cycles, the ones the
+            daemon runs between fetches to drain a backlog.
+
+    Returns:
+        The cycles.
+    """
+    stages = ("scheduled", "processing") if include_processing else ("scheduled",)
+    return [r for r in runner.list_runs(limit=60) if r.stage in stages][:limit]
 
 
 def enable(hours: int, limit: int | None = None) -> None:
@@ -199,8 +211,9 @@ def disable() -> None:
     with contextlib.suppress(FileNotFoundError):
         _DAEMON_META.unlink()
 
-    # Also stop a cycle the daemon may have spawned.
-    for cyc in scheduled_cycles(limit=3):
+    # Also stop a cycle the daemon may have spawned. Processing-only cycles
+    # count: leaving them out meant switching off did not stop one running.
+    for cyc in scheduled_cycles(limit=3, include_processing=True):
         if cyc.status == "running":
             runner.stop_run(cyc.run_id)
 

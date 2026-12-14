@@ -33,6 +33,38 @@ python -m dipt.pipeline batch 500 --days 60
 The schedule then works through it between fetches. Pipeline status shows
 each batch's progress, an estimate from measured speed, and its best papers.
 
+### Add a paper of your own
+
+Dashboard, Add a paper. Paste an arXiv link or id, or a DOI, or upload a PDF
+with its title. Choose your grade (core SE or SE-adjacent) and Add.
+
+- The PDF is read at once. A link without an open PDF is still added, but it
+  is summarised from its abstract and gets no detailed summary; upload the
+  PDF to fix that.
+- Your choice is recorded as a human selection decision, so selection cannot
+  exclude it, and every stage takes it ahead of the backlog.
+- A paper already stored is moved forward, not added twice.
+- It is processed by the next cycle. To have it done now, choose "Process it
+  now": that runs one short cycle (one paper per stage) and publishes the
+  website. If a run is already going, the paper simply goes first in the next
+  one.
+
+Any length works. A long paper is read section by section, and on a very
+large one (a thesis or a long report) the section notes are condensed in
+rounds first, so the whole paper is still covered. See
+[SUMMARIES.md](SUMMARIES.md).
+
+### Write detailed summaries by hand
+
+```
+python -m dipt.pipeline detail 3
+```
+
+The `detail` stage writes the one-page detailed summary for summarised papers
+that have full text and no detailed summary yet, papers added by a person
+first. The schedule runs it every cycle, so this is only needed to catch up
+quickly. Allow 1 to 3 minutes per paper.
+
 ### Run one stage by hand
 
 Dashboard, Run pipeline. Or `python -m dipt.pipeline <stage> 5`. Use a small

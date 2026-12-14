@@ -30,6 +30,7 @@ AGENT_KEYS: Final[frozenset[str]] = frozenset(
         "scoring",
         "qa",
         "trl",
+        "detail",
         "promote",
     }
 )

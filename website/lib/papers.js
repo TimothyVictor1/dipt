@@ -10,6 +10,12 @@ import papersData from '@/data/papers.json';
 import categoriesData from '@/data/categories.json';
 import excludedData from '@/data/excluded.json';
 import statsData from '@/data/stats.json';
+import detailedData from '@/data/detailed.json';
+
+/** A paper's one-page detailed summary, or null if it has none yet. */
+export function getDetailedSummary(id) {
+  return detailedData[String(id)] ?? null;
+}
 
 /** Short names for the European TRL scale, level 1 to 9. */
 export const TRL_LEVELS = {

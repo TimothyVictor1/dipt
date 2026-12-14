@@ -1,0 +1,86 @@
+# How papers are summarised
+
+Every paper with full text gets two summaries, for two different moments:
+
+| | Short summary | Detailed summary |
+|---|---|---|
+| For | Scanning a list: is this paper worth opening? | Reading one paper in depth without reading all of it |
+| Length | Four parts of two to three sentences | About one page, 600 to 900 words |
+| Parts | Research problem, methodology, key findings, industrial implications | Overview, background and problem, approach, study design and data, results, limitations, practical takeaways |
+| Stage | `summarise` (moves the paper to `summarised`) | `detail` (its own table, never changes a status) |
+| Checked by QA | Yes | No |
+| Website | Paper page, "Short" | Paper page, "Detailed (one page)" |
+
+Both describe the paper only. The detailed summary carries no score, no rating
+and no opinion; the scores are separate. Measured on 14 December 2026, on this
+machine.
+
+## Reading the whole paper, however long
+
+Neither summary reads an excerpt. The reference list is cut, and the body is
+split into sections of up to 20,000 characters on its headings.
+
+- **A body up to 40,000 characters** (most conference papers) is given to the
+  model whole, and the detailed summary is written from the text itself.
+- **Anything longer** is read section by section. Each section leaves notes:
+  the specifics, every number, the stated limitations. The summary is written
+  from the notes of every section, in order.
+- **A very large paper** (a thesis, a long report, a survey of a hundred
+  pages) can leave more notes than one model call holds. Ollama does not
+  refuse an over-long prompt: it silently drops the beginning, which is
+  usually the problem statement and the method. So when the notes are longer
+  than about 36,000 characters, they are first condensed in rounds, in
+  document order, keeping every number and named result, until they fit.
+  Nothing is cut to make room. This applies to both summaries
+  (`dipt/agents/note_reducer.py`).
+
+A paper with no extracted text (no open PDF) gets the short summary from its
+abstract and no detailed summary: a page written from an abstract would be
+padding or invention. Upload the PDF from the dashboard (Add a paper) to fix
+that.
+
+## Measured
+
+On real papers from the database, nothing saved:
+
+| Paper | Body | How it was read | Share read | Words | Time |
+|---|---:|---|---:|---:|---:|
+| 953, lightweight vulnerability detection | 17,751 chars | whole, one call | 100% | 816 | 49 s |
+| 946, tool-schema compilation for LLM agents | 53,514 chars | 3 sections | 100% | 706 | 147 s |
+| 1895, a long report on LGPD compliance (in Portuguese) | 422,198 chars | 22 sections | 100% | 800 | 170 s |
+| 1895 again, notes limit forced down to 12,000 chars | 422,198 chars | 22 sections, 1 condensing round | 100% | 769 | 223 s |
+
+The last row forces the condensing step that a paper several times larger
+would need, to show it works on the real model: one round took the notes to
+6,500 characters, and the summary still covered every part of the paper.
+
+## Choosing the model
+
+Paper 953 was summarised by both candidate writers:
+
+| Model | Vendor | Time | Words | Reading |
+|---|---|---:|---:|---|
+| `qwen3.6:35b-a3b` | Alibaba | 49 s | 816 | Specific: every result with its number, the timing figures, each threat to validity |
+| `llama3.1:70b` | Meta | 252 s | 534 | Correct, but thinner and more generic |
+
+`qwen3.6:35b-a3b` writes the detailed summary: it is the more complete page,
+and five times faster, which matters for a backlog of a thousand papers. The
+section notes are taken by the per-section summarisation model, the same
+`qwen3.6:35b-a3b`. The detailed summary is not a checker, so the rule that a
+checker must not share a vendor with what it checks does not apply. Change
+the model in the dashboard (Settings, Agent models, "Detailed summary") or
+with `MODEL_DETAIL` in `.env`.
+
+## Limits
+
+- The detailed summary is not checked by QA. QA reads the short summary and
+  the score. A page that misreads the paper would reach the website. It is
+  written at temperature 0 from the paper's own text, and told to use only
+  what the text states, but nobody has yet compared a sample against the
+  papers by hand.
+- An answer shorter than 300 words, or missing a heading, is refused rather
+  than published, and the paper is tried again next cycle. Because the model
+  is seeded, a refused paper tends to be refused again.
+- Text extraction from PDF is plain text: tables and figures arrive as loose
+  numbers, and a figure's content is lost. The summaries cannot report what
+  extraction did not capture.

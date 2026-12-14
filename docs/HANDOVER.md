@@ -8,14 +8,15 @@ For Professor Tony Gorschek, Michael, and whoever runs DIPT next.
   everything: the database, the language models through Ollama, the pipeline,
   and the operator dashboard.
 - **A public website** on Netlify, rebuilt by the machine after every cycle,
-  listing every summarised paper with both scores, the papers the selection
+  listing every summarised paper with its short summary and a one-page
+  detailed summary, both scores, the papers the selection
   left out and why, the comparison between the two scores, and a feedback
   form on every paper.
 - **An operator dashboard** you can open from your phone or laptop anywhere,
-  over Tailscale, behind a password. From it you can start runs, change the
-  model each stage uses, edit the prompts, read feedback, restore excluded
+  over Tailscale, behind a password. From it you can add a paper of your own
+  (a link or a PDF, any length), start runs, change the model each stage uses, edit the prompts, read feedback, restore excluded
   papers and see the health of every stage.
-- **This repository**, with the code, 427 automated tests, and these documents.
+- **This repository**, with the code, 461 automated tests, and these documents.
 
 ## Accounts the group should own
 

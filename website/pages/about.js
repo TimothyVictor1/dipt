@@ -59,10 +59,13 @@ export default function About() {
             Software Engineering taxonomy.
           </li>
           <li>
-            <strong>Summarised.</strong> Long papers are read section by
-            section and the notes are combined, so the methodology and results
-            in the middle of a paper are not lost. The reference list is
-            skipped.
+            <strong>Summarised twice.</strong> A short summary in four fixed
+            parts for scanning, and a one-page detailed summary for reading,
+            with the paper&apos;s own numbers and stated limitations. Long
+            papers are read section by section and the notes are combined, so
+            the methodology and results in the middle of a paper are not lost;
+            on a very large paper the notes are condensed in rounds first, so
+            none of it is dropped. The reference list is skipped.
           </li>
           <li>
             <strong>Scored twice</strong>, for industrial relevance and for

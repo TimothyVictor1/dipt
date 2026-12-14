@@ -60,6 +60,8 @@ class Settings(BaseSettings):
         model_scoring: Model used for industrial-relevance scoring.
         model_qa: Model used for the QA consistency check.
         model_trl: Model used for the Technology Readiness Level assessment.
+        model_detail: Model that writes the one-page detailed summary. Its
+            section notes are taken by ``model_summarisation_section``.
         model_feedback: Model used to sort reader feedback.
         netlify_api_token: Netlify personal access token, used only to read
             website feedback. Empty disables the import.
@@ -122,6 +124,10 @@ class Settings(BaseSettings):
     # independent reading of the same summary, and two readings from one
     # model family would share its blind spots.
     model_trl: str = Field(default="gemma3:27b")
+    # The one-page detailed summary. Measured against llama3.1:70b on the
+    # same paper: longer, more specific and five times faster; see
+    # docs/SUMMARIES.md.
+    model_detail: str = Field(default="qwen3.6:35b-a3b")
     # Sorting reader feedback is a short classification over untrusted text,
     # so the fast sparse model is plenty.
     model_feedback: str = Field(default="qwen3.6:35b-a3b")

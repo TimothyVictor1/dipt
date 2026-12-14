@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Final
 
 from dipt.agents.llm_client import OllamaClient
+from dipt.agents.note_reducer import reduce_notes
 from dipt import provenance
 from dipt.database.repository import PaperRepository
 from dipt.exceptions import LLMError, RepositoryError
@@ -56,6 +57,10 @@ _SECTION_NUM_CTX: Final[int] = 16384
 _SECTION_MAX_OUTPUT_TOKENS: Final[int] = 400
 # The combine step reads every section's notes at once.
 _COMBINE_NUM_CTX: Final[int] = 16384
+#: Notes longer than this are condensed first (see dipt.agents.note_reducer):
+#: about 9,000 tokens, leaving room in the 16k context for the scaffold and
+#: the answer.
+_COMBINE_NOTES_BUDGET_CHARS: Final[int] = 36000
 _SECTION_DELAY_SECONDS: Final[float] = 0.5
 # What a section model replies when a section carries nothing worth keeping,
 # such as a reference list that survived the body cut.
@@ -430,6 +435,25 @@ class SummarisationAgent:
 
         if not notes:
             return None
+
+        # On a very large paper the notes alone overflow the combine call's
+        # context, and Ollama would silently drop the beginning of the paper.
+        reduction = reduce_notes(
+            self._client,
+            self._section_model,
+            title,
+            notes,
+            budget_chars=_COMBINE_NOTES_BUDGET_CHARS,
+        )
+        if reduction is None:
+            return None
+        if reduction.rounds:
+            logger.info(
+                "Paper %s: notes condensed in %d round(s) to fit the combine call",
+                paper.get("id"),
+                reduction.rounds,
+            )
+        notes = reduction.notes
 
         summary = self._combine_notes(title, notes)
         if summary is None:

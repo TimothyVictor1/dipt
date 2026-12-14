@@ -49,6 +49,8 @@ class PaperSource(str, Enum):
     CROSSREF = "crossref"
     ZENODO = "zenodo"
     CORE = "core"
+    #: Added by a person from the dashboard, as an uploaded PDF.
+    MANUAL = "manual"
 
 
 class PaperRecord(BaseModel):

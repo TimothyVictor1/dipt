@@ -24,8 +24,8 @@ unaffected. Keep it that way.
             categorise                summarise              score
  selected ─────────────> categorised ───────────> summarised ───────> scored
 
-          qa                              trl (any summarised paper)
- scored ─────> approved                   writes dipt_app.trl_assessments
+          qa                              trl, detail (any summarised paper)
+ scored ─────> approved                   write their own tables, never a status
         └───> stays scored + qa_flag
 ```
 
@@ -38,13 +38,19 @@ unaffected. Keep it that way.
 | `selected` | Graded close enough to Software Engineering | categorise |
 | `excluded` | Graded too far from Software Engineering; kept with the reason | none |
 | `categorised` | Has 1 to 3 categories | summarise |
-| `summarised` | Has a four-part summary | score, trl |
+| `summarised` | Has a four-part summary | score, trl, detail |
 | `scored` | Has a relevance score | qa |
 | `approved` | Passed QA | none |
 | `duplicate` | Same paper already stored from another source | none |
 
 `rejected` exists for historical rows; the gate now refuses a paper before it
 is stored at all.
+
+A paper a person added from the dashboard, or restored after selection
+excluded it, carries a human selection decision. Every stage takes such
+papers first, ahead of the backlog. This is ordering inside the status
+queries, not a separate queue: the status column is still the only
+coordination.
 
 A paper with an open QA flag is held back from QA until a person resolves the
 flag in the dashboard's QA queue. That includes a paper flagged at parse time
@@ -63,6 +69,8 @@ human having looked at it.
 | `dipt/scheduler.py` | One scheduled cycle, with each stage isolated and recorded. |
 | `dipt/sources/` | arXiv and OpenAlex fetchers. |
 | `dipt/text_sections.py` | Splits a paper into sections for summarisation. |
+| `dipt/agents/note_reducer.py` | Condenses a very large paper's section notes so they fit one model call. |
+| `dipt/manual_ingest.py` | Adds one paper a person chose: arXiv link, DOI or uploaded PDF. |
 | `dipt/site_export.py` | Writes the website's data files. |
 | `dipt/site_publish.py` | Builds the website and uploads it to Netlify. |
 | `dipt/feedback.py` | Feedback validation, and import from Netlify. |
@@ -105,6 +113,7 @@ Three behaviours matter in production:
 | score | `deepseek-r1:70b` | DeepSeek |
 | qa | `gemma3:27b` | Google |
 | trl | `gemma3:27b` | Google |
+| detail, section notes and the page | `qwen3.6:35b-a3b` | Alibaba |
 | feedback | `qwen3.6:35b-a3b` | Alibaba |
 | promote | `qwen3.6:35b-a3b` | Alibaba |
 
@@ -134,6 +143,7 @@ its own, so everything added since lives in `dipt_app`, owned by `dipt_user`:
 | `selection_decisions` | Every selection judgement ever made, never overwritten |
 | `summary_runs`, `summary_sections` | How each summary was made, and from how much of the paper |
 | `trl_assessments` | Technology Readiness Level with evidence and rubric version |
+| `detailed_summaries` | The one-page detailed summary of each paper, append-only |
 | `batches`, `batch_papers` | Ingested batches and their papers |
 | `paper_feedback`, `feedback_reviews` | Reader feedback and the proposed reading of it |
 
@@ -152,7 +162,7 @@ Extracted text is stored as files under `TEXT_DIR`, with the path in
 ## The scheduled cycle
 
 `dipt/scheduler.py` runs fetch, parse, select, categorise, summarise, score,
-qa, trl and feedback, then exports the site data and publishes the site. Each
+qa, trl, detail and feedback, then exports the site data and publishes the site. Each
 stage runs inside a tracked wrapper that records it in `stage_runs` and
 contains any failure, so a failing stage does not stop the stages after it.
 The exit code is 1 if any stage failed, so a partly broken cycle is never

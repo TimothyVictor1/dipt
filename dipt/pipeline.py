@@ -44,6 +44,7 @@ from dipt.agents.selection_agent import SelectionAgent
 from dipt.feedback import import_from_netlify as feedback_import
 from dipt.agents.feedback_agent import FeedbackAgent, RepositoryFeedbackStore
 from dipt.agents.trl_agent import TRLAgent
+from dipt.agents.detail_agent import DetailAgent
 from dipt.agents.share_agent import SharePostAgent
 from dipt.agents.summarisation_agent import SummarisationAgent
 from dipt.config import Settings, get_settings
@@ -212,6 +213,16 @@ class Pipeline:
             self._repo,
             self._model("trl"),
             prompt_template=self._prompt("trl"),
+        )
+
+    def _build_detail(self) -> DetailAgent:
+        """Construct the detailed-summary agent."""
+        return DetailAgent(
+            self._llm,
+            self._repo,
+            self._model("detail"),
+            notes_model=self._model("summarisation_section"),
+            prompt_template=self._prompt("detail"),
         )
 
     def _build_scorer(self) -> ScoringAgent:
@@ -428,6 +439,25 @@ class Pipeline:
         _check_total_failure("trl", summary.assessed, summary.failed)
         return StageResult(summary.total, summary.assessed)
 
+    def detail(self, limit: int | None) -> StageResult:
+        """Write the one-page detailed summary for papers that lack one.
+
+        Like TRL, it only inserts into its own table and never changes a
+        paper's status.
+
+        Args:
+            limit: Optional cap on papers to summarise.
+        """
+        summary = self._build_detail().run(limit=limit)
+        logger.info(
+            "Detail summary: written=%d, failed=%d, skipped=%d",
+            summary.written,
+            summary.failed,
+            summary.skipped,
+        )
+        _check_total_failure("detail", summary.written, summary.failed)
+        return StageResult(summary.total, summary.written)
+
     def feedback(self, limit: int | None) -> StageResult:
         """Import website feedback, then propose a reading of each new item.
 
@@ -569,6 +599,7 @@ class Pipeline:
         self.score(limit)
         self.qa(limit)
         self.trl(limit)
+        self.detail(limit)
         self.promote(limit)
 
     def close(self) -> None:
@@ -595,6 +626,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
             "score",
             "qa",
             "trl",
+            "detail",
             "feedback",
             "promote",
             "all",
@@ -631,6 +663,7 @@ _STAGE_MODEL: dict[str, str] = {
     "score": "scoring",
     "qa": "qa",
     "trl": "trl",
+    "detail": "detail",
     "feedback": "feedback",
     "promote": "promote",
 }
@@ -716,6 +749,7 @@ def _run_stage(
         "score": lambda: pipeline.score(limit),
         "qa": lambda: pipeline.qa(limit),
         "trl": lambda: pipeline.trl(limit),
+        "detail": lambda: pipeline.detail(limit),
         "feedback": lambda: pipeline.feedback(limit),
         "promote": lambda: pipeline.promote(limit),
     }[stage]()

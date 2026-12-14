@@ -37,6 +37,19 @@ Changes made after the final review with Tony and Michael, on branch
   summarised from 84% of its text instead of 32%; the reference list is
   skipped. Coverage is recorded for every summary.
 - A summary missing any of its four sections is refused.
+- A second, one-page detailed summary for every paper with full text,
+  beside the four-part one: overview, background and problem, approach,
+  study design and data, results with the paper's numbers, limitations and
+  practical takeaways. It describes the paper only, with no score. Written by
+  the new `detail` stage into its own table (migration 004), and shown on the
+  website under a Short / Detailed switch and in the dashboard.
+- Very large papers are read in full. When the section notes of a long paper
+  are too long for one model call, they are condensed in rounds, in document
+  order, before the summary is written. Before this, Ollama would silently
+  drop the opening of the notes, usually the problem and the method.
+- Add a paper from the dashboard: an arXiv link, a DOI or an uploaded PDF.
+  It is recorded as a person's selection decision, so it cannot be excluded,
+  and every stage takes it ahead of the backlog.
 
 ### Scores
 

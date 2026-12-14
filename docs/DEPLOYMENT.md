@@ -27,15 +27,16 @@ On the research machine you need:
 - Node.js 22 (`winget install OpenJS.NodeJS.LTS`), only for building the website
 - A copy of `.env` made from `.env.example` and filled in
 
-Apply the two migrations once. They need no superuser: the application role
+Apply the three migrations once. They need no superuser: the application role
 creates and owns the `dipt_app` schema.
 
 ```
 "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U dipt_user -d dipt -f migrations\002_dipt_app_schema.sql
 "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U dipt_user -d dipt -f migrations\003_feedback_external_id.sql
+"C:\Program Files\PostgreSQL\18\bin\psql.exe" -U dipt_user -d dipt -f migrations\004_detailed_summaries.sql
 ```
 
-Both are safe to run again; they skip anything that already exists. Do not run
+All are safe to run again; they skip anything that already exists. Do not run
 `migrations\001_support_tables.sql`; 002 replaces it.
 
 ## 1. The public website on Netlify

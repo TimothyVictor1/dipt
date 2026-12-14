@@ -33,6 +33,11 @@ cannot catch a summary that is fluent and wrong about the paper's content,
 unless the error is visible from the title. Fixing this would mean QA reading
 the full text, which multiplies its cost.
 
+**The detailed summary is not checked by QA.** QA reads the short summary
+and the score only. The one-page summary is written at temperature 0 from the
+paper's own text, but a page that misreads the paper would still reach the
+website. See [SUMMARIES.md](SUMMARIES.md).
+
 **Summaries read most of a paper, not all of it.** Sectioned summarisation
 reads a median 84% of a paper's text, against 32% before. The rest is mostly
 the reference list, which is skipped on purpose; on papers whose headings are

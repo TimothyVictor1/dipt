@@ -4,8 +4,8 @@ Automated Software Engineering research monitoring for SERL Sweden, Blekinge
 Institute of Technology.
 
 DIPT collects newly published Software Engineering papers, reads each one in
-full, decides whether it is really Software Engineering, summarises it in four
-fixed parts, scores it twice (industrial relevance and Technology Readiness
+full, decides whether it is really Software Engineering, summarises it twice
+(four short fixed parts, and a one-page detailed summary), scores it twice (industrial relevance and Technology Readiness
 Level), checks its own work, and publishes the result on a public website.
 
 Every model runs on one workstation through a local Ollama server. No paper
@@ -22,6 +22,7 @@ there is no per-token cost. That constraint is the point of the project.
 | Understand how the parts fit together | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Know how the two scores are made, and their limits | [docs/SCORING.md](docs/SCORING.md) |
 | Know how papers are selected, and how that was measured | [docs/SELECTION.md](docs/SELECTION.md) |
+| Know how the two summaries are made, including for very large papers | [docs/SUMMARIES.md](docs/SUMMARIES.md) |
 | Know what does not work yet | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |
 
@@ -50,6 +51,7 @@ pip install -r requirements.txt
 copy .env.example .env                 # then set DB_PASSWORD and the rest
 psql -U dipt_user -d dipt -f migrations/002_dipt_app_schema.sql
 psql -U dipt_user -d dipt -f migrations/003_feedback_external_id.sql
+psql -U dipt_user -d dipt -f migrations/004_detailed_summaries.sql
 python -m scripts.set_dashboard_password
 python -m pytest
 streamlit run dashboard/app.py
@@ -76,6 +78,7 @@ python -m dipt.pipeline <stage> [N] [--days D]
 | `score` | Industrial relevance, 1 to 10 |
 | `qa` | Consistency check; fix what it can, flag the rest |
 | `trl` | Technology Readiness Level, 1 to 9 |
+| `detail` | One-page detailed summary from the full text, beside the four-part one |
 | `feedback` | Import website feedback and propose a category for each |
 | `promote` | Draft a short social post for approved papers |
 | `all` | Every stage once, in order |
@@ -90,7 +93,7 @@ schedule does. `python -m dipt.site_export` rewrites the website data.
 ## Development
 
 ```
-python -m pytest        # 427 tests, no models or database needed
+python -m pytest        # 461 tests, no models or database needed
 python -m ruff check .  # must be clean
 ```
 
