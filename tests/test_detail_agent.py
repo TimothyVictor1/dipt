@@ -173,8 +173,10 @@ def test_only_published_papers_detailed_summaries_are_exported() -> None:
 
 
 def test_the_detail_stage_runs_in_every_scheduled_cycle() -> None:
-    from dipt import scheduler
+    from dipt import provenance, scheduler
 
     assert ("detail", "detail") in scheduler._CYCLE
+    # A stage missing here loses its provenance record without failing.
+    assert "detail" in provenance.STAGES
     assert detail_agent._WRITE_PROMPT.count("{title}") == 1
     assert detail_agent._WRITE_PROMPT.count("{content}") == 1

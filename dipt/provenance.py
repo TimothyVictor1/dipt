@@ -37,6 +37,7 @@ STAGES: Final[frozenset[str]] = frozenset(
         "promote",
         "selection",
         "trl",
+        "detail",
     }
 )
 

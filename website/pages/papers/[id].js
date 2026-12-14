@@ -281,7 +281,9 @@ export default function PaperPage({ paper, related, detailed }) {
                   {RELEVANCE_CLASSES[paper.relevance_class] ??
                     paper.relevance_class}
                 </p>
-                {paper.se_extent ? (
+                {/* "none" on a kept paper only comes from a person's decision,
+                    which records the grade, not the share. */}
+                {paper.se_extent && paper.se_extent !== 'none' ? (
                   <p className="metrics-why">
                     SE share of the paper: {SE_EXTENT[paper.se_extent] ?? paper.se_extent}.
                   </p>
