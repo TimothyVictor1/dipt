@@ -1,27 +1,58 @@
 {
-  "generated_at": "2026-12-14T06:11:05.752151+00:00",
-  "papers": 51,
+  "generated_at": "2026-12-14T14:29:44.230245+00:00",
+  "papers": 76,
   "excluded": 0,
   "review_states": {
-    "approved": 30,
+    "approved": 54,
+    "flagged": 1,
     "in_review": 21
   },
   "relevance_classes": {
-    "se_adjacent": 33,
-    "core_se": 18
+    "se_adjacent": 34,
+    "core_se": 22
   },
   "summary_coverage": {
-    "measured": 31,
-    "median": 0.833
+    "measured": 57,
+    "median": 0.829
   },
   "two_scores": {
-    "pairs": 30,
-    "spearman": 0.005,
+    "pairs": 55,
+    "spearman": 0.04,
     "indicative_only": false,
     "points": [
       {
+        "id": 977,
+        "score": 7.5,
+        "trl": 5
+      },
+      {
         "id": 951,
         "score": 7.5,
+        "trl": 4
+      },
+      {
+        "id": 980,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 979,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 973,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 971,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 965,
+        "score": 7.0,
         "trl": 4
       },
       {
@@ -48,6 +79,61 @@
         "id": 945,
         "score": 7.0,
         "trl": 4
+      },
+      {
+        "id": 976,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 974,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 969,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 968,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 967,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 966,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 964,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 960,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 959,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 957,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 956,
+        "score": 6.0,
+        "trl": 3
       },
       {
         "id": 955,
@@ -130,8 +216,48 @@
         "trl": 5
       },
       {
+        "id": 978,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
         "id": 926,
         "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 975,
+        "score": 5.0,
+        "trl": 5
+      },
+      {
+        "id": 972,
+        "score": 5.0,
+        "trl": 3
+      },
+      {
+        "id": 970,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 963,
+        "score": 5.0,
+        "trl": 5
+      },
+      {
+        "id": 962,
+        "score": 5.0,
+        "trl": 6
+      },
+      {
+        "id": 961,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 958,
+        "score": 5.0,
         "trl": 4
       },
       {

@@ -4,13 +4,55 @@
     <title>DIPT - SE Research Monitor</title>
     <link>https://dipt-serl.netlify.app</link>
     <description>Newly approved Software Engineering research, summarised and scored for industrial relevance.</description>
-    <lastBuildDate>Mon, 14 Dec 2026 06:11:05 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 14:29:44 +0000</lastBuildDate>
+    <item>
+      <title>LicenseGPT: A Fine-tuned Foundation Model for Publicly Available Dataset License Compliance</title>
+      <link>https://dipt-serl.netlify.app/papers/977</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/977</guid>
+      <description>LicenseGPT serves developers by providing timely guidance on dataset constraints before involving legal counsel, fostering collaboration between technical and legal teams to prevent costly rework. Practitioners view LicenseGPT as a valuable supplementary tool for preliminary license checks. The tool addresses challenges in traditional analysis by automating the identification of key clauses, thereby reducing manual effort and human error.</description>
+      <pubDate>Thu, 07 May 2026 00:00:00 +0000</pubDate>
+    </item>
     <item>
       <title>Root-Cause-Driven Automated Vulnerability Repair</title>
       <link>https://dipt-serl.netlify.app/papers/951</link>
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/951</guid>
       <description>Progress in automated vulnerability repair requires not only stronger patching systems but also richer evaluation methods capable of distinguishing genuine fixes from those that merely pass automated oracles. The two-tier evaluation metric introduced in the paper can help identify meaningful differences in repair quality and strategy. Practitioners should care about the development of automated proxies for expert judgment to identify and flag symptom patches before they are counted as successes.</description>
       <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>TSGuard: Automated User-Centric Incident Diagnosis for AI Workloads in the Cloud</title>
+      <link>https://dipt-serl.netlify.app/papers/980</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/980</guid>
+      <description>TSGuard has the potential to significantly improve the efficiency of incident management for AI workloads in the cloud, reducing operational delays and productivity loss. By empowering users to diagnose incidents independently or provide better initial data to providers, TSGuard can reduce the burden on infrastructure support teams and improve the overall quality of service. The system's ability to handle hardware-related failures and provide actionable guidance makes it a valuable tool for cloud providers and users alike.</description>
+      <pubDate>Thu, 07 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Are Large Language Models Robust in Understanding Code Against Semantics-Preserving Mutations?</title>
+      <link>https://dipt-serl.netlify.app/papers/979</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/979</guid>
+      <description>The findings suggest that accuracy is not a reliable proxy for genuine code understanding, and trustworthy software engineering applications require evaluation of reasoning consistency and robustness to semantically equivalent program transformations. Practitioners should be cautious when relying on LLMs for code-related tasks, as even top-performing models may not possess true semantic understanding. This has significant implications for the development of reliable and robust software systems.</description>
+      <pubDate>Thu, 07 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Architectural Constraints Alignment in AI-assisted, Platform-based Service Development</title>
+      <link>https://dipt-serl.netlify.app/papers/973</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/973</guid>
+      <description>The proposed RAG-based approach has significant implications for practitioners, as it ensures that generated artifacts remain compatible with existing deployment environments and reduces developer frustration when using AI-assistants. By adopting a platform engineering approach to software architecture, organizations can benefit from improved deployability, reduced resource usage, and enhanced developer experience. However, this requires an up-front investment in building and maintaining a catalog of pre-defined templates for service scaffolding.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>SynConfRoute: Syntax-Aware Routing for Efficient Code Completion with Small CodeLLMs</title>
+      <link>https://dipt-serl.netlify.app/papers/971</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/971</guid>
+      <description>The findings of this paper have significant implications for practitioners, as they demonstrate the effectiveness of using small CodeLLMs for most code completion requests and selectively routing difficult requests to a larger self-hosted model. This approach can reduce the cost and latency of code completion while maintaining high quality, making it an attractive solution for organizations that require private and efficient AI code completion. The proposed SynConfRoute method can be immediately deployed in practice using off-the-shelf models and standard serving frameworks with no custom training.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>How Does Chunking Affect Retrieval-Augmented Code Completion? A Controlled Empirical Study</title>
+      <link>https://dipt-serl.netlify.app/papers/965</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/965</guid>
+      <description>Practitioners should maximize cross-file context budgets and avoid function-level chunking, which is never Pareto-optimal despite lower token costs. Simple Sliding Window or cAST strategies are recommended as strong defaults that outperform complex structure-aware methods without requiring language-specific tuning.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Mitigating False Positives in Static Memory Safety Analysis of Rust Programs via Reinforcement Learning</title>
@@ -46,6 +88,76 @@
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/945</guid>
       <description>LCM enables the rapid deployment of infinite-context architectures, allowing teams to ship reliable context management without waiting for models to master memory management meta-skills. The system provides reliability and cost advantages for production aggregation workloads. LCM's architecture-centric approach offers a promising solution for large-scale context management tasks.</description>
       <pubDate>Sat, 14 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Engineering for Crisis Management: A User-Centred Analysis of Disaster Mobile Applications</title>
+      <link>https://dipt-serl.netlify.app/papers/976</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/976</guid>
+      <description>Developers and emergency management agencies should adopt lifecycle-oriented design, strengthen multilingual support, improve technical robustness, and integrate user feedback into development processes. Practitioners should prioritize improving app stability, simplifying account registration flows, and addressing privacy concerns to enhance trust and usability. The study's findings can inform the development of more effective and user-centered disaster mobile applications.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Shedding Light onto Safety Integrity Level and Basic Software Constraints in a Real-World Automotive Application: Case Study with Driverator Framework</title>
+      <link>https://dipt-serl.netlify.app/papers/969</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/969</guid>
+      <description>The findings of this study have important implications for the development of safety-critical automotive systems. Practitioners must carefully consider the impact of SIL and BSW on system architecture, and ensure that these factors are properly accounted for in the design process. The study's results can help inform the development of more efficient and effective system design methodologies, and can contribute to the creation of safer and more reliable automotive systems.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Patterns of Developer Adoption of LLM-Generated Code Refactoring Suggestions</title>
+      <link>https://dipt-serl.netlify.app/papers/968</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/968</guid>
+      <description>The study's findings have implications for the development of LLM-based chatbots and AI-assisted development workflows. Practitioners should care about the study's results because they provide insights into when LLMs can be automated versus used collaboratively during refactoring. The study's findings also highlight the need for prompt traceability and the importance of understanding the modifications made by developers to LLM-generated suggestions.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Toward an Understanding of Developer Behaviour while Using Bug Localization Tools</title>
+      <link>https://dipt-serl.netlify.app/papers/967</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/967</guid>
+      <description>The study's findings have implications for the design and development of bug localization tools. Practitioners should care about this research because it highlights the importance of considering the social and contextual aspects of bug localization, rather than just focusing on tool accuracy. The study's results can inform the development of more effective bug localization tools that support developers' needs and workflows.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>A meta-analysis of the effect of generative AI on productivity and learning in programming</title>
+      <link>https://dipt-serl.netlify.app/papers/966</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/966</guid>
+      <description>Practitioners can expect moderate productivity gains from integrating GenAI coding assistants, particularly in structured environments, though real-world enterprise benefits may be smaller than laboratory results suggest. Educational institutions and training programs should exercise caution, as reliance on these tools does not guarantee improved learning outcomes and may require careful integration to prevent cognitive offloading.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>AFL-ICP: Enhancing Industrial Control Protocol Reliability via Specification-Guided Fuzzing</title>
+      <link>https://dipt-serl.netlify.app/papers/964</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/964</guid>
+      <description>Practitioners can use this framework to proactively identify subtle implementation errors that silently disrupt industrial operations or degrade service availability without causing system crashes. By automating the translation of complex specifications into test cases, it reduces manual effort while enhancing the security and reliability of critical infrastructure.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>CodeEvolve: LLM-Driven Evolutionary Optimization with Runtime-Enriched Target Selection for Multi-Language Code Enhancement</title>
+      <link>https://dipt-serl.netlify.app/papers/960</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/960</guid>
+      <description>Practitioners can leverage this framework to automatically optimize performance in heterogeneous enterprise codebases without manual bottleneck identification. The validation-first approach ensures that automated refactoring preserves functional correctness while improving non-functional metrics like speed and maintainability.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>SWE-WebDevBench: Evaluating Coding Agent Application Platforms as Virtual Software Agencies</title>
+      <link>https://dipt-serl.netlify.app/papers/959</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/959</guid>
+      <description>Practitioners should recognize that current AI app builders are not yet production-ready for complex business applications, as they struggle with backend integrity, concurrency, and security compliance. The benchmark provides a necessary diagnostic tool for platform builders to identify specific failure modes and for enterprises to assess the true reliability of these tools before deployment.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Accountable Agents in Software Engineering: An Analysis of Terms of Service and a Research Roadmap</title>
+      <link>https://dipt-serl.netlify.app/papers/957</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/957</guid>
+      <description>Practitioners should care about these findings to manage risks and ensure accountability in using AI coding assistants, as improper governance can lead to insecure, incorrect, or unauthorized code generation.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Deployment-Relevant Alignment Cannot Be Inferred from Model-Level Evaluation Alone</title>
+      <link>https://dipt-serl.netlify.app/papers/956</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/956</guid>
+      <description>Practitioners should care about this because it highlights the need for more comprehensive evaluation frameworks that consider higher levels of deployment to ensure that AI systems maintain alignment with user intent and organizational constraints beyond just generating factually correct responses.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Towards Robust LLM Post-Training: Automatic Failure Management for Reinforcement Fine-Tuning</title>
@@ -160,11 +272,67 @@
       <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
+      <title>Automatic techniques for issue report classification: A systematic mapping study</title>
+      <link>https://dipt-serl.netlify.app/papers/978</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/978</guid>
+      <description>Practitioners should care about this study because it highlights the need for more robust evaluation practices and consideration of practical adoption factors in automatic issue report classification techniques. The study's findings can inform the development of more effective and scalable issue report classification systems. By prioritizing industrial validation, practitioner involvement, and robust evaluation metrics, future research can lead to more reliable and maintainable issue report classification techniques.</description>
+      <pubDate>Fri, 02 May 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
       <title>Detecting Vulnerabilities in Encrypted Software Code while Ensuring Code Privacy</title>
       <link>https://dipt-serl.netlify.app/papers/926</link>
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/926</guid>
       <description>COCOA provides a solution for testing companies to perform static analysis on encrypted software code while preserving privacy, addressing a significant concern for clients. The tool's ability to detect vulnerabilities with high precision and low overhead makes it a practical solution for industry adoption. By using COCOA, companies can balance code privacy with effective vulnerability detection, reducing intellectual property risks.</description>
       <pubDate>Wed, 15 Jan 2025 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Biomedical Open Source Software: Crucial Packages and Hidden Heroes</title>
+      <link>https://dipt-serl.netlify.app/papers/975</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/975</guid>
+      <description>The findings of this paper have implications for practitioners in the field of scientific software development and funding. By recognizing the importance of hidden dependencies, funders and organizations can provide targeted support to critical software packages. This can help to ensure the long-term sustainability of scientific software and promote collaboration and coordination among developers and maintainers.</description>
+      <pubDate>Thu, 07 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Conflict Essences for Transformation Rules with Nested Application Conditions -- Long Version</title>
+      <link>https://dipt-serl.netlify.app/papers/972</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/972</guid>
+      <description>The work has implications for software engineering applications, such as feature interaction detection, model versioning, test case generation, and graph parsing. Practitioners can use the results to improve the analysis of conflicts between graph transformation rules, leading to more efficient and effective software development. The compact representation of conflicts provided by symbolic conflict essences can also facilitate the identification of potential issues in software systems.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Agentic Repository Mining: A Multi-Task Evaluation</title>
+      <link>https://dipt-serl.netlify.app/papers/970</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/970</guid>
+      <description>The findings of this study have implications for practitioners who rely on manual labeling of software repository artifacts, which can be time-consuming and error-prone. The use of agentic repository mining can provide a more efficient and accurate way of classifying artifacts, especially for large repositories. Additionally, the study's results can inform the development of more robust and scalable LLM-based tools for software engineering tasks.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>AICoFe: Implementation and Deployment of an AI-Based Collaborative Feedback System for Higher Education</title>
+      <link>https://dipt-serl.netlify.app/papers/963</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/963</guid>
+      <description>Practitioners can adopt this hybrid SQL and MongoDB infrastructure to manage semi-structured feedback versions and ensure traceability in scalable educational platforms. The approach demonstrates how multi-model LLM pipelines combined with human-in-the-loop mediation can effectively mitigate single-model biases while preserving instructional control.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>AISSA: Implementation and Deployment of an AI-based Student Slides Analysis tool for Academic Presentations</title>
+      <link>https://dipt-serl.netlify.app/papers/962</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/962</guid>
+      <description>The study demonstrates that LLM-based automated assessment is economically feasible and technically scalable for real-time educational applications. Practitioners can leverage similar architectures to provide immediate, rubric-aligned feedback at scale, reducing instructor workload while maintaining high perceived utility among users.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Ensuring Reliability in Programming Knowledge Tracing: A Re-evaluation of Attention-augmented Models and Experimental Protocols</title>
+      <link>https://dipt-serl.netlify.app/papers/961</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/961</guid>
+      <description>Practitioners must ensure strict temporal alignment of interaction data to avoid data leakage when deploying or evaluating sequential learning models. The findings suggest that simpler baselines like DKT may remain competitive if properly tuned, offering a more cost-effective alternative to complex attention-augmented architectures for reliable student modeling.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>AuditRepairBench: A Paired-Execution Trace Corpus for Evaluator-Channel Ranking Instability in Agent Repair</title>
+      <link>https://dipt-serl.netlify.app/papers/958</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/958</guid>
+      <description>Practitioners should care about these findings to better manage the risks and limitations of adopting AI-generated code, including quality trade-offs, security concerns, and accountability issues in their development processes.</description>
+      <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Less Is More: Engineering Challenges of On-Device Small Language Model Integration in a Mobile Application</title>
@@ -186,34 +354,6 @@
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/927</guid>
       <description>The integration of SBSE and FMs has the potential to revolutionize software engineering practice, enabling automated and adaptive search capabilities. Practitioners should care about this research as it can lead to improved software development efficiency, quality, and reliability. The paper's findings and proposed research directions can inform the development of new tools and techniques that can be applied in various industries, including autonomous driving, robotics, and AI-enabled systems.</description>
       <pubDate>Wed, 06 May 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Lightweight Vulnerability Detection from Code Metrics and Token Features</title>
-      <link>https://dipt-serl.netlify.app/papers/953</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/953</guid>
-      <description>The proposed approach has implications for practitioners who need to quickly and efficiently identify potentially vulnerable code for human review. The lightweight pipeline can be used as a triage tool to prioritize functions for further analysis, and its interpretability can facilitate understanding and debugging. The study's findings also highlight the importance of considering domain shift and lexical sensitivity when developing vulnerability detection models.</description>
-      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Exploring the Output of Software Testing Tools through a Visual Comparative Analysis</title>
-      <link>https://dipt-serl.netlify.app/papers/950</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/950</guid>
-      <description>The findings provide insights into the formatting of visual testing output and identify visual trends that can be applied by developers of testing tools and harnesses. Practitioners can use these insights to improve the design of their testing tools, making them more effective and user-friendly. The study's results can also inform the development of more accessible testing tools, addressing concerns such as red-green color blindness.</description>
-      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Semantic Reverse Engineering Legacy Software Applications with ChatGPT, Gemini AI, and Claude AI</title>
-      <link>https://dipt-serl.netlify.app/papers/947</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/947</guid>
-      <description>AI tools are currently useful for understanding small code snippets but may infer the opposite of actual intent for larger snippets, meaning they cannot yet replace highly skilled software engineers in this field. Software engineers equipped with K-12 math knowledge have a greater chance of correctly understanding the semantics behind legacy code. ChatGPT is ranked as the most useful tool for semantic reverse engineering due to its speed, conciseness, and coherence.</description>
-      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>LLM-Guided Issue Generation from Uncovered Code Segments</title>
-      <link>https://dipt-serl.netlify.app/papers/940</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/940</guid>
-      <description>IssueSpecter provides structured issue reports with reproduction steps and candidate fixes, allowing developers to focus on impactful bugs first. The tool's ability to detect diverse bugs and generate patches that successfully address these issues demonstrates its practical value for automatic bug discovery in open-source Python projects. By using IssueSpecter, practitioners can improve the efficiency and effectiveness of their bug detection and resolution processes.</description>
-      <pubDate>Tue, 05 May 2026 00:00:00 +0000</pubDate>
     </item>
   </channel>
 </rss>
