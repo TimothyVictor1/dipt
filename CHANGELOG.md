@@ -33,6 +33,10 @@ Changes made after the final review with Tony and Michael, on branch
   approved paper, because 127 of its papers were stored without a PDF link.
   Link coverage rose from 33% to 100% against the live API, and journal papers
   stuck without a PDF fell from 146 to 22.
+- Even then, no journal paper was ever processed: every stage took arXiv
+  papers first, and hundreds were always waiting. All 190 approved papers on
+  15 December were arXiv preprints, with 198 journal papers queued. Journal
+  papers now go first, then arXiv, newest first within each.
 - Papers already stored from another source, usually a preprint and its
   journal version, are refused at insert. Five existing pairs were marked.
 

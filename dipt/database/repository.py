@@ -232,9 +232,18 @@ class PaperRepository:
     ) -> list[dict]:
         """Return papers whose status is in ``statuses``.
 
-        Results are ordered to prioritise higher-quality sources first
-        (arXiv, OpenAlex), which is useful when a ``limit`` is applied during
-        development.
+        Every stage takes papers in this order and caps how many it takes, so
+        the order decides what readers see first:
+
+        1. papers a person added or restored, which somebody is waiting for;
+        2. OpenAlex papers, which come only from 14 verified, peer-reviewed
+           Software Engineering journals;
+        3. arXiv cs.SE preprints, then the old prototype sources;
+        4. within each, the most recently published first.
+
+        arXiv used to come first. With hundreds of arXiv papers waiting, no
+        journal paper ever reached the front: all 190 approved papers were
+        arXiv preprints while 198 journal papers waited.
 
         Args:
             statuses: Statuses to match.
@@ -266,12 +275,13 @@ class PaperRepository:
                     WHERE h.paper_id = papers.id AND h.stage = 'human'
                 ) DESC,
                 CASE source
-                    WHEN 'arxiv'    THEN 1
-                    WHEN 'openalex' THEN 2
+                    WHEN 'openalex' THEN 1
+                    WHEN 'arxiv'    THEN 2
                     WHEN 'core'     THEN 3
                     WHEN 'dblp'     THEN 4
                     ELSE 5
                 END,
+                published_date DESC NULLS LAST,
                 id ASC
         """
         params: list = [status_values]
