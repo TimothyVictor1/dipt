@@ -71,13 +71,41 @@ checker must not share a vendor with what it checks does not apply. Change
 the model in the dashboard (Settings, Agent models, "Detailed summary") or
 with `MODEL_DETAIL` in `.env`.
 
+## Checked against the papers
+
+On 15 December 2026, four published detailed summaries, chosen by paper
+length from short to long (papers 953, 1054, 1076, 1029), were checked
+against the papers' own text:
+
+- **Every number is in the paper.** All 51 numbers across the four summaries
+  appear in the extracted text; none was invented.
+- **The numbers belong to the right claims.** Paper 1076 (TestPrune) was read
+  line by line against the paper: the 1,000-fold smaller test suite, 52
+  seconds against nearly 24 minutes, precision 0.63 and recall 0.71, the
+  6.2 to 9.0% and 9.4 to 12.9% improvements, and the $0.02 and $0.05 cost
+  are each stated in the paper for the same claim. The limitations match the
+  paper's threats to validity.
+
+- **Across all 128 published summaries, no number is invented.** The number
+  check (`python -m scripts.check_detailed_summaries`) compared every
+  number with the paper text and flagged 8 summaries; every one was traced:
+  a rounding the summary says it makes ("over 13,000" for 13,602 issues,
+  "over 160" for 161.04), a thousands separator split by PDF extraction
+  ("50, 354"), a ratio given as a percentage (0.9286 as 92.86%), or "62.2 k"
+  written out as 62,200. The checker now handles the separator and the
+  percentage; it still flags roundings, which a person dismisses at a
+  glance.
+
+This was a check by the developers, not by Software Engineering experts. It
+shows the summaries are faithful to the text, not that a specialist would
+find them complete.
+
 ## Limits
 
 - The detailed summary is not checked by QA. QA reads the short summary and
   the score. A page that misreads the paper would reach the website. It is
   written at temperature 0 from the paper's own text, and told to use only
-  what the text states, but nobody has yet compared a sample against the
-  papers by hand.
+  what the text states; four were checked by hand (above), not all.
 - An answer shorter than 300 words, or missing a heading, is refused rather
   than published, and the paper is tried again next cycle. Because the model
   is seeded, a refused paper tends to be refused again.
