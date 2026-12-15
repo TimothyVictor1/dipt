@@ -63,6 +63,16 @@ Changes made after the final review with Tony and Michael, on branch
 
 ### Scores
 
+- Industrial relevance is scored with an analytic rubric: five anchored
+  questions (problem, evidence, actionability, breadth, adoption cost), each
+  0 to 2, summed by DIPT, with the breakdown in the rationale. Asked for one
+  number, the model put 52% of papers at exactly 6. On a 12-paper trial the
+  spread almost doubled (0.89 to 1.60). Every published paper was re-scored,
+  keeping the old scores in a CSV, and re-checked by QA.
+- `eval/relevance_gold.csv` and `scripts/eval_relevance.py` set up the
+  planned 40-paper validation by two people, reported as Krippendorff's
+  alpha.
+
 - Technology Readiness Level, 1 to 9, with quoted evidence, assessed separately
   from the relevance score and stored in its own table.
 - The website and dashboard compare the two scores: rank correlation, labelled

@@ -5,10 +5,16 @@ before relying on its output, and before presenting it.
 
 ## The judgements
 
-**The industrial relevance score is not validated.** It is reproducible, but
-it was designed for this project and has never been compared with expert
-judgement. The planned check, about 40 papers scored by hand and reported as
-Krippendorff's alpha, has not been done. Treat the score as a sorting aid.
+**The industrial relevance score is not validated.** It is reproducible, and
+since December 2026 explainable (five answers, summed), but it was designed
+for this project and has never been compared with expert judgement. The
+40-paper check is set up (`eval/relevance_gold.csv`,
+`scripts/eval_relevance.py`) but needs two people to score the papers. Treat
+the score as a sorting aid.
+
+**TRL clusters at 4.** Two thirds of papers are assessed TRL 4, which is
+correct for most research (a prototype evaluated on benchmarks), so TRL
+separates papers little. It is reported, not used to rank.
 
 **The selection model was chosen without ground truth.** Candidate models were
 compared on agreement and grade spread only, because no papers have been

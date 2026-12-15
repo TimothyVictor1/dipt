@@ -90,10 +90,15 @@ export default function About() {
         <h2 className="section-title">The two scores</h2>
         <p>
           <strong>Industrial relevance</strong>, from 1 to 10, estimates how
-          much a practitioner should care about the paper. It was designed for
-          this project. It is reproducible, but it has not yet been validated
-          against the judgement of human experts, so treat it as a sorting aid
-          rather than a measurement.
+          much a practitioner should care about the paper. A model answers
+          five questions about it, each from 0 to 2: is the problem one teams
+          really have, how realistic is the evidence, could a team act on it
+          soon, how many teams would benefit, and how cheap is it to adopt.
+          The score is the sum, and each paper&apos;s page shows the breakdown.
+          It was designed for this project. It is reproducible and
+          explainable, but it has not yet been validated against the
+          judgement of human experts, so treat it as a sorting aid rather than
+          a measurement.
         </p>
         <p>
           <strong>Technology readiness</strong>, from 1 to 9, uses the

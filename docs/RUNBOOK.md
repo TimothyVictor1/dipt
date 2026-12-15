@@ -127,6 +127,25 @@ table keeps only the latest. If it is interrupted, run the same command again
 with the ids it printed; each paper continues from where it stopped. Allow 4
 to 6 minutes per paper, and do not run it during a scheduled cycle.
 
+### Re-score after changing the scoring rubric
+
+```
+python -m scripts.rescore_rubric --dry-run
+python -m scripts.rescore_rubric
+python -m dipt.pipeline qa
+```
+
+Re-scores every approved paper from its stored summary, so the website stays
+on one scale. The old scores are saved to `runs\rescore-<time>.csv` first.
+Each re-scored paper goes back through QA. Allow about 2.5 minutes per paper,
+stop the schedule first, then export and publish.
+
+### Validate the relevance score
+
+Two people fill in `rater_1` and `rater_2` in `eval/relevance_gold.csv`, then
+`python -m scripts.eval_relevance` reports Krippendorff's alpha. See
+[SCORING.md](SCORING.md).
+
 `python -m scripts.rescore --ids 12,34` only re-scores. It deletes the papers'
 scores and open QA flags, so prefer `resummarise` unless that is what you want.
 

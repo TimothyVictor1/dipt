@@ -20,24 +20,48 @@ title. Default model `deepseek-r1:70b`, a reasoning model, at temperature 0
 with seed 20260101, so the same summary always gets the same score.
 
 **The rubric** asks the model to act as the CTO of a large software company
-and judge only whether the findings could change how real teams build, test
-or maintain software in the next two to three years:
+and answer five questions, each 0, 1 or 2, with fixed descriptions for each
+answer. The score is the sum, computed by DIPT, not chosen by the model (an
+all-zero paper scores 1, so the scale stays 1 to 10):
 
-| Score | Meaning |
-|---|---|
-| 1 to 2 | Theoretical or niche; no realistic path to industrial use |
-| 3 to 4 | A little practical relevance, but narrow, early, or hard to act on |
-| 5 to 6 | Solid, usable findings for a specific kind of team, with adoption friction. Typical for a competent applied paper. |
-| 7 to 8 | Clear, actionable value for many teams, adoptable within a year |
-| 9 to 10 | Would plausibly change common industry practice |
+| Question | 0 | 1 | 2 |
+|---|---|---|---|
+| **Problem**: do software teams have it? | Academic or benchmark interest | Real, in a specific or uncommon setting | Common and costly for industrial teams |
+| **Evidence**: how realistic is the evaluation? | None, toy examples, or a vision paper | Benchmarks, open source, simulations or students | Industrial data, practitioners or production systems |
+| **Actionability**: could a team act on it soon? | An idea; nothing usable yet | A prototype or guidance needing substantial work | A released tool, or a practice to follow now |
+| **Breadth**: how many teams benefit? | A very specialised niche | A particular kind of team, language, domain or tool | Most software teams |
+| **Adoption cost**: how cheap to adopt? | High: infrastructure, rare expertise, large compute | Moderate | Low: fits existing workflows |
 
-The model is told to use the whole range, that most papers land at 4 to 6,
-and to justify why the score is not one point higher or lower. The rationale is
-three to five sentences for a technical executive.
+The rationale is three to five sentences for a technical executive, and the
+breakdown is appended to it, so every score on the website can be explained
+question by question.
+
+**Why a rubric.** Until 15 December 2026 the model was asked for one number
+from 1 to 10 against band descriptions. It put 52% of 191 papers at exactly
+6, with a spread of 0.73, so the ranking could not separate them. On 12
+papers drawn across the old scores, nothing saved:
+
+| | One number | Five questions, summed |
+|---|---|---|
+| Range | 5 to 7.5 | 4 to 9 |
+| Standard deviation | 0.89 | 1.60 |
+| Unusable answers | 0 | 0 |
+| Time per paper | about 140 s | about 140 s |
+
+The order largely held: papers scored high before mostly stayed high, and the
+moves were explicable from the breakdown (a narrow Solidity compiler fuzzer
+fell from 6 to 4 on breadth and adoption cost; a paper on fixing insecure
+AI-generated code, evaluated with practitioners and with a usable result,
+rose from 7 to 9). Every published paper was then re-scored with
+`python -m scripts.rescore_rubric`, which saves the old scores to
+`runs/rescore-<time>.csv` first, and sent back through QA.
 
 **Parsing.** The answer comes back as XML. A reasoning block is removed first
-so it cannot be mistaken for the answer. A number outside 1 to 10 is clamped
-into range.
+so it cannot be mistaken for the answer. All five answers must be present and
+0 to 2; otherwise the breakdown is refused rather than guessed, because a
+guessed answer would silently move the score. A prompt edited in the
+dashboard that still asks for a single `<score>` keeps working; such a score
+is clamped into 1 to 10.
 
 **What it can claim.** It is a consistent, reproducible sorting aid. It is not
 a validated measurement. Do not present it as one.
@@ -108,7 +132,24 @@ and must not be read as a finding.
 
 ## Validating the relevance score
 
-The planned validation is about 40 papers scored by hand by the research group
-and compared with the model's scores, reported as Krippendorff's alpha. It has
-not been done. Until it is, the honest description of the relevance score is
-"reproducible, not validated".
+The rubric makes the score more discriminating, not more correct. Whether it
+agrees with expert judgement is measured with 40 papers scored by people:
+
+1. `eval/relevance_gold.csv` lists 40 approved papers, drawn across the score
+   range, each with a link to its page. The model's score is deliberately not
+   in the file, so it cannot anchor the people scoring.
+2. Two people from the research group each score every paper from 1 to 10 on
+   the same question (could it change how real teams work in the next two to
+   three years?), in columns `rater_1` and `rater_2`, without discussing them.
+   Reading the detailed summary is enough; the paper itself is better.
+3. `python -m scripts.eval_relevance` reports Krippendorff's alpha (interval)
+   between the two people, alpha between their mean and DIPT, and Spearman's
+   rank correlation.
+
+Read alpha with the usual thresholds: 0.8 or more is reliable, 0.667 to 0.8
+supports tentative conclusions, below 0.667 the score should not be relied
+on. The agreement between the two people is the ceiling: the model cannot be
+expected to agree with people better than they agree with each other.
+
+Until this is done, the honest description of the relevance score is
+"reproducible and explainable, not validated".

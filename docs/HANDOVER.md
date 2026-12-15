@@ -68,9 +68,11 @@ In rough order of value:
    run `python -m scripts.eval_selection --gold`. That turns the
    selection's model comparison from agreement into accuracy, and tells you
    whether it really keeps only Software Engineering papers.
-2. **Validate the relevance score.** Score about 40 papers by hand and compare
-   with the model, reported as Krippendorff's alpha. Until then the score is
-   reproducible but not validated, and should be described that way.
+2. **Validate the relevance score.** Two people each score the 40 papers in
+   `eval/relevance_gold.csv` (columns `rater_1`, `rater_2`, 1 to 10, about an
+   hour each), then run `python -m scripts.eval_relevance` for Krippendorff's
+   alpha. Until then the score is reproducible and explainable, but not
+   validated, and should be described that way. See SCORING.md.
 3. **Act on feedback.** The Feedback view in the dashboard collects what
    readers say; patterns there are the best guide to what to change.
 4. **Let QA read the paper.** QA now checks a summary against the title, not
