@@ -94,6 +94,23 @@ Dashboard, Selection and scores, find the paper under Excluded papers, choose
 your grade, Restore. Your decision is recorded as a human override alongside
 the model's, and the paper continues to categorisation on the next run.
 
+### Change how strict selection is
+
+Two settings in `.env`: `SELECTION_THRESHOLD` (the least close grade kept,
+default `se_adjacent`) and `SELECTION_ADJACENT_MIN_EXTENT` (below `core_se`,
+the least Software Engineering share kept, default `substantial`). New papers
+follow them at once. To apply a change to papers already selected:
+
+```
+python -m scripts.apply_selection_rule --dry-run
+python -m scripts.apply_selection_rule
+```
+
+It lists what would move, then moves it to `excluded` and writes a CSV of
+every move to `runs\`. `--revert runs\selection-rule-<time>.csv` undoes it.
+Stop the schedule first, so a running cycle does not move a paper back. Then
+export and publish the website.
+
 ### Re-summarise papers
 
 ```

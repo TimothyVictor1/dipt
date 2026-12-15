@@ -32,8 +32,10 @@ computer science that happens to involve software.
 | `general_cs` | Computer science that involves software, but is not about engineering it |
 | `not_se` | Not Software Engineering at all |
 
-A paper at or above the threshold moves on to categorisation. A paper below
-it moves to `excluded`, keeping its text, its grade and the reason. Nothing is
+A paper at or above the threshold, and, below `core_se`, with a Software
+Engineering share of at least `substantial` (see the decision below), moves
+on to categorisation. Any other paper moves to `excluded`, keeping its text,
+its grade and the reason. Nothing is
 deleted, every judgement is kept in `dipt_app.selection_decisions`, and an
 excluded paper can be restored from the dashboard (Selection and scores).
 
@@ -156,6 +158,46 @@ Revisit this once `eval/selection_gold.csv` has human labels (below). If the
 labels show the models are accurate at the `core_se` line, set
 `SELECTION_THRESHOLD=core_se` in `.env`. It applies to papers selected from
 then on; papers already approved are not re-judged.
+
+### Decision: an SE-adjacent paper also needs a substantial SE share
+
+Decided on 15 December 2026, after a review of what selection had actually
+done in production.
+
+Graded on the grade alone, selection excluded **none** of the first 245
+papers. The model also records how much of each paper is Software Engineering
+(`se_extent`: none, minor, substantial, main focus), and that field told a
+different story:
+
+| Grade | SE share | Papers |
+|---|---|---:|
+| `core_se` | main focus | 73 |
+| `se_adjacent` | substantial | 76 |
+| `se_adjacent` | minor | 96 |
+
+The 96 "adjacent, minor" papers included GPU kernel extraction, a security
+study of cryptocurrency-miner firmware, LLM agents in capture-the-flag
+contests, knowledge tracing in education and hardware (RTL) generation: the
+"not really Software Engineering" the review described. 96 of 245 is 39%,
+close to the review's estimate of about half.
+
+The rule is now: keep a paper graded `core_se`, or graded `se_adjacent` with
+a Software Engineering share of at least `substantial`. The share is a
+setting, `SELECTION_ADJACENT_MIN_EXTENT`; `minor` restores the old behaviour.
+It uses a judgement the model already makes, so it costs no model time, and
+it is the same model's own reading of the paper, not a second opinion.
+
+It was applied to the papers already selected with
+`python -m scripts.apply_selection_rule`: 96 papers, 62 of them published,
+moved to `excluded`. Nothing was deleted; their summaries and scores stay in
+the database, they are listed on the website's Selection page with their
+reason, and each can be restored from the dashboard. The moves are recorded
+in `runs/selection-rule-20261215-183839.csv`, and
+`python -m scripts.apply_selection_rule --revert <that file>` undoes them
+all. A paper whose latest decision is a person's is never touched.
+
+This is still a model's judgement. The gold labels below are what will show
+whether the share is read reliably.
 
 ## Fixing the source, not just filtering it
 

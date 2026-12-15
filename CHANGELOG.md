@@ -18,6 +18,12 @@ Changes made after the final review with Tony and Michael, on branch
   `core_se` the models agree on only 10 of 20 papers. The threshold is a
   setting, `SELECTION_THRESHOLD`. Results and reasoning are in
   `docs/SELECTION.md`.
+- An SE-adjacent paper is kept only when Software Engineering is a
+  substantial share of it (`SELECTION_ADJACENT_MIN_EXTENT`). Graded on the
+  grade alone, selection had excluded none of 245 papers; 96 of them were
+  "adjacent" with only a minor SE share. Applied to existing papers on
+  15 December 2026: 96 moved to excluded, 62 of them from the website,
+  reversibly (`scripts/apply_selection_rule.py --revert`).
 - Papers published before selection existed were graded without changing
   their status (`scripts/grade_published.py`), so every paper on the website
   shows its grade.

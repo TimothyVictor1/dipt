@@ -31,10 +31,15 @@ export default function Selection({ excluded, stats }) {
         <h1>Selection</h1>
         <p className="page-sub">
           Every fetched paper is read in full and graded on how close it sits
-          to Software Engineering before any summary is written. Papers graded
-          as general computer science or as not Software Engineering are left
-          out. They are kept, not deleted, and they are listed here with the
-          recorded reason so that any single decision can be questioned.
+          to Software Engineering before any summary is written. A paper is
+          listed when Software Engineering is its subject, or when it is
+          close to Software Engineering and Software Engineering is a
+          substantial part of it. Everything else is left out: general
+          computer science, work outside Software Engineering, and papers that
+          only touch it, such as a machine learning or hardware paper with a
+          minor software angle. Left-out papers are kept, not deleted, and they
+          are listed here with the recorded reason so that any single decision
+          can be questioned.
         </p>
 
         {graded ? (

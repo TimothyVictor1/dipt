@@ -18,7 +18,7 @@ const GRADE_DETAIL = {
   core_se:
     'The main contribution is about how software is built, tested, maintained or evolved.',
   se_adjacent:
-    'Software Engineering is a substantial part of the paper, but the main contribution belongs to a neighbouring field.',
+    'Software Engineering is a substantial part of the paper, but the main contribution belongs to a neighbouring field. Kept only when the share of Software Engineering is substantial, not minor.',
   general_cs:
     'Computer science that involves software but studies something else. Left out.',
   not_se: 'Not computer science, or software used only as a tool in another domain. Left out.',
@@ -50,8 +50,9 @@ export default function About() {
           </li>
           <li>
             <strong>Graded for fit.</strong> The full text is graded on how
-            close it sits to Software Engineering. Papers that are not
-            Software Engineering are left out and listed on the{' '}
+            close it sits to Software Engineering, and on how much of it is
+            Software Engineering. Papers that are not Software Engineering, or
+            only touch it, are left out and listed on the{' '}
             <Link href="/selection/">Selection</Link> page with the reason.
           </li>
           <li>

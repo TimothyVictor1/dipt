@@ -1,25 +1,39 @@
 {
-  "generated_at": "2026-12-15T00:20:44.945532+00:00",
-  "papers": 118,
-  "excluded": 0,
+  "generated_at": "2026-12-15T17:38:40.333138+00:00",
+  "papers": 145,
+  "excluded": 96,
   "review_states": {
-    "approved": 85,
-    "flagged": 1,
-    "in_review": 32
+    "approved": 128,
+    "in_review": 17
   },
   "relevance_classes": {
-    "se_adjacent": 66,
-    "core_se": 32
+    "core_se": 64,
+    "se_adjacent": 61
   },
   "summary_coverage": {
-    "measured": 99,
-    "median": 0.824
+    "measured": 134,
+    "median": 0.836
   },
   "two_scores": {
-    "pairs": 86,
-    "spearman": 0.01,
+    "pairs": 128,
+    "spearman": 0.174,
     "indicative_only": false,
     "points": [
+      {
+        "id": 1081,
+        "score": 7.5,
+        "trl": 4
+      },
+      {
+        "id": 1023,
+        "score": 7.5,
+        "trl": 4
+      },
+      {
+        "id": 1043,
+        "score": 7.5,
+        "trl": 5
+      },
       {
         "id": 990,
         "score": 7.5,
@@ -41,7 +55,92 @@
         "trl": 4
       },
       {
-        "id": 1006,
+        "id": 1097,
+        "score": 7.5,
+        "trl": 4
+      },
+      {
+        "id": 1092,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1095,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1091,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1070,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1068,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1108,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1079,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1065,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1064,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1056,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1036,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1034,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1029,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1018,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1033,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
+        "id": 1015,
+        "score": 7.0,
+        "trl": 4
+      },
+      {
+        "id": 1012,
         "score": 7.0,
         "trl": 4
       },
@@ -101,6 +200,11 @@
         "trl": 4
       },
       {
+        "id": 1037,
+        "score": 7.0,
+        "trl": 5
+      },
+      {
         "id": 973,
         "score": 7.0,
         "trl": 5
@@ -136,14 +240,14 @@
         "trl": 4
       },
       {
-        "id": 946,
-        "score": 7.0,
-        "trl": 4
+        "id": 1114,
+        "score": 6.5,
+        "trl": 5
       },
       {
-        "id": 945,
-        "score": 7.0,
-        "trl": 4
+        "id": 1040,
+        "score": 6.5,
+        "trl": 5
       },
       {
         "id": 992,
@@ -151,12 +255,167 @@
         "trl": 4
       },
       {
-        "id": 1010,
+        "id": 1073,
+        "score": 6.5,
+        "trl": 4
+      },
+      {
+        "id": 1085,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1082,
         "score": 6.0,
         "trl": 4
       },
       {
-        "id": 1009,
+        "id": 1093,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1071,
+        "score": 6.0,
+        "trl": 2
+      },
+      {
+        "id": 1094,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1112,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1111,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1109,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1104,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1090,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1087,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1076,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1066,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1063,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1062,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1061,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1058,
+        "score": 6.0,
+        "trl": 2
+      },
+      {
+        "id": 1054,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1050,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1049,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1032,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1031,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1027,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1020,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1019,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1042,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1039,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1024,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1017,
+        "score": 6.0,
+        "trl": 5
+      },
+      {
+        "id": 1014,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1013,
+        "score": 6.0,
+        "trl": 4
+      },
+      {
+        "id": 1011,
         "score": 6.0,
         "trl": 4
       },
@@ -211,16 +470,6 @@
         "trl": 4
       },
       {
-        "id": 976,
-        "score": 6.0,
-        "trl": 5
-      },
-      {
-        "id": 974,
-        "score": 6.0,
-        "trl": 4
-      },
-      {
         "id": 969,
         "score": 6.0,
         "trl": 5
@@ -241,11 +490,6 @@
         "trl": 5
       },
       {
-        "id": 964,
-        "score": 6.0,
-        "trl": 4
-      },
-      {
         "id": 960,
         "score": 6.0,
         "trl": 4
@@ -259,31 +503,6 @@
         "id": 957,
         "score": 6.0,
         "trl": 5
-      },
-      {
-        "id": 956,
-        "score": 6.0,
-        "trl": 3
-      },
-      {
-        "id": 955,
-        "score": 6.0,
-        "trl": 4
-      },
-      {
-        "id": 943,
-        "score": 6.0,
-        "trl": 5
-      },
-      {
-        "id": 942,
-        "score": 6.0,
-        "trl": 5
-      },
-      {
-        "id": 936,
-        "score": 6.0,
-        "trl": 4
       },
       {
         "id": 935,
@@ -316,11 +535,6 @@
         "trl": 4
       },
       {
-        "id": 954,
-        "score": 6.0,
-        "trl": 4
-      },
-      {
         "id": 952,
         "score": 6.0,
         "trl": 5
@@ -339,11 +553,6 @@
         "id": 941,
         "score": 6.0,
         "trl": 4
-      },
-      {
-        "id": 931,
-        "score": 6.0,
-        "trl": 5
       },
       {
         "id": 929,
@@ -366,6 +575,36 @@
         "trl": 5
       },
       {
+        "id": 1110,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 1055,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 1052,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 1045,
+        "score": 5.0,
+        "trl": 2
+      },
+      {
+        "id": 1041,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
+        "id": 1026,
+        "score": 5.0,
+        "trl": 4
+      },
+      {
         "id": 999,
         "score": 5.0,
         "trl": 3
@@ -381,37 +620,7 @@
         "trl": 5
       },
       {
-        "id": 975,
-        "score": 5.0,
-        "trl": 5
-      },
-      {
-        "id": 972,
-        "score": 5.0,
-        "trl": 3
-      },
-      {
         "id": 970,
-        "score": 5.0,
-        "trl": 4
-      },
-      {
-        "id": 963,
-        "score": 5.0,
-        "trl": 5
-      },
-      {
-        "id": 962,
-        "score": 5.0,
-        "trl": 6
-      },
-      {
-        "id": 961,
-        "score": 5.0,
-        "trl": 4
-      },
-      {
-        "id": 958,
         "score": 5.0,
         "trl": 4
       },
@@ -452,6 +661,18 @@
       }
     ],
     "disagreements": [
+      {
+        "id": 1071,
+        "title": "Guidelines for Empirical Studies in Software Engineering involving Large Language Models",
+        "score": 6.0,
+        "trl": 2
+      },
+      {
+        "id": 1058,
+        "title": "The AI-Native Large-Scale Agile Software Development Manifesto",
+        "score": 6.0,
+        "trl": 2
+      },
       {
         "id": 928,
         "title": "Software Engineering for Self-Adaptive Robotics: A Research Agenda",
