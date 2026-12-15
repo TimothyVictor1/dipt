@@ -51,12 +51,25 @@ _RATIONALE_RE: Final[re.Pattern[str]] = re.compile(
     r"<rationale>(.*?)</rationale>", re.DOTALL | re.IGNORECASE
 )
 
+#: The analytic rubric: five questions, each answered 0, 1 or 2. The score is
+#: their sum, computed here, not chosen by the model. Asked for one holistic
+#: number from 1 to 10, the model put 52% of 191 papers at exactly 6 (spread
+#: 0.73), so the ranking could not separate them. Concrete questions with
+#: anchored answers spread naturally, and every score can be explained by
+#: its breakdown. See docs/SCORING.md.
+CRITERIA: Final[tuple[tuple[str, str], ...]] = (
+    ("problem", "Problem"),
+    ("evidence", "Evidence"),
+    ("actionability", "Actionability"),
+    ("breadth", "Breadth"),
+    ("adoption_cost", "Adoption cost"),
+)
+
 _PROMPT_TEMPLATE = """You are the Chief Technology Officer of a large software company.
 
-Your job is to decide whether a Software Engineering research paper is worth
-your engineering leadership team's time. Judge only industrial relevance: could
-the findings change how real teams build, test, or maintain software in the next
-two to three years?
+Your job is to judge whether a Software Engineering research paper is worth
+your engineering teams' time: could its findings change how real teams build,
+test or maintain software in the next two to three years?
 
 PAPER TITLE:
 {title}
@@ -64,31 +77,73 @@ PAPER TITLE:
 STRUCTURED SUMMARY:
 {summary}
 
-SCORING GUIDE (1 to 10):
-- 1 to 2: Purely theoretical or a niche academic contribution; no realistic
-  path to industrial use.
-- 3 to 4: A little practical relevance, but narrow, very early stage, or would
-  be hard for a team to act on.
-- 5 to 6: Solid, usable findings for a specific kind of team, with real
-  adoption friction. This is the typical score for a competent applied paper.
-- 7 to 8: Clear, actionable value for many teams, adoptable within a year.
-- 9 to 10: Exceptional; would plausibly change common industry practice.
+Answer each of the five questions below with 0, 1 or 2, using the
+descriptions exactly. Judge each question on its own; a paper can be strong on
+one and weak on another.
 
-INSTRUCTIONS:
-- Give one integer or one-decimal score from 1 to 10, and use the WHOLE range
-  across papers. Most papers land at 4 to 6; a 7 or above must be earned.
-- Do not default to a middle-of-the-road number. Commit to a specific score
-  and, in your rationale, say why it is not one point higher and not one point
-  lower.
-- Give a rationale of three to five sentences written for a technical executive.
-  Be specific about who benefits and what they would do differently.
+1. PROBLEM: is this a problem software teams actually have?
+   0 = mainly of academic or benchmark interest
+   1 = a real problem, but in a specific or uncommon setting
+   2 = a common, costly problem for industrial teams
+
+2. EVIDENCE: how realistic is the evaluation?
+   0 = no evaluation, toy examples, or a vision or position paper
+   1 = benchmarks, open-source projects, simulations or student subjects
+   2 = industrial data, practitioners, or systems in production
+
+3. ACTIONABILITY: could a team act on it soon?
+   0 = an idea or early result; nothing a team can use yet
+   1 = a prototype or guidance that needs substantial work to adopt
+   2 = a usable released tool, or a clear practice a team can follow now
+
+4. BREADTH: how many teams would benefit?
+   0 = a very specialised niche
+   1 = a particular kind of team, language, domain or tool
+   2 = most software teams
+
+5. ADOPTION COST: how cheap is it to adopt?
+   0 = high: new infrastructure, rare expertise or large compute
+   1 = moderate effort or cost
+   2 = low: fits into existing workflows
+
+Then write a rationale of three to five sentences for a technical executive:
+who benefits, what they would do differently, and what holds the paper back.
 
 Respond ONLY with XML in this exact format, nothing else:
 
 <assessment>
-  <score>5</score>
+  <problem>0, 1 or 2</problem>
+  <evidence>0, 1 or 2</evidence>
+  <actionability>0, 1 or 2</actionability>
+  <breadth>0, 1 or 2</breadth>
+  <adoption_cost>0, 1 or 2</adoption_cost>
   <rationale>...</rationale>
 </assessment>"""
+
+
+def _parse_criteria(text: str) -> dict[str, int] | None:
+    """Read the five rubric answers, or ``None`` unless all five are usable.
+
+    A missing answer, or one outside 0 to 2, makes the whole breakdown
+    unusable rather than being guessed: a guessed criterion would silently
+    shift the score.
+
+    Args:
+        text: The response with any reasoning block removed.
+
+    Returns:
+        ``{criterion: 0, 1 or 2}``, or ``None``.
+    """
+    found: dict[str, int] = {}
+    for key, _ in CRITERIA:
+        match = re.search(rf"<{key}>\s*([0-9]+)\s*</{key}>", text, re.IGNORECASE)
+        if not match:
+            return None
+        value = int(match.group(1))
+        if not 0 <= value <= 2:
+            return None
+        found[key] = value
+    return found
 
 
 @dataclass
@@ -269,6 +324,21 @@ class ScoringAgent:
         """
         cleaned = _THINK_RE.sub("", response)
 
+        rationale_match = _RATIONALE_RE.search(cleaned)
+        rationale = (
+            rationale_match.group(1).strip() if rationale_match else ""
+        )
+
+        criteria = _parse_criteria(cleaned)
+        if criteria is not None:
+            total = sum(criteria.values())
+            breakdown = ", ".join(
+                f"{label} {criteria[key]}/2" for key, label in CRITERIA
+            )
+            text = f"{rationale}\n\nBreakdown: {breakdown}." if rationale else f"Breakdown: {breakdown}."
+            return PaperScore(score=max(_MIN_SCORE, float(total)), rationale=text)
+
+        # A prompt edited in the dashboard may still ask for a single score.
         score_match = _SCORE_RE.search(cleaned)
         if not score_match:
             return None
@@ -278,12 +348,6 @@ class ScoringAgent:
             return None
 
         clamped = max(_MIN_SCORE, min(_MAX_SCORE, raw_score))
-
-        rationale_match = _RATIONALE_RE.search(cleaned)
-        rationale = (
-            rationale_match.group(1).strip() if rationale_match else ""
-        )
-
         return PaperScore(score=clamped, rationale=rationale)
 
     def _safe_update(self, paper_id: int, status: PaperStatus) -> None:

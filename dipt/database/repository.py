@@ -1320,6 +1320,32 @@ class PaperRepository:
                 f"Failed to read summary coverage stats: {exc}"
             ) from exc
 
+    def approved_relevance_scores(self) -> list[dict]:
+        """Return every approved paper's relevance score.
+
+        Returns:
+            Dict rows with ``id``, ``title`` and ``relevance_score``.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id, p.title, s.relevance_score
+            FROM papers p
+            JOIN scores s ON s.paper_id = p.id
+            WHERE p.status = 'approved' AND s.relevance_score IS NOT NULL
+            ORDER BY p.id
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql)
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(f"Failed to read relevance scores: {exc}") from exc
+
     def latest_selection_by_status(
         self, statuses: Sequence[PaperStatus]
     ) -> list[dict]:

@@ -155,3 +155,42 @@ def test_run_counts_failure_without_status_change(_sleep: MagicMock) -> None:
     assert summary.scored == 0
     assert summary.failed == 1
     agent._repo.update_status.assert_not_called()
+
+
+# ── analytic rubric ────────────────────────────────────────────────────────
+def _rubric(problem=2, evidence=1, actionability=1, breadth=2, adoption_cost=0, think=True) -> str:
+    head = "<think>Weighing it up... <problem>0</problem></think>" if think else ""
+    return (
+        f"{head}<assessment><problem>{problem}</problem><evidence>{evidence}</evidence>"
+        f"<actionability>{actionability}</actionability><breadth>{breadth}</breadth>"
+        f"<adoption_cost>{adoption_cost}</adoption_cost>"
+        "<rationale>Useful for CI teams.</rationale></assessment>"
+    )
+
+
+def test_the_score_is_the_sum_of_the_five_answers() -> None:
+    result = ScoringAgent._parse_response(_rubric())
+    assert result is not None
+    assert result.score == 6.0
+    assert result.rationale.startswith("Useful for CI teams.")
+    assert "Breakdown: Problem 2/2, Evidence 1/2, Actionability 1/2, Breadth 2/2, Adoption cost 0/2." in result.rationale
+
+
+def test_answers_inside_the_reasoning_block_are_ignored() -> None:
+    """deepseek-r1 thinks aloud; a tag in its thinking is not its answer."""
+    result = ScoringAgent._parse_response(_rubric(problem=2))
+    assert "Problem 2/2" in result.rationale
+
+
+def test_all_zero_still_scores_one_on_the_one_to_ten_scale() -> None:
+    result = ScoringAgent._parse_response(_rubric(0, 0, 0, 0, 0, think=False))
+    assert result.score == 1.0
+
+
+def test_an_answer_outside_zero_to_two_is_not_guessed() -> None:
+    """With a bad criterion and no single score, there is no usable score."""
+    assert ScoringAgent._parse_response(_rubric(evidence=3, think=False)) is None
+
+
+def test_the_full_range_is_reachable() -> None:
+    assert ScoringAgent._parse_response(_rubric(2, 2, 2, 2, 2, think=False)).score == 10.0
