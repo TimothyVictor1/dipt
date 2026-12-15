@@ -107,6 +107,48 @@ Return ONLY a JSON object with exactly these keys:
   "confidence": a number between 0.0 and 1.0}}"""
 
 
+#: How much of a paper is Software Engineering, least first.
+_EXTENT_ORDER: Final[tuple[SEExtent, ...]] = (
+    SEExtent.NONE,
+    SEExtent.MINOR,
+    SEExtent.SUBSTANTIAL,
+    SEExtent.MAIN_FOCUS,
+)
+
+
+def keeps(
+    decision: SelectionDecision,
+    threshold: RelevanceClass,
+    adjacent_min_extent: SEExtent = SEExtent.SUBSTANTIAL,
+) -> bool:
+    """Return whether a model's selection decision keeps the paper.
+
+    A paper is kept when its grade meets the threshold and, unless it is core
+    Software Engineering, Software Engineering is at least
+    ``adjacent_min_extent`` of it. The grade alone kept everything: in
+    production 96 of 245 papers were graded ``se_adjacent`` while the same
+    model said Software Engineering was only a minor part of them, such as
+    knowledge tracing in education or hardware generation. That is the
+    "not really Software Engineering" the review complained about.
+
+    Args:
+        decision: The model's decision.
+        threshold: The least close grade still acceptable.
+        adjacent_min_extent: The least Software Engineering share a paper
+            below ``core_se`` must have.
+
+    Returns:
+        ``True`` to keep the paper.
+    """
+    if not decision.relevance_class.meets(threshold):
+        return False
+    if decision.relevance_class is RelevanceClass.CORE_SE:
+        return True
+    return _EXTENT_ORDER.index(decision.se_extent) >= _EXTENT_ORDER.index(
+        adjacent_min_extent
+    )
+
+
 @dataclass
 class SelectionSummary:
     """Counts from one selection run.
@@ -142,6 +184,8 @@ class SelectionAgent:
         model: Model tag to classify with.
         threshold: The least close grade still considered acceptable.
         prompt_template: Optional override for the classification prompt.
+        adjacent_min_extent: The least Software Engineering share a paper
+            graded below ``core_se`` needs to be kept; see :func:`keeps`.
     """
 
     def __init__(
@@ -151,11 +195,13 @@ class SelectionAgent:
         model: str,
         threshold: RelevanceClass = RelevanceClass.SE_ADJACENT,
         prompt_template: str | None = None,
+        adjacent_min_extent: SEExtent = SEExtent.SUBSTANTIAL,
     ) -> None:
         self._client = client
         self._repo = repository
         self._model = model
         self._threshold = threshold
+        self._adjacent_min_extent = adjacent_min_extent
         self._prompt_template = prompt_template or _PROMPT_TEMPLATE
 
     def classify(self, paper: dict) -> SelectionDecision | None:
@@ -247,7 +293,7 @@ class SelectionAgent:
 
             self._persist(paper["id"], decision, stage, label)
 
-            keep = decision.relevance_class.meets(self._threshold)
+            keep = keeps(decision, self._threshold, self._adjacent_min_extent)
             if keep:
                 summary.record("kept")
                 if apply_exclusions:

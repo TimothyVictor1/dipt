@@ -1310,6 +1310,46 @@ class PaperRepository:
                 f"Failed to read summary coverage stats: {exc}"
             ) from exc
 
+    def latest_selection_by_status(
+        self, statuses: Sequence[PaperStatus]
+    ) -> list[dict]:
+        """Return each paper's latest selection decision, for given statuses.
+
+        Args:
+            statuses: Paper statuses to include.
+
+        Returns:
+            Dict rows with ``id``, ``title``, ``status``, ``stage``,
+            ``relevance_class``, ``se_extent``, ``reason``, ordered by id.
+
+        Raises:
+            RepositoryError: If the query fails.
+        """
+        sql = """
+            SELECT p.id, p.title, p.status, d.stage, d.relevance_class,
+                   d.se_extent, d.reason
+            FROM papers p
+            JOIN (
+                SELECT DISTINCT ON (paper_id)
+                       paper_id, stage, relevance_class, se_extent, reason
+                FROM dipt_app.selection_decisions
+                ORDER BY paper_id, decided_at DESC, id DESC
+            ) d ON d.paper_id = p.id
+            WHERE p.status = ANY(%s)
+            ORDER BY p.id
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, ([s.value for s in statuses],))
+                    columns = [desc[0] for desc in cur.description]
+                    rows = cur.fetchall()
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+        except psycopg2.Error as exc:
+            raise RepositoryError(
+                f"Failed to read the latest selection decisions: {exc}"
+            ) from exc
+
     def save_selection_decision(
         self,
         paper_id: int,

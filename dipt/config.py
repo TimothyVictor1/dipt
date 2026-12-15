@@ -112,6 +112,12 @@ class Settings(BaseSettings):
     selection_threshold: Literal["core_se", "se_adjacent", "general_cs", "not_se"] = Field(
         default="se_adjacent"
     )
+    # A paper graded below core_se is kept only if Software Engineering is at
+    # least this share of it. "minor" kept knowledge tracing in education and
+    # hardware generation as "SE-adjacent"; see docs/SELECTION.md.
+    selection_adjacent_min_extent: Literal["none", "minor", "substantial", "main_focus"] = Field(
+        default="substantial"
+    )
     model_categorisation: str = Field(default="qwen3.6:35b-a3b")
     model_summarisation: str = Field(default="llama3.1:70b")
     # The per-section pass of a long paper runs eight or nine times per paper

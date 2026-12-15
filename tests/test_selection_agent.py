@@ -68,6 +68,52 @@ def test_meets_threshold(
     assert grade.meets(threshold) is expected
 
 
+@pytest.mark.parametrize(
+    ("grade", "extent", "expected"),
+    [
+        (RelevanceClass.CORE_SE, SEExtent.MAIN_FOCUS, True),
+        # A core grade is kept whatever share the model reports.
+        (RelevanceClass.CORE_SE, SEExtent.MINOR, True),
+        (RelevanceClass.SE_ADJACENT, SEExtent.MAIN_FOCUS, True),
+        (RelevanceClass.SE_ADJACENT, SEExtent.SUBSTANTIAL, True),
+        # The case the review complained about: "adjacent", but SE is minor.
+        (RelevanceClass.SE_ADJACENT, SEExtent.MINOR, False),
+        (RelevanceClass.SE_ADJACENT, SEExtent.NONE, False),
+        (RelevanceClass.GENERAL_CS, SEExtent.SUBSTANTIAL, False),
+    ],
+)
+def test_keeps_needs_a_substantial_share_below_core_se(
+    grade: RelevanceClass, extent: SEExtent, expected: bool
+) -> None:
+    from dipt.agents.selection_agent import keeps
+    from dipt.models.schemas import SelectionDecision
+
+    decision = SelectionDecision(relevance_class=grade, se_extent=extent)
+    assert keeps(decision, RelevanceClass.SE_ADJACENT) is expected
+
+
+def test_keeps_can_be_relaxed_to_the_old_grade_only_rule() -> None:
+    from dipt.agents.selection_agent import keeps
+    from dipt.models.schemas import SelectionDecision
+
+    decision = SelectionDecision(
+        relevance_class=RelevanceClass.SE_ADJACENT, se_extent=SEExtent.NONE
+    )
+    assert keeps(decision, RelevanceClass.SE_ADJACENT, SEExtent.NONE) is True
+
+
+def test_run_excludes_an_adjacent_paper_with_a_minor_share() -> None:
+    client = MagicMock()
+    client.chat.return_value = _response(relevance_class="se_adjacent", se_extent="minor")
+    repo = MagicMock()
+    repo.fetch_papers_by_status.return_value = [_paper(1)]
+
+    summary = _agent(client=client, repo=repo).run()
+
+    assert summary.excluded == 1
+    repo.update_status.assert_called_once_with(1, PaperStatus.EXCLUDED)
+
+
 # ── parsing ──────────────────────────────────────────────────────────────
 def test_parse_response_reads_a_well_formed_answer() -> None:
     decision = SelectionAgent._parse_response(_response())
