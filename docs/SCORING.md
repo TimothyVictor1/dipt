@@ -56,6 +56,23 @@ rose from 7 to 9). Every published paper was then re-scored with
 `python -m scripts.rescore_rubric`, which saves the old scores to
 `runs/rescore-<time>.csv` first, and sent back through QA.
 
+The full re-score finished on 16 December 2026: 143 papers, no unusable
+answers. QA passed 139, regenerated 3 scores that disagreed with their
+rationale, and flagged none. Across the 142 approved papers:
+
+| | One number | Five questions, summed |
+|---|---|---|
+| Range | 5 to 7.5 | 1 to 10 |
+| Standard deviation | 0.72 | 1.49 |
+| Most common score | 6, 49% of papers | 7, 30% of papers |
+
+| Score | 1 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Papers | 1 | 2 | 7 | 11 | 30 | 43 | 33 | 11 | 4 |
+
+The mean rose from 6.2 to 6.9, so scores from before and after the rubric are
+not comparable; every paper on the website is on the new scale.
+
 **Parsing.** The answer comes back as XML. A reasoning block is removed first
 so it cannot be mistaken for the answer. All five answers must be present and
 0 to 2; otherwise the breakdown is refused rather than guessed, because a
