@@ -1,7 +1,130 @@
 {
-  "generated_at": "2026-12-15T17:38:40.333138+00:00",
-  "count": 96,
+  "generated_at": "2026-12-16T08:37:21.918234+00:00",
+  "count": 101,
   "papers": [
+    {
+      "id": 1205,
+      "title": "PoC-Gym: Towards More Reliable LLM-Assisted Proof-of-Concept Exploit Generation",
+      "abstract": "Recently Large Language Models (LLMs) have been used in security-related tasks, including generating proof-of-concept (PoC) exploits. Several LLM-assisted approaches have been proposed; they typically generate PoCs from vulnerability descriptions and use additional guidance. But, such approaches are often ineffective because the signals-such as printed markers, generated files, or runtime side effects-that they use for validation may not imply that the vulnerability is triggered. Research for more reliable PoC generation is in need but yet remains challenging. We propose PoC-Gym, a pipeline for LLM-based PoC generation for Java security vulnerabilities. PoC-Gym uses both static and dynamic information, e.g., CVE-tailored prompts, static traces, and coverage-based feedback, and iteratively generates PoC candidates. Each candidate goes through a series of validations: whether the execution is complete, manifests a success signal, and reaches the sink of the target trace. We evaluate PoC-Gym using 20 Java CVEs. Across 338 runs, 116 candidates pass PoC-Gym's runtime validation and 65 candidates pass post-hoc validation against the ground-truth vulnerable locations, covering 12 of the 20 CVEs. On the 14-CVE overlap with FaultLine, the strongest PoC-Gym configuration is post-hoc valid for 8 CVEs, while FaultLine reports success for 5 CVEs under its original evaluation criterion. But, given the complexity of PoC generation, PoC-Gym also generates many runtime-valid but post-hoc-invalid PoCs. To better understand how to achieve more reliable PoC generation, we present an in-depth analysis of such PoCs and identify common sources of failures. We believe that our work provides insights for future research.",
+      "authors": [
+        "Derin Gezgin",
+        "Amartya Das",
+        "Shinhae Kim",
+        "Zhengdong Huang",
+        "Nevena Stojkovic",
+        "Claire Wang"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2602.04165",
+      "published_date": "2026-05-13",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Program Analysis",
+        "Vulnerability Detection"
+      ],
+      "reason": "The paper focuses on generating proof-of-concept exploits using LLMs, which is more aligned with security and program analysis rather than core software engineering practices.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-15T18:47:16.446999"
+    },
+    {
+      "id": 1202,
+      "title": "Basilisk and Docker for Reproducible GN&C Simulation: A Workflow Reference",
+      "abstract": "Basilisk is an open-source astrodynamics simulation framework widely used for spacecraft guidance, navigation, and control (GN&C) research and development. Despite its flexibility and computational capabilities, configuring Basilisk consistently across heterogeneous development environments presents practical challenges due to dependency management, operating system compatibility, and software configuration requirements. This paper presents a Docker-based containerization workflow for Basilisk that encapsulates the complete build environment, dependencies, and simulation infrastructure within a portable container image. The workflow is demonstrated through a progression of simulation scenarios of increasing complexity, from standalone orbital dynamics scripts to BSKSim-based attitude dynamics and control simulations with Monte Carlo analysis. The BSKSim class hierarchy, dynamics model architecture, flight software implementation, and scenario execution patterns are described in detail. The presented workflow provides a self-contained implementation reference for GN&C engineers and researchers seeking reproducible and portable Basilisk simulation environments. This work expands upon a workshop presentation delivered at the 46th Rocky Mountain AAS GN&C Conference, February 2024, available at https://doi.org/10.5281/zenodo.15008785.",
+      "authors": [
+        "Anubhav Gupta"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2605.12443",
+      "published_date": "2026-05-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "containerization",
+        "dependency management",
+        "reproducibility"
+      ],
+      "reason": "The paper primarily focuses on astrodynamics simulation using Basilisk and Docker, but it includes a minor Software Engineering aspect by discussing containerization for reproducible environments.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-15T18:46:23.556715"
+    },
+    {
+      "id": 1198,
+      "title": "Uncertainty Quantification for LLM-based Code Generation",
+      "abstract": "Prediction sets provide a theoretically grounded framework for quantifying uncertainty in machine learning models. Adapting them to structured generation tasks, in particular, large language model (LLM) based code generation, remains a challenging problem. An existing attempt proposes PAC prediction sets but is limited by its strong monotonicity assumption on risk and single-label classification framework, which severely limits the space of candidate programs and cannot accommodate the multiple valid outputs inherent to code generation. To address these limitations, we propose an approach RisCoSet that leverages multiple hypothesis testing to construct risk-controlling predictions for LLM-based code generation. Given a trained code generation model, we produce a prediction set represented by a partial program, which is guaranteed to contain a correct solution with high confidence. Extensive experiments on three LLMs demonstrate the effectiveness of the proposed method. For instance, compared with the state-of-the-art, our method can significantly reduce the code removal by up to 24.5%, at the same level of risk.",
+      "authors": [
+        "Senrong Xu",
+        "Yuhao Tan",
+        "Yanke Zhou",
+        "Guangyuan Wu",
+        "Zenan Li",
+        "Yuan Yao",
+        "Taolue Chen",
+        "Feng Xu",
+        "Xiaoxing Ma"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2605.12201",
+      "published_date": "2026-05-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper's main contribution is about uncertainty quantification for LLM-based code generation, which is more aligned with machine learning than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-15T18:45:09.706700"
+    },
+    {
+      "id": 1193,
+      "title": "Property-Level Reconstructability of Agent Decisions: An Anchor-Level Pilot Across Vendor SDK Adapter Regimes",
+      "abstract": "Agentic AI failures need post-hoc reconstruction: what the agent did, on whose authority, against which policy, and from what reasoning. Cross-regime feasibility remains unmeasured under one property-level schema. We apply the Decision Trace Reconstructor unmodified to pinned worked-example anchors from six public vendor SDK regimes spanning cloud-agent, observability, tool-use, telemetry, and protocol traces, plus two comparator columns. Each Decision Event Schema (DES) property is classified as fully fillable, partially fillable, structurally unfillable, or opaque. Per-property reconstructability of an agent decision already varies between regimes at this anchor scale. Strict-governance-completeness separates into three tiers ranging from 42.9% to 85.7%, yielding one regime-independent gap (reasoning trace), four regime-dependent gaps, and one Mixed property; the pilot is single-annotator, one anchor per cell, descriptive, with outputs checksum-verifiable from a deposited reproducibility package.",
+      "authors": [
+        "Oleg Solozobov"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2605.12078",
+      "published_date": "2026-05-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI observability",
+        "runtime evidence regime",
+        "Decision Trace Reconstructor"
+      ],
+      "reason": "The paper primarily focuses on AI observability and the reconstruction of agent decisions, with software engineering aspects related to traceability and governance.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-15T18:43:38.530628"
+    },
+    {
+      "id": 1192,
+      "title": "StepCodeReasoner: Aligning Code Reasoning with Stepwise Execution Traces via Reinforcement Learning",
+      "abstract": "Existing code reasoning methods primarily supervise final code outputs, ignoring intermediate states, often leading to reward hacking where correct answers are obtained through inconsistent reasoning. We propose StepCodeReasoner, a framework that introduces explicit intermediate execution-state supervision. By automatically inserting structured print-based execution-trace anchors into code, the model is trained to predict runtime states at each step, transforming code reasoning into a verifiable, stepwise execution modeling problem. Building on this execution-aware method, we introduce Bi-Level GRPO, a reinforcement learning algorithm for structured credit assignment at two levels: inter-trajectory, comparing alternative execution paths, and intra-trajectory, rewarding intermediate accuracy based on its impact on downstream correctness. Extensive experiments demonstrate that StepCodeReasoner achieves SOTA performance in code reasoning. In particular, our 7B model achieves 91.1\\% on CRUXEval and 86.5\\% on LiveCodeBench, outperforming the CodeReasoner-7B baseline (86.0\\% and 77.7\\%) and GPT-4o (85.6\\% and 75.1\\%). Furthermore, on the execution-trace benchmark REval, our model scores 82.9\\%, outperforming baseline CodeReasoner-7B (72.3\\%), its 14B counterpart (81.1\\%), and GPT-4o (77.3\\%). Additionally, our approach also improves code generation performance, demonstrating that explicit execution modeling enhances both code reasoning and code generation.",
+      "authors": [
+        "Hao Wang",
+        "Rui Li",
+        "Lei Sha",
+        "Jie M. Zhang"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2605.11922",
+      "published_date": "2026-05-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code generation",
+        "automated debugging",
+        "program repair"
+      ],
+      "reason": "The paper's main contribution is a machine learning model for code reasoning, which is not a core SE topic. However, it mentions several SE tasks like automated debugging and program repair.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-15T18:43:22.137670"
+    },
     {
       "id": 1187,
       "title": "Cochise: A Reference Harness for Autonomous Penetration Testing",

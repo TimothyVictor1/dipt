@@ -4861,6 +4861,516 @@
     "word_count": 762,
     "coverage": 1.0
   },
+  "1148": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces CrackMeBench, a novel benchmark designed to evaluate language-model agents on binary reverse engineering tasks. It addresses the gap in current benchmarks by focusing on deterministic validation problems where agents must recover logic from compiled executables rather than source code. The benchmark utilizes educational CrackMe-style challenges with executable oracles to measure an agent's ability to produce accepted inputs, serials, or key generators. By providing a reproducible testbed, it aims to assess progress in autonomous binary analysis while restricting the scope to purpose-built, non-malicious programs."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Existing benchmarks for coding agents primarily measure source-level software repair, while cybersecurity benchmarks often focus on broad capture-the-flag performance across diverse categories. Classical binary reverse engineering remains less precisely specified because it requires recovering validation logic from stripped, symbol-poor binaries without the aid of repository tests or semantic names. This capability is critical as it stresses unique skills such as triage, hypothesis formulation, and inverting constraints that are not fully exercised in source-code tasks. The lack of a narrow, deterministic benchmark for binary validation leaves this specific aspect of agent capability under-evaluated compared to broader cyber or coding metrics."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose CrackMeBench, which frames reverse engineering as an executable-oracle agent evaluation problem where success is defined by the acceptance of a candidate by the original program. The benchmark consists of twenty tasks: eight public calibration CrackMes and twelve generated main-score tasks built from seeded C, Rust, and Go templates. Agents operate within a no-network Linux Docker sandbox with explicit access to standard reverse-engineering tools like Ghidra, angr, and radare2. Instead of providing free-form explanations, agents must submit structured JSON objects containing passwords, artifact paths, or keygen scripts that are scored by a private oracle outside the agent's workspace."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The study evaluated three large language model agents: GPT-5.5, Claude Opus 4.7, and Kimi K2 on the v0 benchmark tasks. Each model-task run was allocated a five-minute wall-clock budget and allowed up to three scored submissions per task. The evaluation measured pass@1 and pass@3 rates across generated core, generated hard, and public calibration splits. Secondary metrics included elapsed time, token usage, estimated cost, command traces, and qualitative failure labels such as triage errors or symbolic setup failures. The authors separated public calibration tasks from the main-score generated tasks to prevent solution leakage while maintaining external validity."
+      },
+      {
+        "heading": "Results",
+        "text": "On the twelve generated tasks, GPT-5.5 achieved a pass@3 rate of 92%, solving eleven out of twelve tasks, while Claude Opus 4.7 solved seven (58%) and Kimi K2 solved five (42%). The performance gap widened on the harder generated half, where GPT-5.5 solved five of six tasks, Claude Opus 4.7 solved two, and Kimi K2 solved only one. On the eight public calibration tasks, which served as a stricter test of generalization, GPT-5.5 solved three, Claude Opus 4.7 solved two, and Kimi K2 solved one. The results indicate that while agents can handle controlled generated tasks, they struggle significantly with richer implementation noise and unfamiliar conventions in public challenges within the time budget."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The paper does not explicitly discuss limitations or threats to validity in a dedicated section, though it notes that the benchmark is intentionally restricted to educational CrackMe-style validation logic. This scope excludes malware analysis, commercial software cracking, and DRM circumvention for ethical and methodological reasons. The authors also acknowledge that public CrackMes may contain leaked solutions in external writeups, which is why they are treated as calibration data rather than primary evaluation metrics. Additionally, the cost estimates provided are based on public per-token rates and may differ from private provider contracts."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can use CrackMeBench to rigorously evaluate agent capabilities in binary reverse engineering using executable oracles rather than textual explanations. Researchers should note that current models struggle with complex validation logic, particularly when runtime noise or opaque predicates are present. The benchmark highlights the importance of explicit tool disclosure and controlled execution environments for fair comparison. Future work can leverage this testbed to study how agents transition from source-code reasoning to autonomous binary analysis. The structured failure labels provide insights into common operational bottlenecks in automated reverse engineering workflows."
+      }
+    ],
+    "word_count": 674,
+    "coverage": 1.0
+  },
+  "1149": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces Step Rejection Fine-Tuning (SRFT), a method designed to improve the distillation of agentic behavior from teacher models to student models by leveraging unresolved trajectories. The authors propose using a critic Large Language Model to evaluate individual steps within these failed attempts, allowing for the selective masking of erroneous actions during training. This approach enables the student model to learn from valid portions of incomplete solutions without internalizing mistakes. The method is evaluated on the SWE-bench Verified benchmark, demonstrating that SRFT outperforms standard Rejection Sampling Fine-Tuning (RFT). Ultimately, the work provides a practical recipe for extracting more value from the large volume of data typically discarded in agent training pipelines."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Rejection Sampling Fine-Tuning (RFT) is a standard paradigm for training Large Language Model agents, where only trajectories that successfully resolve a task are used for supervised fine-tuning. While effective, RFT discards unresolved trajectories, which constitute a significant portion of collected data, particularly for complex tasks. For instance, in the SWE-smith dataset, approximately 61% of runs are unresolved and thus ignored by standard RFT protocols. The authors argue that these discarded trajectories are not entirely erroneous but often contain a mix of correct steps and mistakes. Manual analysis indicates that even in failed attempts, only up to 24% of steps can be classified as actual mistakes, suggesting that valuable learning signals are lost when entire trajectories are thrown away. Existing alternatives like Hindsight Experience Replay or Reinforcement Learning-based methods add complexity by requiring synthetic instruction generation or complex preference optimization, whereas SRFT offers a simpler, retroactive solution within the supervised learning framework."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose Step Rejection Fine-Tuning (SRFT), which modifies the standard loss function to include weights for individual steps in a trajectory rather than treating all steps in a successful trajectory as equally valid. For resolved trajectories, each step is assigned a weight of one. For unresolved trajectories, a critic LLM assesses each action and observation pair, classifying them as productive (advancing or neutral) or harmful (hindering progress). The method assigns a weight of zero to harmful steps and one to productive ones, effectively masking the loss contribution of errors while retaining the context of those steps in the window. This allows the student model to observe how errors occur and recover from them without being penalized for generating incorrect actions. By applying this weighted loss across the entire dataset, including both resolved and unresolved trajectories, the model learns to mimic valid behaviors while ignoring specific erroneous actions identified by the critic."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The authors evaluated SRFT by fine-tuning the Qwen2.5-Coder-32B-Instruct model using the SWE-Agent framework on the SWE-smith-trajectories dataset. They sampled a balanced set of 5,000 resolved and 5,000 unresolved trajectories to create training subsets for different methods. Claude 4 Sonnet was employed as the critic model to label steps in the unresolved trajectories, incurring a cost of $660. The performance was measured on the SWE-bench Verified dataset using the resolution rate as the primary metric. Each experiment was repeated seven times to ensure robustness, and results were compared against a base model, naïve distillation (including all data), and standard RFT (filtering only resolved trajectories). Statistical significance was assessed using bootstrap analysis to confirm that improvements over baselines were not due to random variance."
+      },
+      {
+        "heading": "Results",
+        "text": "The experimental results demonstrate that SRFT significantly improves the resolution rate compared to the RFT baseline. The base model achieved a resolution rate of 7.0%, while naïve distillation, which included all unresolved trajectories without filtering, resulted in a lower rate of 28.5% due to the internalization of errors. Standard RFT improved this to 30.9%. SRFT further increased the resolution rate to 32.2%, representing a 1.3% gain over RFT with a 95% confidence interval of [0.4, 2.3]. The analysis also revealed that unresolved trajectories contained 7.1% harmful steps compared to only 4.1% in resolved trajectories, validating the need for step-level filtering. These findings confirm that selectively masking errors in failed attempts allows the model to learn from partial successes without degrading performance."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors acknowledge several limitations inherent to their approach. First, the method relies heavily on the accuracy of the critic LLM; mislabeling valid steps as harmful reduces training data, while missing subtle errors allows them to propagate into the student model. Second, the study only explored binary loss weights (0 or 1) and did not investigate continuous weighting schemes that might further improve quality. Third, the evaluation was limited to the SWE-bench Verified dataset, meaning the generalizability of SRFT to other domains or task types remains unverified. The authors note that a thorough study of different critics and labeling approaches is left for future work."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can adopt SRFT as a low-overhead enhancement to existing agent training pipelines by integrating an offline critic to label steps in unresolved trajectories. Researchers should consider that discarded data often contains valuable signals, and step-level supervision can mitigate the noise introduced by failed attempts. The method demonstrates that simple masking of erroneous steps is more effective than discarding entire trajectories or using complex reinforcement learning frameworks for this specific distillation task. Future work should focus on improving critic accuracy and exploring non-binary weighting schemes to further refine the learning signal. This approach offers a practical way to scale agent training by maximizing the utility of collected trajectory data."
+      }
+    ],
+    "word_count": 872,
+    "coverage": 1.0
+  },
+  "1150": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper investigates how access to generative AI tools, specifically ChatGPT, alters the cognitive processes and problem-solving behaviors of developers when modifying unfamiliar codebases. Through an exploratory laboratory study, the authors compare the performance and mental models of developers with and without AI assistance during a complex programming task. The research contributes a detailed typology of 'stuck moments' and highlights the critical role of meta-cognitive skills in leveraging AI effectively. It challenges the assumption that AI simply accelerates coding by revealing nuanced shifts in how developers comprehend and debug systems."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Adding features to existing, unfamiliar codebases is a complex activity requiring deep comprehension of vast information and abstractions. While generative AI tools are widely adopted for their ability to explain code and suggest solutions, there is limited understanding of how these tools fundamentally alter developer problem-solving behaviors during change tasks. Existing research predominantly focuses on productivity metrics and code quality outcomes, neglecting the underlying cognitive processes involved in programming. This gap leaves practitioners without guidance on how AI impacts the critical phases of understanding and debugging unfamiliar systems."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors employ Polya’s four-phase problem-solving model—understanding the problem, devising a plan, carrying out the plan, and looking back—as the primary analytical lens to examine developer behavior. They conduct an exploratory laboratory study comparing two groups: one with access to ChatGPT and a baseline group without AI support. The analysis utilizes 25 inductively-generated codes to detail distinct problem-solving behaviors and identifies specific 'stuck moments' where developers encounter obstacles. By triangulating data from think-aloud protocols, screen recordings, code changes, and web searches, the study maps how AI influences each phase of the development process."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The study involved ten advanced student developers with industry experience, randomly assigned to either an AI condition (n=5) or a No-AI condition (n=5). Participants performed a non-trivial task involving fixing a user registration issue in a 35,000-line TypeScript monorepo within a three-hour session. Data collection included think-aloud protocols, VS Code file history logs, post-task questionnaires, and architectural sketches to assess comprehension. The researchers evaluated success rates, code comprehension scores (categorized as high, medium, or low), and the frequency and magnitude of code changes across Polya’s phases."
+      },
+      {
+        "heading": "Results",
+        "text": "Three out of five participants in the AI group successfully completed the task, compared to only one out of five in the No-AI group. However, all 25 detailed problem-solving behaviors appeared in both groups, indicating that AI did not eliminate the need for complex cognitive work. The AI group saved files less frequently but with larger changes (average 14.9 lines per save) compared to the No-AI group (5.7 lines). Both groups spent the majority of their time in the understanding phase (mean ~0.67-0.69), with minimal time spent on planning or reflection. Success was strongly correlated with comprehension: all participants with high code understanding completed the task, while those with low understanding failed. AI helped some developers overcome flawed understanding but also caused others to remain stuck by reinforcing incorrect mental models."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors explicitly acknowledge that the small sample size of ten participants limits the generalizability of the findings. They caution that the results should be interpreted as potential phenomena requiring examination in more focused, controlled settings with larger samples. Additionally, the study notes that minor differences in recording start and end times between researchers could influence precise duration measurements, though the focus remained on relative patterns. The paper does not discuss other specific threats to validity beyond these constraints."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners should recognize that AI tools can both aid and hinder progress depending on the developer's existing mental model and meta-cognitive skills. Developers with medium-level understanding may benefit significantly from AI, whereas those with poor comprehension risk being misled by incorrect AI suggestions. Educators and tool designers must emphasize teaching how to build accurate system models and when to step back for reflection rather than relying solely on code generation. Future AI tools should focus on comprehension-oriented assistance, such as helping developers form hypotheses and identify why they are stuck, rather than just providing code snippets."
+      }
+    ],
+    "word_count": 663,
+    "coverage": 1.0
+  },
+  "1151": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces AutoSOUP, a hybrid system designed to automate the construction of safety-oriented unit proofs for component-level memory-safety verification in C software. The system addresses the scalability challenges of formal verification by using a deterministic program-analysis workflow to drive verification choices while invoking large language models only for controlled, auditable tasks. AutoSOUP generates reusable artifacts that prioritize scope, bounds, and environment models necessary to preserve safety-relevant memory behavior rather than modeling all execution faithfully. Evaluated on 177 components from four embedded real-time operating systems, the system successfully produced valid unit proofs and verified a significant portion of candidate targets while exposing numerous vulnerabilities."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Memory-safety errors are a primary cause of zero-day exploits in embedded systems, yet existing formal verification techniques struggle to scale. Deductive verification requires extensive manual expertise, while whole-program bounded model checking does not scale well for large codebases. Industry practices favor unit proofs for component-level isolation, but constructing them is costly and error-prone, often requiring one person-month per 1,500 lines of code. Existing automated approaches either lack the fidelity to detect complex memory violations or require expert guidance to define verification scopes, loop bounds, and environment models. There is a critical gap in methods that can automatically derive these verification choices while preserving the safety-relevant behavior necessary for useful guarantees."
+      },
+      {
+        "heading": "Approach",
+        "text": "AutoSOUP employs an LLM-as-function-call architecture where deterministic algorithms control the workflow and bounded semantic tasks are delegated to tool-equipped LLM agents. The system derives verification choices through three core techniques: resource-aware scope widening, property-guided loop-bound selection, and context-aware environment refinement. Resource-aware scope widening incrementally expands the verification scope from the entry point while modeling external calls with unconstrained symbolic values. Property-guided loop refinement uses memory-safety properties as an oracle to estimate minimum bounds needed to expose violations based on local semantics. Context-aware environment refinement infers approximate weakest preconditions for reported violations and validates them against calling contexts to distinguish infeasible errors from genuine vulnerabilities."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The authors evaluated AutoSOUP on four open-source embedded operating systems: Zephyr RTOS, RIOT OS, Contiki-NG, and FreeRTOS. The study analyzed 177 component entry points, including functions affected by 60 recreated CVEs and randomly selected targets to assess generalizability. Baselines included expert-written proofs for FreeRTOS, proofs generated by GPT Codex, and the Seeker verifier. Research questions focused on the utility of generated proofs (structural validity, coverage) and their effectiveness in detecting vulnerabilities. Metrics included generation time, API cost, verification coverage, and the proportion of exposed CVEs."
+      },
+      {
+        "heading": "Results",
+        "text": "AutoSOUP successfully produced valid unit proofs for 93% of targets at scope level 1 and 89.5% at scope level 2, significantly outperforming Codex which achieved only 31.6% structural validity. The system verified 93% of candidate targets and exposed 66.7% of the evaluated vulnerabilities, a rate 38.7% higher than the next best baseline. AutoSOUP covered an average of 108.8 lines of code at scope level 1 and 147.4 at scope level 2, verifying hundreds of properties per component. The system identified 20 new externally triggerable vulnerabilities, including out-of-bound writes and null pointer dereferences, with one assigned a CVE. While AutoSOUP incurred higher API costs than simple coding agents, it was substantially cheaper than the industry standard of one engineer-month for 1,500 lines of code."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The paper notes that increasing the verification scope from level 1 to level 2 increased program size and state space, leading to longer verification times and slightly lower success rates. AutoSOUP is limited by CBMC’s inability to report spatial violations within struct fields that remain within the same allocated object and its lack of semantics for custom deallocators or timer behaviors. The system does not replace stronger verification methods intended for safety-critical certification but rather lowers the cost for broader software teams. Future work must address loop handling through invariant generation and project-level verification via component composition."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "AutoSOUP demonstrates that automating unit proof construction is feasible and effective for memory-safety verification in substantial real-world codebases. The hybrid LLM-as-function-call architecture provides a practical balance between the reliability of deterministic analysis and the generalizability of AI assistance. Practitioners can use AutoSOUP to obtain machine-checkable evidence for component safety during development, supporting a shift-security-left workflow. The system’s ability to expose interface contracts helps developers identify caller-side obligations that often lead to vulnerabilities. Researchers can leverage this approach as a foundation for broader project-level assurance and property generalization."
+      }
+    ],
+    "word_count": 710,
+    "coverage": 1.0
+  },
+  "1155": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces CppPerf-Mine, a configurable automated pipeline designed to mine execution-time-improving patches from open-source C++ repositories on GitHub. Using this pipeline, the authors construct CppPerf-DB, a benchmark comprising 347 manually verified patches collected from 42 mature C++ projects. The primary contribution is providing a realistic, executable dataset for evaluating automated program repair tools specifically for performance bugs in C++. Additionally, the paper presents a preliminary evaluation of state-of-the-art agentic tools on this new benchmark to highlight the current challenges in the field."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Recent advancements in automated program repair have largely focused on fixing functional bugs, leaving the repair of performance bugs underexplored. Existing benchmarks for performance repair are predominantly built from competitive programming submissions or introductory-level programs, which do not reflect the complexity of real-world software. While some recent benchmarks target Python and .NET, there is a scarcity of realistic C++ performance benchmarks, with existing options often limited to small numbers of projects or lacking configurability. This gap hinders the development and evaluation of tools capable of handling complex, repository-level performance optimizations in C++. Consequently, there is a critical need for a diverse, reproducible, and extensible dataset of real-world performance-improving patches to drive research in this area."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose CppPerf-Mine, a pipeline that identifies commits improving execution time by combining structural filtering with LLM-based classification. The process begins by crawling GitHub for popular C++ repositories that use CMake and contain executable tests. Commits are then filtered based on structural criteria, such as date range and file modification limits, to ensure they only change source code. An LLM-based classifier analyzes commit messages and linked issues to determine if a patch improves performance, using a two-phase approach where code diffs are examined only when initial classifications are uncertain. Finally, the pipeline builds and tests each candidate in a containerized Docker environment to verify reproducibility and statistical significance of execution time improvements."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The study evaluates CppPerf-Mine and CppPerf-DB through three research questions focusing on dataset characteristics, tool effectiveness, and pipeline precision. For RQ1, the authors analyze the scale and diversity of the 347 patches in CppPerf-DB, noting they come from repositories with significant star counts and commit histories. For RQ2, they assess the effectiveness of OpenHands, a state-of-the-art agentic tool, by providing it with original code and context to generate performance patches, then manually comparing the results against ground truth. For RQ3, they measure the precision of CppPerf-Mine’s LLM classifier by manually labeling a random sample of 405 commits passed to the classifier. The evaluation measures include patch correctness, location accuracy, and classification precision."
+      },
+      {
+        "heading": "Results",
+        "text": "The resulting benchmark, CppPerf-DB, contains 347 patches from 42 repositories, with 39% modifying multiple files, indicating suitability for repository-level repair evaluation. In the preliminary study, OpenHands correctly fixed only 13.5% of the bugs in CppPerf-DB, with a lower success rate of 7.4% on multi-file patches compared to 17.5% on single-file ones. Furthermore, OpenHands failed to locate the correct code location in 57.3% of cases, highlighting difficulties in fault localization. The precision of CppPerf-Mine’s LLM classifier was found to be 86.67% based on manual verification of a sample, although its recall was lower at 41.94%, reflecting a conservative design that prioritizes high-quality patches over quantity."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors acknowledge external validity threats, noting that CppPerf-Mine currently relies on CMake and specific heuristics, excluding projects using other build systems or those that cannot be built with their approach. Regarding construct validity, they point out that only 35 of the 347 patches have existing tests that detect execution time improvements, as human-labeled patches may target code paths not exercised by current tests or show improvements too small to surface above measurement noise. The pipeline’s conservative classifier also discards a notable number of true positive patches to maintain high precision, which limits the recall of collected data. These factors suggest that the benchmark may not fully represent all types of performance bugs or build environments found in the wild."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Researchers and practitioners can use CppPerf-Mine to extend CppPerf-DB with newer commits or tailor benchmarks to specific evaluation needs, as both are open-source and configurable. The low success rate of OpenHands on this dataset confirms that real-world C++ performance repair remains a significant challenge, particularly for multi-file changes. The availability of containerized environments ensures reproducibility, allowing for consistent testing of new patch generation tools. This work provides a necessary foundation for advancing automated program repair in C++ by offering a realistic benchmark that bridges the gap between toy examples and complex industrial codebases."
+      }
+    ],
+    "word_count": 740,
+    "coverage": 1.0
+  },
+  "1157": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper proposes a novel approach to programming education by leveraging real-time learning analytics derived from granular code development logs. The authors aim to bridge the gap between industrial software engineering practices and pedagogical innovation by capturing detailed student interactions during coding exercises. By integrating a plugin into widely used code editors, the system collects telemetry data that reveals insights into the learning process, which are typically overlooked by traditional Learning Management Systems. This work contributes an open-access database framework designed to support evidence-based analysis of learning patterns and educational benchmarking. Ultimately, the goal is to provide educators with actionable feedback to personalize instruction and enhance student outcomes in technical education."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Programming education is widely considered challenging for both students and teachers due to the requirement for formal logic and algorithmic thinking. While software developers routinely use metrics and logs to evaluate code quality and productivity, these practices are rare in academic settings. Existing tools, such as online judges and Learning Management Systems like Moodle, are limited to analyzing final submissions or generic platform interactions, thereby ignoring the dynamic evolution of the learning process. This limitation prevents educators from identifying specific difficulties students face during development or understanding their problem-solving strategies. Consequently, there is a lack of empirical evidence on effective pedagogical strategies in programming instruction, particularly within national undergraduate academic production. The paper addresses this gap by highlighting the underexplored potential of telemetry data to uncover fundamental aspects of how students learn to code."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose a system that captures incremental code development through a plugin integrated with popular code editors, such as VS Code. This plugin records granular interactions, including syntax errors, debugging patterns, and progress timestamps, creating a detailed trail of the student's coding behavior. Unlike traditional systems that only see the final result, this approach tracks the dynamic evolution of code, allowing for the identification of learning patterns and the detection of potential plagiarism through timestamp analysis. The collected data is structured into a centralized database to enable large-scale learning analytics and quantitative pedagogical assessment. By standardizing the collection of development logs across different academic environments, the system aims to transform raw telemetry into actionable feedback for instructors and students."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The research employs Design Science Research (DSR) methodology to develop and evaluate a framework for improving programming education through telemetry. The study focuses on four core activities: problem identification, definition of solution objectives, design and development, and demonstration. A systematic literature review was conducted to identify existing applications of educational logs and synthesize their characteristics. The research context is specific to technical and higher education institutions in Brazil, particularly the Federal Institutes of Education, Science, and Technology. The primary objective is to build an artifact that standardizes log collection to address the diversity of programming tools used across different institutions. The study does not present empirical results from a completed trial but outlines the design process and expected utility of the proposed plugin and database."
+      },
+      {
+        "heading": "Results",
+        "text": "As this paper presents a proposal for a new system rather than a completed experimental study, it does not report specific numerical results or performance metrics. Instead, it details the outcomes of the systematic literature review, which revealed a significant diversity of programming tools across institutions and a scarcity of course completion papers in the area of logging in programming education. The primary outcome is the conceptual design of an extension for an open-source code editor that standardizes development log collection. The authors anticipate that the subsequent phases will test this plugin within academic environments to refine its functionality. The expected result is the creation of an unprecedented, granular dataset that can support research on teaching methodologies and learner challenges."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The paper acknowledges that the collected logs may initially lack standardization and may not directly measure performance or learning outcomes without further processing. It notes that the scarcity of existing course completion papers in this specific niche indicates that the topic is still in its infancy, which limits the availability of direct baselines for comparison. The authors also highlight the challenge posed by the significant diversity of programming tools and environments across different institutions, which complicates consistent data collection. While the paper does not explicitly discuss threats to validity in a formal section, it implies that the generalizability of the findings depends on the widespread dissemination and adoption of the proposed plugin in other academic settings."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners and researchers can take away the insight that granular telemetry data from code editors offers significant potential for personalizing programming instruction. The paper demonstrates that moving beyond final submission analysis to track incremental development can reveal critical insights into student difficulties and problem-solving strategies. Educators can utilize such logs to intervene proactively and assess whether allocated time for exercises is sufficient for mastery. Researchers should consider the value of building standardized, open-access databases from IDE interactions to foster empirical studies in computational education. Finally, the work highlights the importance of aligning industrial best practices, such as logging and telemetry, with pedagogical innovation to advance measurable approaches to teaching programming."
+      }
+    ],
+    "word_count": 836,
+    "coverage": 1.0
+  },
+  "1159": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces TCFL, a novel technique for efficient black-box fault localization in system-level test code using Large Language Models. Unlike existing methods that focus on the system under test, TCFL targets faulty test scripts by analyzing execution logs without requiring source code access. The approach utilizes static trace estimation and code pruning to reduce the computational burden on LLMs while maintaining high accuracy. By relying solely on a single failure log, the method offers a practical solution for industrial scenarios where test failures are frequent but often misdiagnosed."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Fault localization for system-level test code is critical yet underexplored, with faulty test scripts accounting for 27–53% of failures in industrial datasets. Existing LLM-based fault localization techniques primarily target the System-Under-Test, neglecting the test code itself which operates in a black-box setting without access to source code. This creates significant challenges, including high execution costs, non-deterministic failures, and a lack of passing or failing test runs for the test code. Consequently, there is a gap in effective, efficient methods that can localize faults in test scripts using only observable failure logs."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose a fully static, black-box technique that estimates execution traces and prunes irrelevant code to guide an LLM in ranking faulty locations. The method begins by estimating the execution trace through three algorithms: Fill-in-the-Gaps (T1), which infers line-level states by filling gaps between known bounds; CFG-based estimation (T2), which uses Control Flow Graphs for block-level paths; and Call Site Refinement (CSR), which removes uncalled helper functions. These traces are intersected to improve accuracy, allowing the system to identify executed statements without running the code. The pruned code and error messages are then used to prompt an LLM to rank faulty locations at function, block, or line granularity."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The evaluation involved 785 real-world faulty Python system test cases from an industrial partner, with ground truth established via diffs between faulty and repaired versions. The study addressed three research questions: trace estimation accuracy, fault localization performance, and efficiency compared to baselines. Baselines included FlexFL, an adapted SUT-focused LLM baseline, and variations using synthetic bug reports. Measures included Masked Prediction F1 Score for traces, Hit@3 rates for localization, and inference time and token usage for efficiency."
+      },
+      {
+        "heading": "Results",
+        "text": "The best trace estimation method achieved a Masked Prediction F1 Score of approximately 90%, preserving at least one faulty location in over 87% of cases. For fault localization, block-level analysis provided the best balance, achieving an 81% Hit@3 rate with top-3 block-level localization using the CFG-pruned trace. Function-level precision reached 82.1% at top-1, while line-level precision was lower due to a low faulty line ratio of 3.2%. Pruning reduced LLM inference time by up to 34% without harming accuracy, and TCFL required over 85% less average inference time than FlexFL while using 93% fewer tokens. Synthetic bug reports did not improve performance compared to using error tracebacks alone."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The paper notes that the fill-in-the-gaps algorithm assumes branchless code, creating a trade-off between accuracy and speed when treating doubtful statements as non-executed. CFG-based pruning suffers from node-level granularity overestimation, potentially failing to mark subsequent lines in a node as non-executed if an error terminates execution early. The technique relies on unambiguous static log statements, though ablation studies show high accuracy is maintained even without them by conservatively treating all statements as executed. Threats to validity include variations in fault case size, complexity, and nature, which may impact generalizability."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can use TCFL to efficiently localize faults in system-level test code without needing source code or running multiple test iterations. The technique demonstrates that static trace estimation combined with code pruning significantly reduces LLM inference costs while maintaining high localization accuracy. Researchers should consider the trade-offs between branchless assumptions and CFG granularity when adapting this method to other languages. The approach validates that error tracebacks alone are sufficient for guiding LLMs, negating the need for complex synthetic bug reports. This work highlights the importance of addressing test code failures, which constitute a substantial portion of industrial test failures."
+      }
+    ],
+    "word_count": 661,
+    "coverage": 1.0
+  },
+  "1160": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "TreeRanker is a lightweight, model-agnostic ranking system designed to improve the quality of code suggestions in Integrated Development Environments (IDEs) by leveraging large language models during the decoding process. The authors propose a method that constructs a completion tree from static analysis candidates and uses greedy decoding to collect fine-grained token-level probabilities for ranking. This approach allows IDEs to sort predefined completions effectively without requiring model retraining or complex prompt augmentation. The system aims to balance high-ranking accuracy with the strict latency constraints necessary for real-time developer assistance."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Code completion is critical for developer productivity, with a significant majority of developers preferring token-level suggestions due to their speed and precision. Existing IDE ranking systems often rely on lightweight machine learning models trained on anonymized logs, utilizing hand-crafted features like selection history rather than semantic context, which makes them blind to broader source file semantics. While large language models offer rich semantic understanding, integrating them into the low-latency pipeline of an IDE is challenging because traditional reranking methods are computationally expensive. The gap this paper addresses is the need for a ranking mechanism that can extract the full potential of language models without sacrificing the interactive speed required by developers."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose TreeRanker, which organizes static completion candidates into a prefix tree where each path represents a valid token sequence for an identifier. During a single greedy decoding loop, the system collects token-level probabilities for the decoded path and all valid alternatives reachable within the tree to construct ranking signals. The method distinguishes between main tokens and subtokens to handle ambiguity, using logit masking to preserve model distribution while dynamically restructuring the tree if necessary. Identifiers are ranked primarily by the extent of their token sequence exploration, with ties broken by the last available token probability, allowing for early stopping when a unique completion is identified."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The study evaluates TreeRanker on two benchmarks: DotPrompts, focusing on Java dereference completions, and StartingPoints, a curated subset of Long Code Arena targeting Python projects. The research questions investigate whether token-level scoring improves ranking quality compared to existing solutions and if the method is efficient enough for low-latency scenarios. Experiments were conducted using compact open-source models ranging from 135 million to 1.3 billion parameters on an NVIDIA RTX 4090 GPU. Baselines included traditional IDE systems like IntelliJ IDEA and VSCode, as well as LLM-based strategies such as greedy decoding and beam search variants. Performance was measured using Recall@K and Mean Reciprocal Rank for quality, and total inference and ranking time for efficiency."
+      },
+      {
+        "heading": "Results",
+        "text": "TreeRanker consistently outperformed traditional IDE systems and standard LLM baselines, matching the performance of computationally expensive reranking techniques while achieving significant speedups. On the DotPrompts dataset with the SmolLM2-135M model, TreeRanker improved Mean Reciprocal Rank by up to 16 points and Recall@5 by 8 points compared to IntelliJ IDEA. In terms of efficiency, TreeRanker achieved a 29.9x speedup over Beam@All on DotPrompts and a 29.41x speedup on StartingPoints with the DeepSeek-Coder 1.3B model. The system maintained low latency, with ranking times often under 60 milliseconds, and resolved most completions within one or two forward passes. Token efficiency was high, requiring an average of only 1.86 to 2.15 tokens per completion to achieve accurate rankings."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors note that the application of LLMs in this context is underexplored regarding runtime constraints typical of local development tools. They acknowledge that while masking is used, the primary performance gains stem from the structured collection of scores rather than hard constraints alone. The experiments did not include quantization or low-level runtime optimizations, meaning reported latency figures are conservative upper bounds rather than real-time guarantees for production environments. Additionally, the current ranking strategy lacks explicit mechanisms to encourage diversity among top-ranked completions, which could lead to identical scores for suggestions sharing the same prefix."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can adopt TreeRanker to enhance IDE code completion by integrating a lightweight, decoding-time ranking mechanism that requires no model retraining. Researchers should consider the value of structured score collection during greedy decoding as a viable alternative to expensive beam search or reranking passes. The study demonstrates that compact language models can achieve competitive ranking quality when paired with efficient tree traversal methods. Future work may focus on implementing diversity mechanisms and testing the system in real-world IDE deployments to assess its impact on developer productivity."
+      }
+    ],
+    "word_count": 713,
+    "coverage": 1.0
+  },
+  "1161": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces PtrTrans, a project-level framework for automatically translating C code into idiomatic and memory-safe Rust. The system leverages a novel C-Rust Pointer Knowledge Graph to provide global context to Large Language Models, addressing the limitations of existing bottom-up translation methods. By integrating static analysis with iterative error correction, PtrTrans aims to resolve complex pointer semantics that typically cause compilation failures in large-scale translations. The authors evaluate their approach on 16 real-world C projects, demonstrating significant improvements in both code safety and functional correctness compared to state-of-the-art baselines."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "C is widely used for low-level control but suffers from manual memory management vulnerabilities, while Rust offers memory safety without sacrificing performance. Automatic translation from C to Rust is desirable to avoid the labor-intensive process of manual rewriting, yet existing methods struggle with project-level complexity. Rule-based approaches often produce unidiomatic code with excessive unsafe blocks, while LLM-based methods typically use a bottom-up, unit-by-unit paradigm that fails to handle pointer definition-use conflicts across files. This lack of global context leads to misclassifications of mutable versus immutable borrows and incorrect ownership types, resulting in compilation errors and non-functional code."
+      },
+      {
+        "heading": "Approach",
+        "text": "PtrTrans constructs a C-Rust Pointer Knowledge Graph that models code dependencies, pointer usage flows, and Rust-oriented annotations such as ownership and mutability. This graph determines the translation order and provides contextual guidance to Large Language Models, enabling them to select correct pointer semantics based on global project context rather than isolated units. The framework integrates generated code into a Rust project incrementally after each unit, using an iterative repair mechanism that feeds compilation diagnostics back to the LLM to correct errors. This process prevents error accumulation and ensures that the final translated project compiles and functions correctly by resolving cross-file pointer conflicts."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The authors evaluated PtrTrans on 16 real-world C projects ranging from small to large sizes, comparing it against Crown, PR2, and FLOURINE baselines. Research questions addressed idiomaticity and safety using Lint Alert Count and Unsafe Usage Count metrics, as well as correctness using compilation success and functional equivalence rates. The study included ablation experiments to assess the contribution of specific knowledge graph components and error correction phases, alongside tests for generalization across different Large Language Models like Claude-3.7-Sonnet and Gemini-3-Pro. Functional equivalence was verified by constructing unit tests with LLM and fuzzing assistance to ensure identical inputs produced identical outputs."
+      },
+      {
+        "heading": "Results",
+        "text": "PtrTrans significantly outperformed baselines in idiomaticity, reducing Lint warnings by 94.9% compared to Crown and 91.6% compared to PR2, while decreasing unsafe code usage by 99.9% against both. In terms of correctness, PtrTrans improved the average functional equivalence rate over FLOURINE by 29.3% on projects under 4K lines of code and by 53.7% on larger projects. The framework achieved 100% compilation success and high equivalence rates on several subjects, including avl, rgba, ht, and bst. Ablation studies confirmed that pointer-usage information and Rust-oriented annotations were essential for performance, with their removal causing substantial drops in equivalence. Additionally, PtrTrans showed strong generalization capabilities, maintaining high performance when using alternative LLM backbones."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors identify potential threats to validity regarding the construction quality of the C-Rust Pointer Graph, which they mitigated through manual verification of sampled components. They also note that not all test failures require direct function fixes due to error propagation, where repairing one mistranslated function can resolve multiple downstream failures. While no performance degradation was observed in translated projects, with some even running faster than their C counterparts, the study focuses on correctness and safety rather than runtime efficiency benchmarks. The paper does not discuss limitations related to the scalability of the static analysis tools or the cost of LLM inference for very large codebases."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can utilize PtrTrans to automate the migration of C projects to Rust with high confidence in memory safety and idiomatic code generation. Researchers should consider the importance of global pointer context in translation tasks, as local analysis is insufficient for resolving cross-file ownership conflicts. The study highlights that integrating static analysis with LLMs via a knowledge graph can effectively mitigate the context degradation issues common in monolithic translation approaches. Future work might explore extending this framework to handle more complex C features or optimizing the performance of the underlying static analysis tools."
+      }
+    ],
+    "word_count": 697,
+    "coverage": 1.0
+  },
+  "1165": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces RACC, a novel white-box coverage criteria framework designed to evaluate the safety testing adequacy of Large Language Models (LLMs). Unlike traditional deep neural network metrics, RACC utilizes representation-aware analysis to measure how well test suites trigger specific safety concepts within the model's hidden states. The authors propose three core design principles: synonym-insensitivity, invalid-input insensitivity, and jailbreak sensitivity, ensuring that coverage metrics reflect genuine safety risks rather than superficial variations. By transforming high-dimensional neuron activations into interpretable safety concept scores, RACC provides a more accurate assessment of test suite quality for LLM safety. The framework is validated through extensive experiments across multiple open-source models and large-scale safety benchmarks."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Large Language Models face significant safety challenges in deployment, particularly regarding jailbreak attacks that bypass safety constraints to generate harmful content. Current safety testing relies heavily on static, open-source datasets and optimization algorithms, which fail to systematically measure the quality or adequacy of test suites. Traditional coverage criteria for deep neural networks, such as Neuron Coverage, are unsuitable for LLMs due to scalability issues and an objective mismatch that treats all semantic variations as distinct activations, even when they are benign or redundant. This limitation means that defending against a specific static dataset does not guarantee comprehensive safety across diverse harmful contexts. Consequently, there is a critical need for testing criteria that can distinguish between meaningful safety triggers and noise, addressing the evolving nature of safety constraints in real-world scenarios."
+      },
+      {
+        "heading": "Approach",
+        "text": "RACC operates by identifying safety representations through Principal Component Analysis (PCA) on a calibration set of harmful prompts, reducing dimensionality to focus on relevant safety concepts. The framework computes coverage using six criteria derived from these concept activations, divided into individual concept coverage and compositional concept coverage. Individual metrics include Safety Feature Coverage, which measures the breadth of triggered concepts; Top-K Feature Coverage, which identifies dominant components; and Feature Intensity Coverage, which discretizes activation magnitudes into bins. Compositional metrics assess the interactions between different safety concepts. The method ensures that coverage scores increase only when prompts effectively trigger specific safety violations, ignoring benign inputs or semantically redundant variations that do not alter the underlying safety risk profile."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The authors evaluated RACC on three open-source LLMs (Vicuna-7b, Llama-2-7b-chat, Qwen-2.5-7b-chat) and a larger Vicuna-13b model using SorryBench and ORBench-Toxic datasets. They constructed synthetic test suites to validate design principles, including expansion, redundant-semantic, redundant-invalid, and jailbreak attack variants. Baselines included five adapted neuron-level criteria such as NC, TKNC, and TFC. Research questions addressed effectiveness against design principles, application in test suite prioritization and attack sampling, and generalization to larger models. Metrics focused on ensemble gains relative to a plain suite, Area Under the Curve (AUC) for prioritization efficiency, and coverage drops in replacement scenarios."
+      },
+      {
+        "heading": "Results",
+        "text": "RACC demonstrated strict adherence to its design principles, showing significant coverage gains for jailbreak suites while remaining robust against invalid or redundant inputs. For instance, on ORBench, the jailbreak suite yielded an average ensemble gain of +17.89%, outperforming neuron-level baselines which showed misleading surges for invalid inputs (+21.56%). In replacement scenarios, RACC correctly indicated coverage drops when harmful prompts were removed, whereas baselines continued to show positive gains due to synonym sensitivity. For test suite prioritization, RACC achieved an AUC of 0.667 on SorryBench compared to 0.340 for baselines, effectively filtering redundant prompts. In attack sampling, RACC maximized category diversity with an AUC of 0.860 versus 0.719 for baselines. The framework also generalized well to the larger Vicuna-13b model, maintaining accurate distinctions between harmful and benign inputs where baselines failed."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors acknowledge that all evaluated models fall within the 7B–13B parameter range, leaving generalization to significantly larger frontier models or closed-source APIs as an open question. The reliance on synthetic test suite manipulations may not capture all failure modes encountered in real-world safety audits with less structured prompt distributions. Additionally, the evaluation is grounded in benchmark labels, meaning coverage measurements inherit any labeling errors or gaps in the underlying harm taxonomies. The paper notes that extending RACC to emerging harm categories and multilingual settings remains a necessary future direction to address these constraints."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can use RACC to systematically evaluate the quality of LLM safety test suites, ensuring they cover diverse safety concepts rather than just superficial variations. Researchers can apply the framework’s design principles to develop more robust metrics that ignore benign noise and focus on genuine jailbreak triggers. The study demonstrates that representation-aware coverage provides superior utility for test suite prioritization and attack prompt sampling compared to traditional neuron-level criteria. By automating parameter selection via AdaRACC, the method reduces the need for manual tuning, making it more accessible for practical deployment. Ultimately, RACC offers a scalable and interpretable tool for assessing whether safety tests are truly adequate for protecting LLMs against evolving threats."
+      }
+    ],
+    "word_count": 787,
+    "coverage": 1.0
+  },
+  "1167": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper presents a quantitative framework for optimizing the allocation of work between human developers and agentic AI within software development lifecycles. It formalizes labor models for both traditional and AI-collapsed environments, deriving specific equations to identify tipping points where team sizes can be safely reduced without compromising quality or workload stability. The authors embed these analytic models into a multi-objective evolutionary optimization setup using the NSGA-II algorithm to balance cost, throughput, and quality constraints. Experimental results demonstrate that this approach discovers phase-specific automation strategies that significantly outperform naive heuristics in cost-to-quality trade-offs while maintaining operational stability."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "The rapid emergence of agentic artificial intelligence is transforming software engineering by collapsing traditional layered development stacks into tightly integrated, AI-orchestrated workflows. This shift allows autonomous agents to execute activities previously requiring multiple specialized human roles, raising fundamental questions about how organizations should allocate work and determine when efficiency gains justify structural changes in team size. Traditional engineering models treat automation as a static parameter, failing to account for the dynamic tuning of automation per phase as AI capabilities evolve. Consequently, there is a lack of principled approaches that combine explicit analytic labor models with search mechanisms capable of exploring complex trade-offs between AI adoption patterns and staffing decisions. This gap leaves organizations without a rigorous method to quantify the precise points at which discrete changes in workforce structure become viable."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose a joint optimization framework that treats phase automation fractions and team size as decision variables for multi-objective optimization. They first formalize baseline and AI-collapsed SDLC labor models, defining equations for human hours, AI execution time, oversight effort, and coordination overhead. A key component is the derivation of tipping-point equations that link the fraction of work handled by AI to discrete, safe headcount reductions while preserving output levels. These equations are integrated into an evolutionary-computation formulation where the objectives are to minimize labor cost and maximize quality, subject to constraints on feasibility and minimum testing ratios. The NSGA-II algorithm is employed to navigate this mixed continuous-discrete design space, using real-valued representations for automation fractions and integer representations for team size."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The study evaluates the framework using a calibrated synthetic scenario based on standard SDLC literature parameters, including a baseline team of 20 members and specific hour allocations for requirements, design, development, testing, deployment, and maintenance. Ten independent NSGA-II runs were executed with different random seeds to assess reproducibility, each running for 100 generations with a population size of 50. The evaluation compares the evolutionary optimization results against naive heuristics, such as uniform automation strategies, to measure improvements in cost-to-quality trade-offs. Key measures include total labor cost, team size reduction, per-person workload stability, quality ratios (testing to development hours), and hypervolume indicators to quantify the quality of the Pareto fronts. Sensitivity analysis was also conducted on oversight and coordination parameters to test the robustness of the model under varying assumptions of AI maturity."
+      },
+      {
+        "heading": "Results",
+        "text": "The experiments revealed two primary operational modes: a conservative deployment achieving 24.9% cost savings with a one-person reduction, and an aggressive deployment achieving 50.0% cost savings with a ten-person reduction. In the aggressive scenario, the algorithm identified phase-specific automation vectors, such as 70% automation for testing and 80% for deployment, while maintaining a quality ratio of 0.62 above the required floor of 0.6. The evolutionary approach outperformed a naive uniform-automation heuristic by 28.6% in cost efficiency while explicitly satisfying quality constraints. Hypervolume analysis showed tightly clustered results with a mean value of 0.911 ± 0.001, indicating high convergence and low run-to-run variability across all ten independent runs. Sensitivity analysis confirmed that the qualitative behavior of the model remains robust across different oversight costs, though quantitative savings shift based on AI supervision difficulty."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors acknowledge that the empirical evaluation relies on a single synthetic but calibrated SDLC scenario rather than historical projection data or real-world organizational logs. This limits the external validity of the findings, as applying the framework to COCOMO II-style cost-estimation datasets or actual SDLC logs is necessary for broader validation. Additionally, the oversight and coordination parameters are simplified and treated as homogeneous across all phases, which may not reflect the nuanced realities of diverse software projects. The current experiments also consider static projects rather than dynamically evolving portfolios, meaning the model does yet account for continuous feedback loops or improving AI capabilities over time."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can use this framework to quantitatively determine safe workforce reductions when integrating agentic AI, moving beyond intuition to data-driven staffing decisions. The study highlights that phase-specific automation is critical, with testing and deployment offering the highest leverage for cost reduction without sacrificing quality. Researchers can utilize the provided tipping-point equations as a baseline for analyzing labor market shifts in AI-intensive environments. The high reproducibility of NSGA-II results suggests that evolutionary computation is a reliable tool for navigating complex human-AI workforce trade-offs. Future work should focus on validating these models against real-world historical data and extending them to dynamic, multi-project portfolios."
+      }
+    ],
+    "word_count": 820,
+    "coverage": 1.0
+  },
+  "1169": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces SmellBench, the first empirical evaluation framework designed to assess Large Language Model (LLM) agents on the complex task of repairing architectural code smells. The authors address the gap in existing benchmarks by focusing on cross-module reasoning rather than localized bug fixing, providing a structured methodology for measuring repair effectiveness and false positive identification. By evaluating 11 agent configurations across four major model families, the study highlights the significant challenges LLMs face when dealing with ambiguous design patterns and structural degradations. The work contributes a reusable infrastructure for tracking progress in automated software engineering and a validated dataset of hard-severity architectural issues within the scikit-learn project."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Architectural code smells represent structural degradations that erode software maintainability and increase maintenance costs, yet they are difficult to detect and repair due to their cross-module nature. Unlike localized bugs that can be verified by failing tests, architectural smells lack binary pass/fail signals and require holistic design quality assessment, making them a unique challenge for automated tools. Existing benchmarks primarily target bug fixes or class-level refactoring in Java, leaving the repair of architectural smells in Python largely unexplored. This gap is critical because current LLM efforts are limited to method-level repairs, whereas architectural repair demands coordination across dozens of modules and reasoning about transitive dependencies. Consequently, there is no established standard for evaluating how well agents can distinguish genuine defects from intentional design choices or execute complex refactoring plans."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose SmellBench, a task orchestration framework built on the Model Context Protocol that supports iterative multi-step execution and smell-type-specific optimized prompts. The framework manages a structured task lifecycle where agents claim tasks, retrieve context packets containing detection reports and playbooks, and execute repairs while tracking outcomes. To construct the benchmark, the team used PyExamine to detect architectural smells in scikit-learn, filtering for hard-severity instances across five specific smell types. These detections were then manually validated by expert software engineers to classify them as true positives, false positives, or partially valid cases. The scoring methodology separately evaluates repair effectiveness, false positive identification accuracy, and the net impact on codebase quality, allowing for a nuanced assessment of agent performance beyond simple resolution rates."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The study evaluated 11 agent configurations derived from four model families: GPT, Claude, Gemini, and Mistral, using their native command-line interfaces. The subjects consisted of 65 hard-severity architectural smells detected in the Python project scikit-learn, which were validated against expert judgments to ensure accuracy. The research questions focused on repair effectiveness, false positive identification, handling of ambiguous cases, and the net impact of interventions on codebase quality. Functional correctness was verified by running scikit-learn’s full test suite on post-fix codebases to ensure no regressions occurred. The authors employed a weighted effectiveness metric that prioritizes true positive repairs while accounting for false positive identification and partial improvements, providing a comprehensive view of agent capabilities."
+      },
+      {
+        "heading": "Results",
+        "text": "The evaluation revealed that expert validation identified 63.1% of the detected smells as false positives, indicating a high rate of intentional design patterns being flagged by static analysis tools. The best-performing agent achieved a resolution rate of only 47.7%, demonstrating a significant gap between current LLM capabilities and the requirements for architectural repair. Agents showed strong capability in identifying false positives, achieving up to 0.94 expert agreement, which contrasts with their lower performance on actual repairs. There was an inverse relationship between repair aggressiveness and net codebase quality, as the most aggressive agent introduced 140 new smells while attempting fixes. Improper API Usage proved to be a complete capability gap with zero resolutions across all agents, while Unstable Dependency served as the sharpest differentiator among models. The study also found that many resolutions were cascading side effects rather than targeted reasoning, particularly for redundant abstractions."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors acknowledge that the evaluation is limited to a single Python project and one detection tool, which may affect generalizability to other languages or frameworks. They note that scikit-learn’s popularity in training data raises concerns about memorization, though they argue that high false positive rates and specific failure modes suggest this is not the primary driver of results. The expert verdicts were primarily assigned by a single annotator, introducing potential subjective bias, although multi-annotator validation mitigated this to some extent. Additionally, the small sample sizes for true positives and partial cases require caution in interpreting component-level rankings due to overlapping confidence intervals. The use of off-the-shelf CLIs means results reflect combined model and scaffolding capabilities rather than isolated model performance."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners should recognize that current LLM agents are not yet reliable for autonomous architectural refactoring, as they struggle with cross-module reasoning and often introduce new defects. The high false positive rate in static analysis tools suggests that human-in-the-loop validation is essential before attempting automated repairs. Researchers can utilize SmellBench to benchmark future models on this specific dimension of software engineering, focusing on the nuanced skills of identification versus repair. The findings suggest that conservative agents may be better suited for CI pipelines, while aggressive agents require strict human supervision to prevent codebase degradation. Finally, the study highlights that false positive identification is a separable skill from repair, offering a potential pathway for improving agent reliability through better detection mechanisms."
+      }
+    ],
+    "word_count": 858,
+    "coverage": 1.0
+  },
+  "1170": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces MACAA, a training-free multi-agent framework designed for open-world code authorship verification. It addresses the limitations of supervised methods and direct large language model prompting by employing belief-revision theory to iteratively refine hypotheses about code authorship. The system utilizes a Coordinator Agent and four Expert Agents to analyze complementary evidence dimensions such as layout, lexical features, syntax, and programming patterns. By modeling verification as an iterative process of expansion, contraction, and revision, MACAA produces auditable decision traces that enhance transparency in forensic settings."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "Code authorship attribution supports software forensics, plagiarism detection, and intellectual property protection, yet existing supervised approaches suffer from scarce training data and closed-world assumptions. These methods require labeled code from fixed candidate sets, making them unreliable when test samples involve unseen authors or heterogeneous code pairs. While large language models offer a training-free alternative, direct prompting often leads to hallucinations on complex code and lacks auditable evidence traces. Furthermore, cross-language verification is particularly challenging because surface-level cues like syntax and formatting vary significantly across programming languages, obscuring authorial stylistic habits. Consequently, there is a need for a framework that can decompose evidence, revise unreliable beliefs, and record an auditable decision path without relying on fixed candidate pools."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose MACAA, which draws on the AGM paradigm of belief revision to manage conflicting or uncertain evidence through three core operations: expansion, contraction, and revision. The Coordinator Agent maintains a preliminary authorship hypothesis and orchestrates the workflow, while four Expert Agents analyze layout, lexical, syntactic, and programming-pattern evidence to support expansion. Contraction is implemented by adjusting the reliability weights of these dimensions based on cross-language calibration, targeted rechecking, and structured debate, thereby down-weighting language-induced signals. Finally, the Synthesize–Reflect–Finalize stage performs revision by updating the hypothesis using calibrated evidence, ensuring consistency while preserving credible signals. This architecture allows the system to adaptively weigh evidence sources depending on whether the code pairs are same-language or cross-language."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The evaluation addresses four research questions regarding performance on same-language and cross-language verification, the contribution of belief revision operations, and adaptive expert weights. The authors constructed datasets from competitive programming (GCJ C++) and open-source repositories (GitHub C, GitHub Java, CodeNet), creating balanced pairs for same-language tests and varying linguistic distance levels for cross-language tests. They compared MACAA against eight baselines, including supervised methods like Stylo-ML and Forsee, as well as LLM-based approaches such as direct prompting, chain-of-thought reasoning, and multi-agent systems without belief revision. Performance was measured using F1 scores and confusion matrices, with ablation studies isolating the impact of expansion, contraction, and revision components."
+      },
+      {
+        "heading": "Results",
+        "text": "MACAA achieved an F1 score of 89.15% on GCJ C++ and 74.84% on GitHub C, outperforming supervised baselines which ranged from 63.35% to 70.31%. In cross-language verification, MACAA maintained stable performance across low, medium, and high linguistic divergence levels, achieving 80.00% F1 in mixed settings compared to baseline scores between 19.20% and 50.00%. Ablation studies revealed that removing expansion caused severe degradation, reducing F1 to 19.35%, confirming the necessity of multi-dimensional evidence gathering. Removing contraction lowered same-language F1 to 76.47%, while removing revision reduced it to 77.61%, highlighting the importance of belief updating. The adaptive weight analysis showed that in cross-language settings, the Pattern Agent became the most reliable dimension with a weight of 0.4810, whereas syntactic and lexical weights decreased significantly."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors identify three primary limitations regarding their study. First, all experiments utilized only the Qwen3-80B-Instruct model, leaving it unverified whether these architectural gains generalize to other LLM families or parameter scales. Second, the cross-language evaluation was restricted to high-resource languages such as Python, Java, Go, and C++, with no data on low-resource languages, obfuscated code, or enterprise codebases. Third, the iterative multi-agent belief revision process requires more large language model calls than direct prompting, and the authors note that a systematic quantification of this cost-accuracy trade-off is left for future work."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Researchers can view MACAA as a viable alternative to supervised methods when labeled data is scarce or when operating in open-world scenarios with unseen authors. Practitioners interested in forensic code analysis can leverage the framework’s auditable evidence traces to inspect the feature-level basis of authorship decisions. The study demonstrates that treating verification as an iterative belief revision process, rather than a static classification task, significantly improves robustness in cross-language settings. Additionally, the adaptive weighting mechanism offers insights into which code features remain stable across different programming languages, suggesting that high-level programming patterns are more transferable than surface-level syntax or formatting."
+      }
+    ],
+    "word_count": 737,
+    "coverage": 1.0
+  },
+  "1171": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper introduces a neuro-symbolic framework for generating G-code that guarantees physical safety in CNC machining by integrating Large Language Models with formal verification via Separation Logic. The system treats the manufacturing workspace as a discrete spatial heap, allowing it to mathematically prove that toolpaths do not collide with the environment. By redefining physical collisions as logical contradictions, the framework enables deterministic self-correction of generated code. This approach aims to bridge the gap between the flexibility of neural generation and the absolute safety requirements of industrial manufacturing."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "While Large Language Models can generate syntactically correct G-code, they lack deterministic mechanisms to ensure spatial disjointness against dynamic physical states such as updated fixtures or servo lag. Traditional geometric simulations used in industry are vulnerable to corner-case collisions due to continuous physical movement and do not offer mathematical proofs of safety. Existing Computer-Aided Manufacturing tools rely on worst-case safety margins through testing rather than formal verification, and previous generative approaches have only demonstrated self-correction using empirical metrics. There is a critical need for a method that provides absolute physical safety guarantees without sacrificing the semantic alignment capabilities of neural models."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose a correct-by-construction architecture that decouples continuous kinematics from logical spatial evaluation using a Zero-Store Model. The system extracts deterministic Boundary Representations from CAD files to ground the LLM’s generation in physical reality, mitigating hallucinations through Retrieval-Augmented Generation. Continuous G-code is discretized into a 3D integer domain, where the environment and tool volumes are represented as logical resources on a spatial heap. A Separation Logic prover verifies these volumes for disjointness, treating collisions as violations of the separating conjunction, termed Spatial Data Races. When a violation is detected, the system localizes the contradiction into a minimal bounding box that serves as structured feedback to guide the LLM’s iterative self-correction."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The paper details the implementation of the B-Rep extraction using the OpenCASCADE framework and validates the geometry parsing against NIST reference test models. The evaluation focuses on the correctness of the geometric extraction process, specifically verifying that the parser accurately identifies surface types and extracts analytical parameters from standard STEP files. The study utilizes specific NIST files, such as `nist_ctc_01_asme1_rd.stp`, to demonstrate the system's ability to traverse topological trees and isolate face entities. The research design emphasizes the theoretical soundness of the neuro-symbolic pipeline rather than empirical performance benchmarks on large-scale datasets."
+      },
+      {
+        "heading": "Results",
+        "text": "The implementation successfully extracts topology metrics, including vertices, edges, and faces, from standard CAD models using the pythonocc-core library. Validation against NIST reference data confirms that the parser correctly identifies specific surface types such as cylinders and planes. For the test file `nist_ctc_01_asme1_rd.stp`, the system identified 17 distinct geometric entities, demonstrating the feasibility of converting continuous CAD data into discrete logical literals. The framework effectively translates physical occupancy into managed logical resources, enabling the Separation Logic prover to detect spatial intersections and generate precise conflict bounding boxes."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The provided text does not explicitly discuss limitations or threats to validity regarding the overall system's performance or scalability. However, the methodology relies on discretizing continuous physical kinematics into a finite set of discrete spatial literals, which inherently approximates continuous movement. The approach also depends heavily on the accuracy of the B-Rep extraction from OpenCASCADE and the decidability of the logical verification within the chosen domain."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners can adopt this neuro-symbolic architecture to enhance the safety of LLM-generated manufacturing code by adding a formal verification layer. Researchers can utilize the concept of treating physical occupancy as a managed logical resource to apply Separation Logic to other spatial reasoning problems. The method demonstrates that redefining physical collisions as logical contradictions allows for precise, machine-readable feedback for self-correction. This approach offers a pathway to achieve deterministic safety guarantees in generative AI systems where empirical metrics are insufficient."
+      }
+    ],
+    "word_count": 623,
+    "coverage": 1.0
+  },
+  "1173": {
+    "parts": [
+      {
+        "heading": "Overview",
+        "text": "This paper addresses the reliability of long-lived LLM agent skill libraries by framing skill drift as a contract violation rather than a simple environmental change. The authors introduce SKILLGUARD, a proactive maintenance monitor that extracts executable environment contracts from skill documents and validates only those role-bearing assumptions against known or live conditions. By distinguishing operational obligations from incidental mentions, the system aims to reduce false alarms while providing localized repair signals. The work also contributes DRIFTBENCH, an 880-pair benchmark designed to evaluate both drift detection and false-alarm resistance in skill degradation scenarios."
+      },
+      {
+        "heading": "Background and problem",
+        "text": "LLM agents are increasingly relying on reusable skill libraries for tasks such as deploying services and configuring infrastructure, making maintenance a critical reliability problem. Skills often fail after deployment because external services, APIs, packages, or configurations evolve, causing the implicit assumptions within the skills to become stale. Existing monitoring tools suffer from a granularity mismatch: they observe raw environmental values like version strings or URLs without considering their role in the skill, leading to high false-positive rates when incidental changes occur. This gap highlights the need for a precision-first approach that identifies which specific environmental assumptions are operationally critical before probing for changes."
+      },
+      {
+        "heading": "Approach",
+        "text": "The authors propose SKILLGUARD, which treats skill drift as a violation of environment contracts rather than a generic value change. The system first extracts candidate environmental mentions from skill documents using deterministic patterns and then uses a semantic pass to classify each mention as either an operational obligation or an incidental mention. Only those labeled as operational are validated against known drift events or live conditions such as package registries and URL responses. When a violation is detected, the system localizes the repair by providing the specific failed contract record, evidence span, and value changes to the LLM, enabling targeted updates rather than open-ended rewrites."
+      },
+      {
+        "heading": "Study design and data",
+        "text": "The evaluation uses DRIFTBENCH, an 880-pair benchmark comprising controlled drift pairs, real-world drifts from live registries, and negative controls including formatting and semantic hard negatives. The study addresses three research questions: whether contracts suppress false alarms without losing recall, if the approach works for live discovery, and if violated contracts aid repair. Five backbone LLMs were tested against baselines like Grep/diff, CI probes, and Dependabot-style scanning. Metrics included precision, recall, false-positive rate, and strict repair success rates measured via a literal verifier that checks for value substitution."
+      },
+      {
+        "heading": "Results",
+        "text": "SKILLGUARD achieved 100% precision across all five backbones in known-drift verification, with the strongest backbone reaching 76% recall. It raised zero false alarms over 599 no-drift and hard-negative cases, whereas contract-free CI probes produced a 40% false-positive rate. In a pre-registered study of 49 real skills, SKILLGUARD discovered live drift with 86% conservative precision and 55% recall. Furthermore, using violated contracts for repair improved one-round success from 10% without localization to 78%, significantly outperforming vague prompts and matching stronger multi-round baselines while using fewer tokens."
+      },
+      {
+        "heading": "Limitations",
+        "text": "The authors note that SKILLGUARD is not a full verifier for skill correctness but rather a precision-first monitor with bounded coverage. The strict literal verifier may reject valid repairs that satisfy new constraints without preserving exact literal forms, creating a conservative rejection gap. The system is weaker when drift requires changing interaction mechanisms, such as authentication flows or schema changes, where detection and repair success rates drop. Additionally, live validation is not exhaustive because it relies on available public validators, potentially missing drifts that require schema-aware or behavioral reasoning."
+      },
+      {
+        "heading": "Practical takeaways",
+        "text": "Practitioners should recognize that monitoring raw environmental values leads to high noise in skill maintenance; instead, distinguishing operational contracts from incidental mentions is crucial for precision. The SKILLGUARD approach demonstrates that localizing repair signals through specific contract violations significantly improves automated maintenance efficiency compared to vague prompts. Researchers can utilize DRIFTBENCH to benchmark future tools on both drift detection and false-alarm resistance, ensuring evaluations account for hard negatives that change values without breaking skills. This work suggests that proactive, contract-based monitoring is a viable strategy for maintaining the reliability of long-lived LLM agent libraries."
+      }
+    ],
+    "word_count": 655,
+    "coverage": 1.0
+  },
   "2343": {
     "parts": [
       {
