@@ -71,6 +71,17 @@ def test_deploy_reports_a_refused_token_clearly(mock_post) -> None:
         site_publish.deploy("fake-test-token", "site-1", b"zip", 5.0)
 
 
+@patch("dipt.site_publish.requests.post")
+def test_deploy_reports_used_up_credits_not_a_bad_token(mock_post) -> None:
+    """Regression: Netlify's 403 for used-up credits was reported as a refused token."""
+    mock_post.return_value = _response(
+        403, {"error": "Account credit usage exceeded - new deploys are blocked until credits are added"}
+    )
+    with pytest.raises(PublishError, match="credits are used up") as info:
+        site_publish.deploy("fake-test-token", "site-1", b"zip", 5.0)
+    assert "NETLIFY_API_TOKEN" not in str(info.value)
+
+
 @patch("dipt.site_publish.time.sleep")
 @patch("dipt.site_publish.requests.get")
 @patch("dipt.site_publish.requests.post")

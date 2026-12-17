@@ -4,7 +4,12 @@ The site's data changes on the research machine every cycle. Rather than
 pushing commits to GitHub for Netlify to rebuild, which would need GitHub write
 credentials on the machine and fill the project history with automatic
 commits, the machine builds the static site itself and uploads it through
-Netlify's deploy API. The site is then current within one cycle.
+Netlify's deploy API.
+
+Each production deploy costs Netlify credits, and the free plan allows about
+20 a month, so scheduled cycles publish at most every
+``PUBLISH_MIN_INTERVAL_HOURS`` (48 by default; see ``dipt.scheduler``). Running
+this module by hand always publishes.
 
 It needs Node.js 22 on the machine and two settings in ``.env``:
 ``NETLIFY_API_TOKEN`` and ``NETLIFY_SITE_ID``. Without them publishing is
@@ -154,14 +159,38 @@ def _headers(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+def _netlify_reason(response: requests.Response) -> str:
+    """Netlify's own explanation of a refusal, if it gave one."""
+    try:
+        body = response.json()
+    except ValueError:
+        return ""
+    if isinstance(body, dict):
+        return str(body.get("error") or body.get("message") or "")[:300]
+    return ""
+
+
 def _check(response: requests.Response, action: str) -> dict:
+    reason = _netlify_reason(response) if response.status_code >= 400 else ""
+    if response.status_code in (401, 403) and "credit" in reason.lower():
+        # A 403 is also what Netlify sends when the account has used its
+        # monthly credits. Blaming the token sent people to the wrong fix.
+        raise PublishError(
+            f"Netlify refused to {action}: {reason}. The account's monthly "
+            "credits are used up; deploys resume when the allowance resets, "
+            "or when credits are added in Netlify. See PUBLISH_MIN_INTERVAL_HOURS."
+        )
     if response.status_code in (401, 403):
         raise PublishError(
-            f"Netlify refused the token while trying to {action}. "
-            "Check NETLIFY_API_TOKEN in .env."
+            f"Netlify refused the token while trying to {action}"
+            + (f" ({reason})" if reason else "")
+            + ". Check NETLIFY_API_TOKEN in .env."
         )
     if response.status_code >= 400:
-        raise PublishError(f"Netlify returned HTTP {response.status_code} while trying to {action}")
+        raise PublishError(
+            f"Netlify returned HTTP {response.status_code} while trying to {action}"
+            + (f": {reason}" if reason else "")
+        )
     try:
         return response.json()
     except ValueError as exc:

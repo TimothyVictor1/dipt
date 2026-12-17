@@ -741,8 +741,10 @@ def view_add_paper() -> None:
     st.success(result.message)
     st.markdown(
         "The next pipeline cycle takes it first. Or process it now: this runs "
-        "one short cycle that carries it through every stage and publishes "
-        "the website. A long paper can take 10 to 30 minutes."
+        "one short cycle that carries it through every stage. A long paper "
+        "can take 10 to 30 minutes. It shows here at once, and on the public "
+        "website at the next publish, at most two days later; to publish "
+        "sooner, run `python -m dipt.site_publish` on the research machine."
     )
     if st.button("Process it now", key="process_added"):
         try:

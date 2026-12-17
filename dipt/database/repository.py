@@ -28,6 +28,8 @@ from dipt.models.schemas import (
 )
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from dipt.feedback import CleanFeedback
 
 logger = logging.getLogger(__name__)
@@ -795,6 +797,32 @@ class PaperRepository:
                     )
         except psycopg2.Error:
             logger.warning("Could not record the end of stage run %s", run_id)
+
+    def last_stage_run_at(self, stage: str, outcome: str) -> datetime | None:
+        """Return when a stage last started with a given outcome.
+
+        Args:
+            stage: The stage name, such as ``publish``.
+            outcome: The outcome to look for, such as ``ok`` or ``failed``.
+
+        Returns:
+            The start time, or ``None`` if there is no such run or it could not
+            be read. A read failure is logged, not raised, so bookkeeping never
+            stops a stage.
+        """
+        sql = """
+            SELECT max(started_at)
+            FROM dipt_app.stage_runs
+            WHERE stage = %s AND outcome = %s
+        """
+        try:
+            with self._pool.connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(sql, (stage, outcome))
+                    return cur.fetchone()[0]
+        except psycopg2.Error:
+            logger.warning("Could not read the last %s run of stage %s", outcome, stage)
+            return None
 
     def recent_stage_runs(self, limit: int = 50) -> list[dict]:
         """Return the most recent stage executions, newest first.

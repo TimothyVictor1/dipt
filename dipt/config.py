@@ -66,6 +66,8 @@ class Settings(BaseSettings):
         netlify_api_token: Netlify personal access token, used only to read
             website feedback. Empty disables the import.
         netlify_site_id: The Netlify site whose feedback is imported.
+        publish_min_interval_hours: Least time between two website deploys
+            from scheduled cycles; ``0`` publishes every cycle.
         model_promote: Model used to draft the shareable social post.
         contact_email: Email used in API polite-pool headers.
         core_api_key: Optional API key for the CORE source.
@@ -150,6 +152,12 @@ class Settings(BaseSettings):
     # Website feedback import. Both empty means the import is skipped.
     netlify_api_token: str = Field(default="", repr=False)
     netlify_site_id: str = Field(default="")
+    # Scheduled cycles publish the website at most this often. Netlify's free
+    # plan allows 300 credits a month and a production deploy costs 15, so
+    # about 20 deploys; publishing after every cycle used them up in four
+    # days. 48 hours is about 15 deploys a month. 0 publishes every cycle.
+    # A publish run by hand is never held back.
+    publish_min_interval_hours: float = Field(default=48.0, ge=0)
 
     # Dashboard login. A salted scrypt hash, never the password itself. Set it
     # with `python -m scripts.set_dashboard_password`. Empty means the

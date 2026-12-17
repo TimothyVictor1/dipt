@@ -67,6 +67,50 @@ def _window_since_last_run(last_started: datetime | None, default_days: int) -> 
     return max(1, min(_MAX_WINDOW_DAYS, gap_days + _OVERLAP_DAYS))
 
 
+#: After a failed deploy, wait at least this long before trying again. A
+#: failed deploy costs Netlify credits nothing, but when the credits are used
+#: up every attempt fails until the allowance resets.
+_PUBLISH_RETRY_HOURS: float = 6.0
+
+
+def _hours_since(moment: datetime | None) -> float | None:
+    """Hours from ``moment`` to now, or ``None`` if there is no moment.
+
+    ``stage_runs.started_at`` has no time zone; PostgreSQL stores it in the
+    session's zone, this machine's local time, as with ``fetch_log``.
+    """
+    if moment is None:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.astimezone()
+    return (datetime.now(UTC) - moment).total_seconds() / 3600
+
+
+def publish_due(last_ok: datetime | None, last_failed: datetime | None, interval_hours: float) -> bool:
+    """Decide whether a scheduled cycle should deploy the website.
+
+    Every deploy costs Netlify credits, and the free plan allows about 20 a
+    month. Publishing after every cycle used them all within four days, after
+    which every deploy was refused until the allowance reset.
+
+    Args:
+        last_ok: Start of the last successful publish, or ``None``.
+        last_failed: Start of the last failed publish, or ``None``.
+        interval_hours: Least hours between deploys; ``0`` means every cycle.
+
+    Returns:
+        ``True`` if the last good deploy is at least ``interval_hours`` old
+        and no deploy failed in the last few hours.
+    """
+    if interval_hours <= 0:
+        return True
+    since_ok = _hours_since(last_ok)
+    if since_ok is not None and since_ok < interval_hours:
+        return False
+    since_failed = _hours_since(last_failed)
+    return since_failed is None or since_failed >= min(_PUBLISH_RETRY_HOURS, interval_hours)
+
+
 #: Stages of a scheduled cycle after fetch, in lifecycle order, each with the
 #: model stage it calls (``None`` for stages that call no model).
 _CYCLE: tuple[tuple[str, str | None], ...] = (
@@ -234,6 +278,17 @@ def run_pipeline(limit: int | None = None, fetch: bool = True) -> int:
         )
         if not export_ok:
             failures.append("export")
+        elif not publish_due(
+            repo.last_stage_run_at("publish", "ok"),
+            repo.last_stage_run_at("publish", "failed"),
+            settings.publish_min_interval_hours,
+        ):
+            # Not recorded in stage_runs: Stage health keeps showing the last
+            # real deploy, which is what tells an operator how fresh the site is.
+            logger.info(
+                "Website published less than %g hours ago; not publishing this cycle",
+                settings.publish_min_interval_hours,
+            )
         else:
             # Skipped, not failed, until Netlify is configured on this machine.
             publish_ok, _ = _run_tracked(

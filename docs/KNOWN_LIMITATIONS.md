@@ -96,8 +96,14 @@ speed per stage is shown in Stage health.
 
 ## The website
 
-**It is as current as the last successful cycle.** On a machine where Netlify
-is not configured, publishing is skipped.
+**It is published at most every two days.** Netlify's free plan gives 300
+credits a month and each deploy costs 15, about 20 deploys. Publishing after
+every cycle, roughly ten times a day, used the whole allowance between 11 and
+16 December 2026, and every deploy after that was refused until the allowance
+resets on the 11th of the month. Scheduled cycles now publish at most every
+`PUBLISH_MIN_INTERVAL_HOURS` (48), about 15 deploys a month, which leaves room
+for a few by hand. Publishing more often needs a paid Netlify plan or another
+host. On a machine where Netlify is not configured, publishing is skipped.
 
 **Feedback goes through Netlify Forms**, which has a monthly allowance on the
 free plan; check Netlify's current terms if feedback volume grows.

@@ -42,11 +42,67 @@ def test_window_accepts_a_naive_local_time_from_the_database() -> None:
     assert scheduler._window_since_last_run(last, default_days=7) == 2
 
 
+# ── publish throttle ─────────────────────────────────────────────────────
+def _ago(hours: float) -> datetime:
+    """A naive local time, as stage_runs.started_at comes back."""
+    return (datetime.now(UTC) - timedelta(hours=hours)).astimezone().replace(tzinfo=None)
+
+
+def test_publish_is_due_when_it_never_ran() -> None:
+    assert scheduler.publish_due(None, None, 48) is True
+
+
+def test_publish_waits_for_the_interval_after_a_good_deploy() -> None:
+    """Regression: a deploy after every cycle used up Netlify's credits in four days."""
+    assert scheduler.publish_due(_ago(5), None, 48) is False
+    assert scheduler.publish_due(_ago(49), None, 48) is True
+
+
+def test_publish_retries_a_failed_deploy_only_after_a_few_hours() -> None:
+    assert scheduler.publish_due(_ago(100), _ago(1), 48) is False
+    assert scheduler.publish_due(_ago(100), _ago(7), 48) is True
+
+
+def test_an_interval_of_zero_publishes_every_cycle() -> None:
+    assert scheduler.publish_due(_ago(0.1), _ago(0.1), 0) is True
+
+
+def test_a_cycle_inside_the_interval_does_not_publish() -> None:
+    pipeline = MagicMock()
+    pipeline.has_fetch_log = False
+    pipeline.repository.last_stage_run_at.side_effect = (
+        lambda stage, outcome: _ago(2) if outcome == "ok" else None
+    )
+    patches = (
+        patch.object(
+            scheduler, "get_settings", return_value=MagicMock(publish_min_interval_hours=48.0)
+        ),
+        patch.object(scheduler, "configure_logging"),
+        patch.object(scheduler, "Pipeline", return_value=pipeline),
+        patch.object(scheduler, "export_site_data"),
+        patch.object(scheduler.site_publish, "publish"),
+    )
+    for p in patches:
+        p.start()
+    try:
+        rc = scheduler.run_pipeline(fetch=False)
+        publish = scheduler.site_publish.publish
+        assert publish.call_count == 0
+    finally:
+        for p in patches:
+            p.stop()
+    assert rc == 0
+    stages = [c.args[0] for c in pipeline.repository.start_stage_run.call_args_list]
+    assert "export" in stages and "publish" not in stages
+
+
 # ── run_pipeline orchestration ───────────────────────────────────────────
 def _patched(pipeline: MagicMock):
     """Patch the scheduler's collaborators around a fake pipeline."""
     return (
-        patch.object(scheduler, "get_settings", return_value=MagicMock()),
+        patch.object(
+            scheduler, "get_settings", return_value=MagicMock(publish_min_interval_hours=0.0)
+        ),
         patch.object(scheduler, "configure_logging"),
         patch.object(scheduler, "Pipeline", return_value=pipeline),
         patch.object(scheduler, "export_site_data"),

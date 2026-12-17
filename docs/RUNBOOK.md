@@ -45,9 +45,10 @@ with its title. Choose your grade (core SE or SE-adjacent) and Add.
   exclude it, and every stage takes it ahead of the backlog.
 - A paper already stored is moved forward, not added twice.
 - It is processed by the next cycle. To have it done now, choose "Process it
-  now": that runs one short cycle (one paper per stage) and publishes the
-  website. If a run is already going, the paper simply goes first in the next
-  one.
+  now": that runs one short cycle (one paper per stage). The paper is in the
+  dashboard at once and on the public website at the next publish, at most
+  two days later; publish by hand (below) to show it sooner. If a run is
+  already going, the paper simply goes first in the next one.
 
 Any length works. A long paper is read section by section, and on a very
 large one (a thesis or a long report) the section notes are condensed in
@@ -168,6 +169,11 @@ python -m dipt.site_export
 python -m dipt.site_publish
 ```
 
+Scheduled cycles publish at most every `PUBLISH_MIN_INTERVAL_HOURS` (48 by
+default), because each Netlify deploy costs 15 of the free plan's 300 monthly
+credits. A publish by hand always goes ahead and uses the same allowance, so
+keep it to a few a month.
+
 ### Change the dashboard password
 
 `python -m scripts.set_dashboard_password`, then restart the dashboard (or
@@ -194,6 +200,7 @@ Open Stage health and read the latest failure.
 | `LLMRequestError ... timed out` | A model took too long to load or answer | See "A model never finishes loading" below |
 | `RepositoryError` | Database unreachable or a constraint | Check the PostgreSQL service is running |
 | `PublishError ... NETLIFY_API_TOKEN` | Token expired or revoked | Create a new token, update `.env` |
+| `PublishError ... credits are used up` | Netlify's monthly allowance is spent | Wait for the reset on the 11th, or add credits; see "The website is out of date" |
 | `PublishError ... npm was not found` | Node.js missing | `winget install OpenJS.NodeJS.LTS` |
 
 A failed stage leaves its papers where they were. Nothing is lost; the next
@@ -241,9 +248,16 @@ DEPLOYMENT.md section 3.
 
 ### The website is out of date
 
-Check the `export` and `publish` rows in Stage health. `publish` shows `empty`
-when Netlify is not configured on this machine. Publish by hand with the two
-commands above.
+The site is published at most every two days, so up to two days behind the
+dashboard is normal. Otherwise check the `export` and `publish` rows in Stage
+health. `publish` shows `empty` when Netlify is not configured on this
+machine. Publish by hand with the two commands above.
+
+If `publish` fails with "credits are used up", the Netlify account has spent
+its monthly allowance. Nothing is wrong on the machine and the live site
+keeps working; deploys resume when the allowance resets on the 11th of the
+month, or sooner if credits are added in Netlify (Team settings, Billing).
+Netlify's usage page shows what is left.
 
 ### Website feedback is not arriving
 

@@ -7,7 +7,7 @@ For Professor Tony Gorschek, Michael, and whoever runs DIPT next.
 - **The research machine**, an HP Z2 Mini with 127 GB of memory, which runs
   everything: the database, the language models through Ollama, the pipeline,
   and the operator dashboard.
-- **A public website** on Netlify, rebuilt by the machine after every cycle,
+- **A public website** on Netlify, rebuilt by the machine every two days,
   listing every summarised paper with its short summary and a one-page
   detailed summary, both scores, the papers the selection
   left out and why, the comparison between the two scores, and a feedback

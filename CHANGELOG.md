@@ -95,7 +95,11 @@ Changes made after the final review with Tony and Michael, on branch
 - A feedback form on every paper, through Netlify Forms. The machine imports
   submissions, and a local model proposes a category for each, without any
   ability to change papers or scores.
-- The machine builds the site and uploads it to Netlify after every cycle.
+- The machine builds the site and uploads it to Netlify, at most every 48
+  hours (`PUBLISH_MIN_INTERVAL_HOURS`). Uploading after every cycle used up
+  the free plan's monthly deploy allowance in four days; deploys were then
+  refused from 16 December 2026 until it resets on 11 January 2027. That
+  refusal was reported as a bad token; it now shows Netlify's own reason.
 
 ### Stability
 
