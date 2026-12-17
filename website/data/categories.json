@@ -1,187 +1,217 @@
 [
   {
+    "name": "Empirical Software Engineering",
+    "slug": "empirical-software-engineering",
+    "count": 194
+  },
+  {
     "name": "AI for Software Engineering (AI4SE)",
     "slug": "ai-for-software-engineering-ai4se",
-    "count": 68
+    "count": 116
   },
   {
     "name": "Large Language Models for Code (LLM4Code)",
     "slug": "large-language-models-for-code-llm4code",
-    "count": 63
-  },
-  {
-    "name": "Empirical Software Engineering",
-    "slug": "empirical-software-engineering",
-    "count": 58
+    "count": 106
   },
   {
     "name": "Software Testing",
     "slug": "software-testing",
+    "count": 93
+  },
+  {
+    "name": "Software Quality",
+    "slug": "software-quality",
+    "count": 46
+  },
+  {
+    "name": "Mining Software Repositories (MSR)",
+    "slug": "mining-software-repositories-msr",
+    "count": 44
+  },
+  {
+    "name": "Software Architecture",
+    "slug": "software-architecture",
+    "count": 41
+  },
+  {
+    "name": "Software Maintenance",
+    "slug": "software-maintenance",
+    "count": 37
+  },
+  {
+    "name": "Cooperative and Human Aspects of SE (CHASE)",
+    "slug": "cooperative-and-human-aspects-of-se-chase",
     "count": 34
   },
   {
     "name": "Agentic Software Engineering (AGENT)",
     "slug": "agentic-software-engineering-agent",
-    "count": 21
-  },
-  {
-    "name": "Mining Software Repositories (MSR)",
-    "slug": "mining-software-repositories-msr",
-    "count": 18
-  },
-  {
-    "name": "Software Maintenance",
-    "slug": "software-maintenance",
-    "count": 16
+    "count": 33
   },
   {
     "name": "Software Security",
     "slug": "software-security",
-    "count": 15
-  },
-  {
-    "name": "Software Construction",
-    "slug": "software-construction",
-    "count": 13
+    "count": 33
   },
   {
     "name": "Advancing Static Analysis (STATIC)",
     "slug": "advancing-static-analysis-static",
-    "count": 12
-  },
-  {
-    "name": "Cooperative and Human Aspects of SE (CHASE)",
-    "slug": "cooperative-and-human-aspects-of-se-chase",
-    "count": 11
-  },
-  {
-    "name": "Software Quality",
-    "slug": "software-quality",
-    "count": 11
-  },
-  {
-    "name": "Generative AI Platform Engineering",
-    "slug": "generative-ai-platform-engineering",
-    "count": 8
-  },
-  {
-    "name": "Search-Based and Fuzz Testing (SBFT)",
-    "slug": "search-based-and-fuzz-testing-sbft",
-    "count": 8
-  },
-  {
-    "name": "Software Architecture",
-    "slug": "software-architecture",
-    "count": 8
-  },
-  {
-    "name": "Software Engineering Operations",
-    "slug": "software-engineering-operations",
-    "count": 7
-  },
-  {
-    "name": "Software Engineering Professional Practice",
-    "slug": "software-engineering-professional-practice",
-    "count": 7
-  },
-  {
-    "name": "Software Engineering for AI (SE4AI)",
-    "slug": "software-engineering-for-ai-se4ai",
-    "count": 7
-  },
-  {
-    "name": "Software Vulnerability Management (SVM)",
-    "slug": "software-vulnerability-management-svm",
-    "count": 7
-  },
-  {
-    "name": "Software Engineering Management",
-    "slug": "software-engineering-management",
-    "count": 6
-  },
-  {
-    "name": "Software Engineering Models and Methods",
-    "slug": "software-engineering-models-and-methods",
-    "count": 5
+    "count": 30
   },
   {
     "name": "Software Requirements",
     "slug": "software-requirements",
-    "count": 5
+    "count": 28
   },
   {
-    "name": "Open Source Software Engineering",
-    "slug": "open-source-software-engineering",
-    "count": 4
+    "name": "Search-Based and Fuzz Testing (SBFT)",
+    "slug": "search-based-and-fuzz-testing-sbft",
+    "count": 26
   },
   {
-    "name": "Software Engineering for IoT",
-    "slug": "software-engineering-for-iot",
-    "count": 4
+    "name": "Software Construction",
+    "slug": "software-construction",
+    "count": 26
   },
   {
-    "name": "Requirements Engineering for AI (RAISE)",
-    "slug": "requirements-engineering-for-ai-raise",
-    "count": 3
+    "name": "Software Engineering Models and Methods",
+    "slug": "software-engineering-models-and-methods",
+    "count": 26
   },
   {
-    "name": "Responsible AI Engineering (RAIE)",
-    "slug": "responsible-ai-engineering-raie",
-    "count": 3
+    "name": "Software Engineering for AI (SE4AI)",
+    "slug": "software-engineering-for-ai-se4ai",
+    "count": 21
   },
   {
-    "name": "Robotics Software Engineering (RoSE)",
-    "slug": "robotics-software-engineering-rose",
-    "count": 3
+    "name": "Software Engineering Operations",
+    "slug": "software-engineering-operations",
+    "count": 20
+  },
+  {
+    "name": "Generative AI Platform Engineering",
+    "slug": "generative-ai-platform-engineering",
+    "count": 19
+  },
+  {
+    "name": "Software Vulnerability Management (SVM)",
+    "slug": "software-vulnerability-management-svm",
+    "count": 18
   },
   {
     "name": "Software Engineering Process",
     "slug": "software-engineering-process",
-    "count": 3
+    "count": 17
+  },
+  {
+    "name": "Software Engineering Management",
+    "slug": "software-engineering-management",
+    "count": 16
+  },
+  {
+    "name": "Requirements Engineering for AI (RAISE)",
+    "slug": "requirements-engineering-for-ai-raise",
+    "count": 15
+  },
+  {
+    "name": "Open Source Software Engineering",
+    "slug": "open-source-software-engineering",
+    "count": 13
+  },
+  {
+    "name": "Software Design",
+    "slug": "software-design",
+    "count": 13
+  },
+  {
+    "name": "Software Engineering for IoT",
+    "slug": "software-engineering-for-iot",
+    "count": 12
+  },
+  {
+    "name": "Software Engineering Professional Practice",
+    "slug": "software-engineering-professional-practice",
+    "count": 9
+  },
+  {
+    "name": "Self-Adaptive Software Systems (SEAMS)",
+    "slug": "self-adaptive-software-systems-seams",
+    "count": 8
   },
   {
     "name": "Software Engineering for Blockchain",
     "slug": "software-engineering-for-blockchain",
+    "count": 8
+  },
+  {
+    "name": "Green and Sustainable Software Engineering",
+    "slug": "green-and-sustainable-software-engineering",
+    "count": 6
+  },
+  {
+    "name": "Responsible AI Engineering (RAIE)",
+    "slug": "responsible-ai-engineering-raie",
+    "count": 6
+  },
+  {
+    "name": "Robotics Software Engineering (RoSE)",
+    "slug": "robotics-software-engineering-rose",
+    "count": 4
+  },
+  {
+    "name": "Software Architecture Trends (SATrends)",
+    "slug": "software-architecture-trends-satrends",
+    "count": 4
+  },
+  {
+    "name": "Software Configuration Management",
+    "slug": "software-configuration-management",
+    "count": 4
+  },
+  {
+    "name": "Systems of Systems and Ecosystems (SESoS)",
+    "slug": "systems-of-systems-and-ecosystems-sesos",
+    "count": 4
+  },
+  {
+    "name": "Cloud-Native and Edge Computing",
+    "slug": "cloud-native-and-edge-computing",
     "count": 3
   },
   {
     "name": "Neuro-Symbolic Software Engineering (NSE)",
     "slug": "neuro-symbolic-software-engineering-nse",
-    "count": 2
+    "count": 3
   },
   {
     "name": "Privacy Engineering",
     "slug": "privacy-engineering",
+    "count": 3
+  },
+  {
+    "name": "Quantum Software Engineering",
+    "slug": "quantum-software-engineering",
+    "count": 3
+  },
+  {
+    "name": "Software for Cyber-Physical Systems",
+    "slug": "software-for-cyber-physical-systems",
+    "count": 3
+  },
+  {
+    "name": "Mathematical Foundations",
+    "slug": "mathematical-foundations",
     "count": 2
   },
   {
-    "name": "Self-Adaptive Software Systems (SEAMS)",
-    "slug": "self-adaptive-software-systems-seams",
-    "count": 2
-  },
-  {
-    "name": "Software Architecture Trends (SATrends)",
-    "slug": "software-architecture-trends-satrends",
-    "count": 2
-  },
-  {
-    "name": "Software Design",
-    "slug": "software-design",
-    "count": 2
-  },
-  {
-    "name": "Systems of Systems and Ecosystems (SESoS)",
-    "slug": "systems-of-systems-and-ecosystems-sesos",
-    "count": 2
+    "name": "Applied SE for Games (FaSE4Games)",
+    "slug": "applied-se-for-games-fase4games",
+    "count": 1
   },
   {
     "name": "Computing Foundations",
     "slug": "computing-foundations",
-    "count": 1
-  },
-  {
-    "name": "Green and Sustainable Software Engineering",
-    "slug": "green-and-sustainable-software-engineering",
     "count": 1
   },
   {
@@ -190,18 +220,8 @@
     "count": 1
   },
   {
-    "name": "Software Configuration Management",
-    "slug": "software-configuration-management",
-    "count": 1
-  },
-  {
     "name": "Software Engineering Economics",
     "slug": "software-engineering-economics",
-    "count": 1
-  },
-  {
-    "name": "Software for Cyber-Physical Systems",
-    "slug": "software-for-cyber-physical-systems",
     "count": 1
   }
 ]

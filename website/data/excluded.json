@@ -1,7 +1,1524 @@
 {
-  "generated_at": "2026-12-16T08:37:21.918234+00:00",
-  "count": 101,
+  "generated_at": "2026-12-17T20:58:20.373459+00:00",
+  "count": 163,
   "papers": [
+    {
+      "id": 2542,
+      "title": "SciProgramBench: Can Coding Agents Rebuild Scientific Software from Scratch?",
+      "abstract": "Scientific research rests on software, and coding agents are beginning to write it. Existing benchmarks test isolated functions, scripts, or patches, or they ask for whole programs and check only that the code builds, runs, and matches its interface. For scientific software this is not enough, because a program can run and still return plausible but wrong scientific values. We introduce SciProgramBench, in which an agent rebuilds one of 25 real scientific products from six domains, each a command-line tool, a Python library, or a desktop GUI application. Each run starts from an empty repository and the public documentation, with optional execute-only access to the original. The original release serves as an executable reference, so 32,708 hidden cases over 1,886 capabilities grade program behavior and scientific correctness separately without an LLM judge. Of these cases, 4,825 check science against independent truth. Across 15 models with access to the original, the strongest agent, Claude Opus 5.5, passes 62.8% of cases, and GPT-6 Astra passes 59.0%. As an indicative comparison under different settings, Astra passes 87.7% on the general-purpose programs of ProgramBench. Of the science cases that Opus answers, 16.7% are wrong, and no product is rebuilt in full.",
+      "authors": [
+        "Yuyang Wu",
+        "Qiyao Xue",
+        "Zhaoyang Chu",
+        "Yueqi Song",
+        "Yue Huang",
+        "Xujian Wang",
+        "Weichen Liu",
+        "Guanxing Lu",
+        "Filipp Nikitin",
+        "Runtian Gao",
+        "Sihan Chen",
+        "Yuhsiang Wang",
+        "Shaoning Hsu",
+        "Jingping Nie",
+        "Xiangliang Zhang",
+        "Graham Neubig",
+        "Olexandr Isayev"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26678",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code generation",
+        "testing"
+      ],
+      "reason": "The paper primarily focuses on the capabilities of coding agents to rebuild scientific software, which is not a core Software Engineering topic. However, it involves aspects of code generation and testing, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:46:14.149620"
+    },
+    {
+      "id": 2541,
+      "title": "Memorization Diagnostics for Code LLMs Should Be Architecture and Scale Aware",
+      "abstract": "Whether code LLMs solve programming problems through genuine understanding or by memorizing training examples remains an open question. Existing diagnostics approach this problem from two directions, input-side prompt perturbations and generation-side likelihood probes. We evaluate synonym fuzzing on the input side and CoDeC on the generation side across model families and scales. We find that the effectiveness of these probes is inconsistent. We then use invertible I/O transformations to keep the core task fixed while adding contract requirements on both the input and output sides. This lets us examine whether a drop in pass@1 under the added contract is a reliable signal of memorization. Runtime opcode analysis and inspection of failure modes show that performance can drop even when the core computation remains similar. Some failures arise from difficulties in meeting the added contract. Our findings show that a pass@1 drop can serve as a diagnostic starting point, but should not be treated as direct evidence of memorization.",
+      "authors": [
+        "Prateek Kumar Rajput",
+        "Abdoul Aziz Bonkoungou",
+        "Alberick Euraste Djiré",
+        "Xunzhu Tang",
+        "Yewei Song",
+        "Iyiola Emmanuel Olatunji",
+        "El Hacen Diallo",
+        "Jacques Klein",
+        "Tegawendé F. Bissyandé"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26569",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on evaluating the memorization diagnostics of code LLMs, which is more aligned with machine learning and natural language processing rather than core software engineering practices. However, it does touch on the use of LLMs in software engineering tasks, making it adjacent to SE.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:45:50.539878"
+    },
+    {
+      "id": 2539,
+      "title": "Agent-written tapeless adjoints: a rule-constrained writer-reviewer procedure for hand-style reverse-mode automatic differentiation in C++ and CUDA",
+      "abstract": "Reverse-mode automatic differentiation is central to optimisation, inverse problems and gradient-based inference. Handwritten adjoints offer control over execution time, memory use and parallel execution but require specialist effort to construct, verify and maintain. We present agent-written tapeless adjoints for automating source-level adjoint construction and maintenance. A header-only C++20/CUDA library shares expression text between forward and reverse assignments. Nine construction rules govern reversal, control flow, intermediate storage and execution semantics. Separate writer and reviewer agents construct and inspect adjoints, with an independent verification harness assessing correctness.   Across 264 study runs covering GradBench problems, five classical numerical kernels and twelve functions from MAGRATHEA, an open-source planetary-interior modelling code, every target ultimately received a verified adjoint. No full-procedure run produced a false success, and hidden tests identified no incorrect verified adjoints. The adjoints generally outperformed CoDiPack on shallow workloads; the complete MAGRATHEA objective and gradient cost 1.54--1.78 primal solves. Deep compositions incurred recomputation costs but avoided large operation tapes. The reviewer detected a defect missed by numerical tests, and dependency tracking identified all 63 value-changing maintenance mutations. Silent gradient errors in tested Enzyme configurations reinforce the importance of independent verification. The approach enables inspectable, maintainable scientific adjoints, with performance, verification and token-cost trade-offs.",
+      "authors": [
+        "Andrew Green",
+        "Carolyn Devereux",
+        "Raimund Kirner",
+        "Uwe Naumann"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26419",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Software maintenance",
+        "Code generation",
+        "Empirical software validation"
+      ],
+      "reason": "The paper's main contribution is about automatic differentiation and code generation, but it includes aspects of software maintenance and empirical validation.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:44:59.306774"
+    },
+    {
+      "id": 2538,
+      "title": "Graph-Based Representation and Similarity Matching of C Programs with ACSL Specifications",
+      "abstract": "Reusing verification artifacts requires identifying structural and semantic similarities across programs and their specifications. In this paper, we focus on graph construction as a foundational step toward this goal. We present a pipeline that converts imperative programs and their annotations into typed, attributed graphs. Our experiments cover dataset including C with ACSL annotations. The pipeline integrates abstract syntax tree parsing with semantic embeddings derived from SentenceTransformer model. This enables the generation of graph representations that capture both structural relationships and semantic context. Our results show that consistent graph representations can be constructed across different languages and annotation styles. This work provides a practical basis for future steps in semantic enrichment and approximate graph matching for scalable verification artifact reuse.",
+      "authors": [
+        "Arshad Beg"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26414",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "program analysis",
+        "code quality"
+      ],
+      "reason": "The paper focuses on graph-based representation and similarity matching of C programs with ACSL specifications, which is more about program analysis and code quality rather than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:44:33.134211"
+    },
+    {
+      "id": 2537,
+      "title": "ESBMC v8.7: Choosing a Type Encoding per Value for Bounded Model Checking of Python (Competition Contribution)",
+      "abstract": "ESBMC-Python verifies Python programs by translating them into the GOTO language of the software model checker ESBMC. The central difficulty is that a Python name can hold values of different types, while a bit-precise encoding gives each variable one type. ESBMC-Python therefore chooses, for each value, how it is represented in the formulae. Where it is safe, it duplicates code so that each copy has fixed types, and a list statically proved to hold only integers becomes a typed array. A runtime type tag remains only where neither applies, and an unsupported operation on a tagged value becomes a check that fails only on paths that reach it. A reported violation must first be confirmed by concrete execution in CPython or by re-solving with unbounded integers. In its first participation in the Python category, ESBMC-Python scored 2364 points with no incorrect results, ranking third of four verifiers in the overall category.",
+      "authors": [
+        "Weiqi Wang",
+        "Bruno Farias",
+        "Rafael Sá Menezes",
+        "Xianzhiyu Li",
+        "Fernanda Alice Duarte",
+        "Rosiane de Freitas",
+        "Sergillam B. Oliveira",
+        "Eddie B. de Lima Filho",
+        "Lucas C. Cordeiro"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26325",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "program analysis",
+        "model checking"
+      ],
+      "reason": "The paper focuses on model checking for Python programs, which is a form of program analysis, but the main contribution is the development of a model checker rather than the engineering practice.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:44:11.802237"
+    },
+    {
+      "id": 2534,
+      "title": "Resource-Compatible Elision of Speculative Value Construction for Semantic JSON Decoding",
+      "abstract": "Large language models (LLMs) are widely used to generate JSON outputs for downstream applications. Constraint engines check candidate tokens during generation to ensure that the JSON output satisfies structural and semantic requirements. These checks can temporarily construct partial values and then undo the changes, even when a candidate cannot complete a value or trigger a semantic event. We propose a method that accelerates candidate-token checks by identifying when temporary value construction and its associated undo work can be safely skipped. The method preserves the engine's constraint decisions and resource-limit behavior. We implement and evaluate our method in two constraint engines, MaskForge and OC-Sidememory. On 24 preselected configuration fields from 12 repositories, the method achieves geometric mean speedups of 2.34-3.76 times in processing fixed, complete JSON output sequences. Comparisons use the fastest warmed traversal baseline, selected per instance from implementations without our optimization. With Qwen2.5-Coder-3B-Instruct, our method speeds up full requests by 1.16$\\times$ on CPU compared with native MaskForge. When GPU (Metal) inference runs concurrently with constraint checking, speedups are 1.24$\\times$ for single requests and 1.32$\\times$ for batches of four requests. All 1,025 paired generations produce identical token sequences and output bytes. Capture and imported-membership tasks extend the measured gains to additional runtime semantic relations.",
+      "authors": [
+        "Qibai Chen",
+        "Haoting Qiu",
+        "Mengxiao Qian"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26115",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Performance Optimization",
+        "Code Quality"
+      ],
+      "reason": "The paper focuses on optimizing the performance of JSON decoding using large language models, which is adjacent to software engineering but not its main focus.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:43:02.075125"
+    },
+    {
+      "id": 2533,
+      "title": "Rechecking Root-Cause Analysis Benchmark Comparisons Without Reruns",
+      "abstract": "When root-cause analysis (RCA) benchmarks patch labels, metrics, or logs, reported scores can still be recalculated from saved records, yet teams cannot tell if \"B beats A\" still holds. We introduce proof-carrying RCA evaluation to verify revised comparisons without rerunning methods. It binds claims to versioned contracts, bounds compatible histories via shared case constraints, and decouples verdicts from exact scores to emit checkable certificates, fail-safe abstentions, or targeted log checks. On 510 repaired RCAEval queries, our verifier lifts decided predicates from 91 to 126 (+38.5%; 134, +47.3% with one added contract premise) over independent bounds. It flags 13/220 OpenRCA 2 comparisons as unverifiable from six real label edits (4.5x); under controlled Greptime tag hiding, it isolates and resolves 38/66 pairs via verified reads of the 33% replaced runs. Our framework also derives a 42-bit Sock Shop retention mask that restores subgroup audits.",
+      "authors": [
+        "Tianqi Zhang",
+        "Wei Li",
+        "Lijun Cai",
+        "Lixin Zhao",
+        "Aimin Yu",
+        "Dan Meng"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26092",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "software testing",
+        "benchmarking"
+      ],
+      "reason": "The paper focuses on verifying root-cause analysis benchmarks without rerunning methods, which is adjacent to software testing and benchmarking practices in SE, but the main contribution is in the verification framework rather than the engineering practice.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T20:42:40.665841"
+    },
+    {
+      "id": 2527,
+      "title": "AsmScout: Learning What to Inspect in Assembly Code under an Evidence Budget",
+      "abstract": "A control-flow summary can identify the block that governs a loop's exit. Inspecting that block reveals the condition that ends the loop. AsmScout learns to follow such clues in assembly code, deciding what to inspect next and when to answer under an evidence budget. Across three model families, adding reinforcement learning to trajectory supervision improves binary code retrieval and budgeted reasoning. For Qwen2.5-Coder-7B, mean reciprocal rank rises from 0.2194 to 0.3355. On reasoning tasks, adaptive inspection outperforms a prescribed plan. Even when the model plans its own requests for each question, revising them as evidence arrives raises mean answer quality from 0.5325 to 0.6353 at the same evidence budget. The Qwen policy trained without tools leads on direct prediction, suggesting that finding relevant code and interpreting it are distinct skills.",
+      "authors": [
+        "Rongze Chen",
+        "Xinyi Wang",
+        "Qiyuan Chen",
+        "Chunfu Jia"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.25829",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "program analysis",
+        "code understanding"
+      ],
+      "reason": "The paper focuses on learning to inspect assembly code under an evidence budget, which is more about code understanding and program analysis rather than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T18:03:14.776341"
+    },
+    {
+      "id": 550,
+      "title": "Configuration Testing of an Artificial Pancreas System Using a Digital Twin: An Evaluative Case Study",
+      "abstract": "ABSTRACT The recent growth in popularity of wearable medical devices has improved the quality of life of people with medical conditions. Testing such devices may require users to configure these systems using physical trials, putting themselves in potentially dangerous scenarios. Misconfiguration of such devices has caused disease misdiagnoses and incorrect drug prescriptions. Digital twins have been proposed as an opportunity to reduce such risks of testing system configurations in simulated environments, decoupling the user from the system under test. In this paper, we perform an evaluative case study to assess the use of a digital twin for configuration testing of an artificial pancreas system (APS) control algorithm. These systems regulate the blood glucose levels in people with type 1 diabetes mellitus, and so misconfigurations can cause severe hypoglycaemia or hyperglycaemia, which can be life‐threatening. We tested the OpenAPS control algorithm against 156 people's clinical data. We found that our digital twin provided an accurate simulation environment to perform configuration testing and accurately predict blood glucose–insulin behaviour. We evaluated different APS configurations, identifying a potentially unsafe configuration without the risks associated with a physical trial. We identified the challenges associated with modelling clinical data, which could lead to misinterpretations in configuration testing and the reduction of test reliability when modelling stochastic body dynamics.",
+      "authors": [
+        "Richard Somers",
+        "Neil Walkinshaw",
+        "Robert M. Hierons",
+        "Daisy Elliott",
+        "Ahmed Iqbal",
+        "Emma Walkinshaw"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4407046752",
+      "published_date": "2025-01-30",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing",
+        "modeling"
+      ],
+      "reason": "The paper primarily focuses on the use of digital twins for testing medical devices, which is not a core Software Engineering topic. However, it does involve testing and modeling, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T16:07:39.058600"
+    },
+    {
+      "id": 350,
+      "title": "Design of explanation user interfaces for interactive machine learning using the example of a knowledge graph-based approach to explainable process analysis",
+      "abstract": "Abstract The practical use of AI technologies with user interactions (e.g. in the form of self-service applications in consulting) require users to be able to understand and comprehend the results generated. A knowledge graph-based approach to process analyses with interactive machine learning methods identifies weaknesses and suitable improvement measures in business processes. In order to present the analysis results in a user-understandable way, e.g. for consulting clients, and to enable verification and corrections by expert users, an explainable and user-friendly interface is required. While many explainable AI researchers deal with computational aspects of generating explanations, there is less research on the design of eXplanation User Interfaces (XUI). In this paper, a systematic literature review identifies 41 XUIs for interactive machine learning, deriving design components and summarizing them in a design catalog, which forms the basis for specifying requirements on these interfaces. For evaluation purposes, requirements objectives regarding an XUI for the knowledge graph-based approach of process analysis were defined and specified with the help of selected design components from the design catalog. The requirements specifications were afterwards implemented and demonstrated using an example process. An evaluation with process analysts and consultants shows that it depends not on a high number of implemented design components, but rather on a careful selection of different forms of explanation (e.g. visual, textual) for both local and global explanation content in order to present analysis results in a comprehensible and understandable way. XUI with interaction functions for verifying and correcting analysis results increase the willingness to use AI systems. This can help to improve the acceptance of AI technologies in day-to-day consulting for both consultants and their clients.",
+      "authors": [
+        "Anne Füßl",
+        "Volker Nissen"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4409131880",
+      "published_date": "2025-03-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Requirements Engineering"
+      ],
+      "reason": "The paper focuses on the design of explanation user interfaces for interactive machine learning, which is not a core Software Engineering topic. However, it does include a minor aspect of Requirements Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T16:06:16.642070"
+    },
+    {
+      "id": 349,
+      "title": "Tracing content requirements in financial documents using multi-granularity text analysis",
+      "abstract": "Abstract The completeness (in terms of content) of financial documents is a fundamental requirement for investment funds. To ensure completeness, financial regulators have to spend significant time carefully checking every financial document based on relevant content requirements, which prescribe the information types to be included in financial documents (e.g., the fund name, the description of shares’ issue conditions and procedures). Although several techniques have been proposed to automatically detect certain types of information in documents across application domains, they provide limited support to help regulators automatically identify the text chunks related to financial information types, due to the complexity of financial documents and the diversity of the sentences typically characterizing an information type. In this paper, we propose FITI to trace content requirements in financial documents with multi-granularity text analysis. Given a new financial document, FITI first selects a set of candidate sentences for efficient information type identification. Then, to rank candidate sentences, FITI uses a combination of rule-based and data-centric approaches, by leveraging information retrieval (IR) and machine learning (ML) techniques that analyze the words, sentences, and contexts related to an information type. Finally, using a list of domain-specific indicator phrases related to each information type, a heuristic-based selector, which considers both the sentence ranking and domain-specific phrases, determines a list of sentences corresponding to each information type. We evaluated FITI by assessing its effectiveness in tracing financial content requirements in 100 real-world financial documents. Experimental results show that FITI is able to provide accurate identification with average precision, recall, and $$\\hbox {F}_1$$ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:msub> <mml:mtext>F</mml:mtext> <mml:mn>1</mml:mn> </mml:msub> </mml:math> -score values of 0.824, 0.646, and 0.716, respectively. The overall accuracy of FITI significantly outperforms the best baseline (based on a transformer language model) by 0.266 in terms of $$\\hbox {F}_1$$ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:msub> <mml:mtext>F</mml:mtext> <mml:mn>1</mml:mn> </mml:msub> </mml:math> -score. Furthermore, FITI can help regulators detect about 80% of missing information types in financial documents.",
+      "authors": [
+        "Xiaochen Li",
+        "Domenico Bianculli",
+        "Lionel Briand"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4409163690",
+      "published_date": "2025-03-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Requirements Engineering"
+      ],
+      "reason": "The paper's main contribution is about tracing content requirements in financial documents using text analysis, which is not directly related to software engineering practices. However, it does involve requirements engineering, which is a software engineering topic.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T16:05:59.188373"
+    },
+    {
+      "id": 539,
+      "title": "MFLog: Log Sequence Anomaly Detection via Multifeature Extraction",
+      "abstract": "ABSTRACT System logs play a vital role in recording operational behaviours and internal states. However, most of the research mainly focused on the log template features, without considering other features such as components and levels. Facing this challenge, we propose MFLog, a log sequence anomaly detection approach via multifeature extraction. Firstly, a log sequence feature extraction method based on the optimized BERT model and Bi‐LSTM is proposed, which adopts the idea of out‐of‐manifold regularization to optimize the BERT model, employs Mixup as a form of out‐of‐manifold regularization to impose linear constraints on the out‐of‐manifold input space of the model, and extracts the sequence features of the log templates by using the optimized BERT model. Then, we utilize Bi‐LSTM to analyse log components and levels, aiming to detect workflow‐related anomalies and distinguish logs across different severity levels. Secondly, we propose a method for log sequence anomaly detection using dynamic weights. This method adaptively integrates log template, component, and level features using dynamic weights, effectively addressing the issue of feature redundancy and reducing the computational complexity caused by direct feature concatenation. Comparative experiments conducted on two publicly available datasets demonstrate that MFLog outperforms several state‐of‐the‐art approaches in Precision, Recall and F1‐score.",
+      "authors": [
+        "Zhiying Cao",
+        "Peipeng Wang",
+        "Yanwei Qiu",
+        "Xuejie Wang",
+        "Xiuguo Zhang",
+        "Weigang Xu"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4415409037",
+      "published_date": "2025-10-21",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "log analysis",
+        "anomaly detection"
+      ],
+      "reason": "The paper focuses on log sequence anomaly detection, which is relevant to software maintenance and debugging, but the main contribution is the machine learning model rather than the engineering practice.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T14:14:10.639022"
+    },
+    {
+      "id": 2483,
+      "title": "How Do Large Language Models Perform in Deep Learning Code Generation? An Empirical Study",
+      "abstract": "Deep Learning (DL) has become a cornerstone of modern artificial intelligence, driving significant advances in fields such as computer vision and natural language processing. However, DL programming remains challenging for less-experienced developers due to the inherent complexity of graph-based structures and implicit semantic constraints, which differ significantly from those in general-purpose code. In light of these challenges, Large Language Models (LLMs) have recently demonstrated strong potential in code generation, leading to considerable efforts to evaluate their performance. However, existing studies, such as HumanEval, primarily focus on general code and fail to capture the distinct challenges inherent in DL code generation. As a result, the capabilities of LLMs for DL code generation remain unclear. To fill this gap, we conducted an empirical study to evaluate the performance of eight LLMs under four prompting methods. This study focuses on three critical dimensions: code syntax, semantics, and executability, which correspond to the syntactic quality, semantic accuracy, and run-time executability of the generated code, respectively. To support this study, we constructed DeepEval, a benchmark consisting of 100 DL code generation tasks. Based on the code generated by LLMs on DeepEval, we further taxonomized and analyzed numerous failure cases to uncover common weaknesses of LLMs across these dimensions. Our analysis yielded 14 findings, with representative examples as follows: (i) in syntax, LLMs frequently fail to manage imports and variables due to limited awareness of global context and a tendency to hallucinate the elements of DL APIs; (ii) in semantics, LLMs struggle to organize API calls into corresponding DL model structures, particularly when multiple API call sequences are required; (iii) in executability, LLMs are more prone to inter-layer errors (e.g., tensor shape mismatch) than intra-layer errors. These errors primarily stem from the numerical, type, and structural constraints that are inherently implicit in DL code. Building on these findings, we propose a set of implications and guidelines for DL practitioners and LLM developers to support best practices and uncover potential opportunities.",
+      "authors": [
+        "Xiangyue Ma",
+        "Xiaoting Du",
+        "Chenglong Li",
+        "Jiangtao Meng",
+        "Xiaoke Fang",
+        "Wenjie Ding",
+        "Zheng Zheng"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7161130919",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "empirical studies of development practice",
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper's main contribution is evaluating the performance of LLMs in generating deep learning code, which is more aligned with machine learning and AI rather than core software engineering practices.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T14:13:21.087917"
+    },
+    {
+      "id": 2482,
+      "title": "How Multi-Modal LLMs Reshape Visual Deep Learning Testing: A Comprehensive Study through the Lens of Image Mutation",
+      "abstract": "Visual Deep Learning (VDL) systems power safety–critical applications like autonomous driving and demand comprehensive testing, where generating diverse image mutations is crucial. Recently, Multi-Modal Large Language Models (MLLMs) introduced instruction-driven methods, offering a unified paradigm of creating diverse and complex image mutations by describing them in text. Despite the promise, their mutation quality and applicability remain largely unexplored. We present the first study assessing MLLM’s adequacy in VDL testing, focusing on the semantic validity of mutated images, their alignment with text instructions (prompts), and the faithfulness in preserving unchanged semantics. Through large-scale human studies and quantitative analysis, we identify MLLMs’ potential. Notably, while SoTA MLLMs (e.g., GPT-4V) struggle with editing already-appeared semantics in images (e.g., rotating objects), they enable novel “semantic-replacement” mutations (e.g., “dress a dog with clothes”) that were infeasible previously. These mutations bring new semantics, effectively triggering unique VDL faults. Thus, MLLM-based mutations are a vital complement to traditional methods, not a replacement. Building on our findings, we develop new testing metrics tailored to MLLM-enabled mutations and summarize lessons for employing and designing MLLM mutation pipelines in different testing scenarios. Our evaluation framework and generated dataset form a reusable benchmark for future research.",
+      "authors": [
+        "Liwen Wang",
+        "Yuanyuan Yuan",
+        "Ao Sun",
+        "Zongjie Li",
+        "Pingchuan Ma",
+        "Daoyuan Wu",
+        "Shuai Wang"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7161123874",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing and debugging",
+        "program analysis"
+      ],
+      "reason": "The paper primarily focuses on the application of multi-modal LLMs in visual deep learning testing, which is a software engineering adjacent field. It discusses the use of LLMs for generating mutated images to test VDL systems, but the main contribution is the evaluation of the LLM's capabilities rather than the engineering practice.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T14:13:11.085500"
+    },
+    {
+      "id": 2481,
+      "title": "Navigating the Risks: A Survey of Security and Privacy Threats in LLM-Based Agents",
+      "abstract": "Large Language Models (LLMs) are increasingly embedded into software engineering workflows as autonomous or semi-autonomous agents for code generation, test synthesis, tool orchestration, and end-to-end task automation. While these agentic capabilities promise substantial productivity and quality gains, they also introduce distinct security and privacy risks at the levels of artifacts, processes, and socio-technical deployment pipelines. These risks threaten the trustworthiness of LLM-powered software and complicate core engineering activities such as specification, design, verification, maintenance, and governance. This survey systematizes the threat landscape for LLM-based agents from a software engineering perspective. We propose a taxonomy organized by threat sources and their impacts across the software lifecycle, explicitly capturing cross-module and cross-stage attack surfaces (e.g., tool-use mediation, memory management, and environment interaction). We further distill six agent features grounded in information-flow and control-flow properties that shape risk exposure. We synthesize current mitigation techniques and their limitations for each feature, and conduct four case studies on web search, gaming, navigation, and software development to illustrate practical risks and failure modes. Building on these analyses, we outline research directions in data, methodology, and policy to guide the development of secure and trustworthy LLM-based agents.",
+      "authors": [
+        "Yuyou Gan",
+        "Yi Yang",
+        "Z W",
+        "Ping He",
+        "Rui Zeng",
+        "Yiming Wang",
+        "Qingming Li",
+        "Chunyi Zhou",
+        "Songze Li",
+        "Ting Wang",
+        "Yunjun Gao",
+        "Yingcai Wu",
+        "Shouling Ji"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7160556498",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "security",
+        "privacy"
+      ],
+      "reason": "The paper primarily focuses on security and privacy threats in LLM-based agents, which are software systems. However, the main contribution is about the threats and mitigation strategies rather than the software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T14:12:51.785432"
+    },
+    {
+      "id": 2473,
+      "title": "Bytecode Obfuscation for Smart Contracts via Structural and Semantic Perturbation",
+      "abstract": "Smart contracts are critical to blockchain but face significant security challenges, where potential vulnerabilities can lead to financial losses and undermine system trustworthiness. Code obfuscation has emerged as a crucial technique for countering reverse engineering and enhancing contract security. However, existing methods suffer from three major limitations: (1) current bytecode obfuscation methods are primarily designed for traditional programming languages and cannot be directly applied to Solidity; (2) these methods exhibit limited resistance against advanced decompilation tools; and (3) they often result in high gas consumption. To this end, we propose BOSC, a novel bytecode obfuscation method that integrates four obfuscation strategies from both structural and semantic perspectives to enhance obfuscation effectiveness. Specifically, in structural perturbation, we adopt and refine incomplete instruction obfuscation and false branch obfuscation, while in semantic perturbation, we improve and employ instruction reordering obfuscation and flower instruction obfuscation. Experimental results demonstrate that BOSC significantly increases the decompilation failure rate from 6.06% to 96.4%, and raises cyclomatic complexity by 81.83%, providing robust protection against automated attacks. This improvement incurs only a modest additional gas cost of 1,792 gwei, which translates to an approximate expense of 0.33869 USD, thereby achieving a balance between obfuscation effectiveness and economic efficiency.",
+      "authors": [
+        "Pengcheng Zhang",
+        "Xiao Wang",
+        "Yanxiang Tong",
+        "Hai Dong",
+        "Y H Xiao",
+        "Shunhui Ji"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7154745866",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code quality",
+        "security"
+      ],
+      "reason": "The paper's main contribution is about obfuscation techniques for smart contracts, which is more aligned with security and code quality rather than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T12:33:53.091931"
+    },
+    {
+      "id": 2468,
+      "title": "Lool: Low-Overhead, Optimization-Log-Guided Compiler Fuzzing—RCR Report",
+      "abstract": "This RCR report documents the Lool artifact package that accompanies our TOSEM manuscript Lool: Low-Overhead, Optimization-Log-Guided Compiler Fuzzing. The submission bundles the raw fuzzing campaign directories, Python analysis scripts, and documentation that allow reviewers to regenerate all analyses and plots reported in the paper. The package is available on Zenodo under the DOI 10.5281/zenodo.18314645 (https://doi.org/10.5281/zenodo.18314645); all contents are archived on a FAIR-compliant platform. Because license restrictions keep us from redistributing the proprietary GraalVM-based fuzzer, the artifact focuses on the collected data and the downstream analysis pipeline.",
+      "authors": [
+        "Felix Berlakovich",
+        "Florian Schwarcz",
+        "Gergö Barany",
+        "Hanspeter Mössenböck",
+        "Stefan Brunthaler"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7154038604",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "fuzzing",
+        "compiler optimization"
+      ],
+      "reason": "The paper focuses on compiler fuzzing and optimization, which are related to software testing and maintenance, but the main contribution is about the fuzzing technique and data analysis rather than engineering practice.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T12:33:02.823785"
+    },
+    {
+      "id": 339,
+      "title": "NetCarbTrace: A Probing Tool to Measure and Explore the Carbon Footprint of Computer Networks",
+      "abstract": "Current methods for calculating sustainability metrics of network links are based on fixed-rate estimations. We present a context-aware model of energy consumption, also providing an open-source tool that enables developers to use the Internet more efficiently. In a proof of concept, we collected and analyzed a two-month dataset covering 43 AWS and Microsoft endpoints.",
+      "authors": [
+        "Roberto Vergallo",
+        "Antonio Campa",
+        "Simone Casciaro",
+        "Giovanni Ciccarese",
+        "Antonio Mongelli",
+        "Luca Mainetti"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4416707556",
+      "published_date": "2025-11-26",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps",
+        "CI/CD"
+      ],
+      "reason": "The paper's main contribution is a context-aware model of energy consumption and a tool for measuring carbon footprint, which is not directly related to software engineering practices. However, it mentions developers and efficiency, which are minorly related to DevOps and CI/CD.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:45:57.127127"
+    },
+    {
+      "id": 564,
+      "title": "KAN–U‐Net: An Enhanced KAN‐Fused U‐Net for Medical Image Segmentation",
+      "abstract": "The U‐Net model has demonstrated strong performance in the field of medical image segmentation. Moreover, several enhanced and improved versions of this model have emerged by incorporating transformer or MLP modules. However, these network models still face challenges in overcoming the limitations of linear modeling and the lack of interpretability. Based on the excellent performance of Kolmogorov–Arnold network (KAN) in terms of accuracy and interpretability, we propose a new architecture called KAN–U‐Net. This architecture fuses the KAN network module into the U‐Net model, allowing KAN–U‐Net to inherit the original performance of U‐Net while also fusing the nonlinear representation ability and interpretability of KAN networks. The experiments on multiple datasets demonstrate that the KAN–U‐Net model outperforms in terms of precision and accuracy.",
+      "authors": [
+        "Cheng Zhu",
+        "Weiping Zhu",
+        "Liu Jin",
+        "Wei Li",
+        "Yongqiang TANG",
+        "Xiao Liu",
+        "Xin Wang"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7160169841",
+      "published_date": "2026-01-01",
+      "relevance_class": "general_cs",
+      "se_extent": "none",
+      "se_topics": [],
+      "reason": "The paper focuses on a new neural architecture for medical image segmentation, which is a general computer science topic.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:44:18.618205"
+    },
+    {
+      "id": 563,
+      "title": "ESORecon‐Net: A Novel Framework for Enhanced Brain MRI Image Reconstruction Using Echo State Networks and Osprey Optimization",
+      "abstract": "This study uses advanced approaches on the enlarged BRATS dataset to increase brain magnetic resonance imaging (MRI) image reconstruction accuracy and reliability. This study addresses MRI image processing issues such as noise, artifacts, and high‐quality reconstruction. These traits are essential for brain tumor detection and analysis. This effort aims to establish a comprehensive image processing pipeline that standardizes MRI images, reduces noise, and improves clarity for better image reconstruction. ESORecon‐Net, which combines the echo state network (ESN) and osprey optimization algorithm (OSPREY), manages raw k‐space data cleverly and improves reconstruction. The model’s dual‐phase optimization ensures accuracy and efficiency in reconstructing high‐quality MRI images. The proposed ESORecon‐Net achieved a peak signal‐to‐noise ratio (PSNR) of 49.12 dB and a structural similarity index measure (SSIM) of 0.993, surpassing existing methods such as the fully sampled k‐space‐trained network (FS‐kNet) and motion‐informed deep learning network (MIDNet). These results confirm ESORecon‐Net’s effectiveness in enhancing brain MRI image reconstruction, improving both image quality and computational performance.",
+      "authors": [
+        "N. Sashi Prabha",
+        "N. Rama Rao"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7124700128",
+      "published_date": "2026-01-01",
+      "relevance_class": "general_cs",
+      "se_extent": "none",
+      "se_topics": [],
+      "reason": "The paper focuses on medical image processing and optimization techniques, with no mention of software engineering practices or challenges.",
+      "confidence": 1.0,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:44:10.392629"
+    },
+    {
+      "id": 562,
+      "title": "Knowledge Extraction From Big Data Using Feature Classification and Ensemble Learning With Granular Computing",
+      "abstract": "Managing large‐scale data, particularly those with high‐dimensional features, poses a significant challenge in data analysis. With the rapid growth in data generation and the increasing importance of data analysis for researchers, extracting meaningful patterns from big data has become a critical concern. Data analysts utilize data mining techniques to discover knowledge, extract patterns, and generate rules. However, the high number of features often leads to substantial computational costs, requiring advanced hardware resources. Moreover, the ability to derive interpretable classification rules in high‐dimensional big data systems is essential. This paper proposes a method for knowledge extraction from big data using rule‐based granular computing (GrC). Initially, the architecture extracts preliminary fuzzy rules using GrC techniques and fuzzy clustering. Subsequently, it employs ensemble learning to generate optimized Takagi–Sugeno–Kang (TSK) rules. The results indicate that effective feature selection through fuzzy clustering significantly contributes to the generation of optimal rules. Furthermore, experimental outcomes demonstrate that the proposed model achieves notable performance improvements compared to conventional algorithms such as Random Forest and standard gradient Boosting.",
+      "authors": [
+        "Mohammad Nematpour",
+        "Farnaz Mahan",
+        "W PEDRYCZ",
+        "Habib Izadkhah"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7154469995",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "data mining"
+      ],
+      "reason": "The paper focuses on data mining and machine learning techniques for big data, with only minor mention of software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:44:02.221596"
+    },
+    {
+      "id": 560,
+      "title": "MAD‐HAR: Privacy‐Preserving On‐Device Human Action Recognition via Multiagent LLM Debate",
+      "abstract": "Human action recognition (HAR) is a fundamental component of ubiquitous computing, yet its wide‐range applications are hindered by privacy concerns. Specifically, high‐accuracy models typically require cloud‐based processing that compromises sensitive visual data, while privacy‐preserving on‐device models suffer from limited reasoning capacities and frequent hallucinations. To resolve this conflict, we introduce multiagent debate for HAR (MAD‐HAR), a novel framework designed for strictly local environments. MAD‐HAR leverages a lightweight vision–language model (VLM) with a granular prompt to convert visual inputs into semantic captions, anonymizing data before inference. To mitigate reasoning failures, a heterogeneous ensemble of diverse small and medium language model agents (ranging from 8B to 14B parameters) engages in a structured multiround debate. Rather than outputting simple labels, agents are prompted to generate structured rationales to explicitly justify their logic, utilizing collaborative critique to override hallucinations. We evaluate our approach on public benchmarks. Preliminary experiments guided the selection of the optimal VLM backbone, while extensive main and ablation studies suggest that scaling to a seven‐agent pool with rationale‐driven debate synthesizes higher‐order reasoning. Experimental results show that MAD‐HAR significantly improves macro‐F1, while maximizing consensus and yielding consistent net error rectification.",
+      "authors": [
+        "Xuecheng Zhou",
+        "Zepeng Gu",
+        "Chenyu Zuo",
+        "Shan Jiang",
+        "Mingjin Zhang",
+        "Jianguo Chen"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7153166184",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD"
+      ],
+      "reason": "The paper's main contribution is about a machine learning model for human action recognition, with a minor focus on the deployment aspect of software engineering, specifically on-device processing.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:43:42.549551"
+    },
+    {
+      "id": 559,
+      "title": "Loan Default Prediction Method Based on Sample Optimisation and Bagging Integration With CatBoost‐GRU",
+      "abstract": "Currently, with the development of the financial market and the increase of personal credit products, the phenomenon of personal loan default has also attracted widespread attention. How to make effective predictions of loan default has become a research hotspot and difficulty in this field. This article addresses the problems in existing loan default prediction methods. Based on the domain knowledge of consumer loan defaults and machine learning theory, it is proposed to use a hybrid sampling method based on Mahalanobis distance SMOTEENN to balance the dataset. The sampling method is further extended from the original credit card fraud research to the study of loan default prediction. The balanced dataset is used to integrate categorical boosting (CatBoost)‐GRU model with Bagging for consumer loan default prediction. First, the loan dataset of Lending Club platform is selected for default prediction experiments. Then, to further validate the effectiveness of the method, the method is applied to the loan default dataset of Kiva for further validation. Finally, through the comparison of the experimental results, it is proved that the method based on Mahalanobis Distance SMOTEENN hybrid sampling and Bagging integrating CatBoost‐GRU can be very effective in loan default prediction. The method has strong application potential and practical effects in loan default prediction research, which not only improves the accuracy and efficiency of default prediction but also provides a wide range of insights and methodological references for the solution of similar problems.",
+      "authors": [
+        "Zhichao Xie",
+        "Xuan Huang"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7127435246",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "data balancing",
+        "model integration"
+      ],
+      "reason": "The paper's main contribution is in the domain of machine learning and financial prediction, with only minor relevance to software engineering through data balancing and model integration.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:43:32.682620"
+    },
+    {
+      "id": 558,
+      "title": "Directed Acyclic Graph‐Based Blockchain Performance Analysis and Its Secure Operation in Opportunistic Networks",
+      "abstract": "Directed acyclic graph (DAG)‐based blockchain is a promising paradigm of a blockchain system. During DAG‐based consensus processes, nodes generate blocks in parallel, as well as voting YES on the previous blocks. It makes the DAG‐based blockchain a performance advantage in terms of confirmation delay and transaction throughput. However, Byzantine faults affect DAG‐based blockchain performance by not voting on blocks. The related analysis has not been explored. To this end, based on the most typical DAG‐based consensus mechanism with Byzantine Fault Tolerance, hashgraph, we investigate the resilience of the DAG‐based blockchain when Byzantine faults do not vote on blocks. First, we propose differential equations to model the running processes of the DAG‐based blockchain in both high‐load and low‐load networks. It reveals the impact of Byzantine nonvoting behaviors on blockchain performance in a mathematical manner. Second, Byzantine nonvoting adversaries can leave the target node orphaned in an opportunistic network of low‐load regimes. We propose a ranger‐assisted DAG‐based blockchain to alleviate the problem. It employs a group of rangers to collectively commit blocks and introduces the reputation, selection probabilities, and shuffling of rangers to supervise node behaviors. The performance of the proposed blockchain is also quantitatively analyzed. Third, we develop a blockchain simulator. The numerical results indicate the validity of the proposed analysis and the efficiency of the proposed blockchain.",
+      "authors": [
+        "Ruilin Lai",
+        "Gansen Zhao",
+        "Zhihao Hou",
+        "Qizhi Zhang",
+        "Junjie Zhou",
+        "Yale He"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7118184857",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD",
+        "code quality"
+      ],
+      "reason": "The paper primarily focuses on blockchain performance and security, which are not core Software Engineering topics. However, it does touch on aspects of DevOps and CI/CD in the context of blockchain operations and code quality in terms of performance analysis.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:43:23.159354"
+    },
+    {
+      "id": 557,
+      "title": "A Private Blockchain and IPFS‐Based Secure and Decentralized Framework for People Surveillance via Deep Learning Techniques",
+      "abstract": "The modern metropolis essentially demands the use of state‐of‐the‐art, real‐time surveillance systems, which should be reliable, scalable, and respectful of privacy at the same time. Critical shortcomings in traditional architectures are single points of failure, poor scalability, frequent data breaches, and inadequately managed privacy. These aspects of themselves make it inept for the demands of dynamic, fast‐paced city environments, without which reliability, security, and adaptability cannot be compromised at any cost. This brings to light the critical need for innovative and decentralized solutions that can overcome these challenges comprehensively. In our proposed approach, a decentralized framework integrates private blockchain technology via Ethereum, a hybrid cryptography model combining advanced encryption standard (AES) and Rivest–Shamir–Adleman (RSA) encryption, and state‐of‐the‐art deep learning techniques such as YOLOv8, DeepSort, and ArcFace. Blockchain technology ensures metadata is immutable and transparent, thus saving metadata from unauthorized access and tampering. The hybrid cryptography model encrypts sensitive data through AES and securely shares the key of AES through RSA encryption, while decryption is efficiently done in a key management system (KMS). Furthermore, YOLOv8 and DeepSort can be used for high‐precision object detection and real‐time tracking, and ArcFace can be used for facial recognition, meeting the split‐second decision‐making required in urban surveillance. Extensive experiments are performed, and the results indicate that the proposed framework enhances detection precision, tracking accuracy, real‐time responsiveness (60 FPS), and resistance to tampering (&gt;99% chain quality per quorum Byzantine fault tolerance [QBFT]) without compromising efficiency. The adaptive and reliable solution meets modern urban surveillance demands that are evolving at an ever‐increasing pace. The scalability of the operation further ensures enhanced public safety. This paper discusses a decentralized urban surveillance system that is both tamper‐proof and secure using current blockchain technologies, InterPlanetary file system (IPFS), hybrid AES–RSA, and deep learning technologies to mitigate the risks of a traditional centralized system, such as data tampering and privacy violations. The system uses the Ethereum blockchain to provide immutable metadata, the IPFS protocol to create a fully distributed storage system of video and image frames, and an off‐chain KMS service to distribute the keys to the authorized edge devices. The system utilizes real‐time object detection (YOLOv8), tracking (DeepSort), and face recognition (ArcFace) to perform inference locally on the edge devices. We have performed experiments that demonstrate the tamper‐proof and secure scalability with low latency and secure tamper‐proof data integrity of this urban surveillance system in ever‐changing urban environments.",
+      "authors": [
+        "Shihab Sarar",
+        "Ali Imran Mehedi",
+        "Fabbiha Tahsin Prova",
+        "Saha Reno"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7118825173",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps",
+        "CI/CD",
+        "security"
+      ],
+      "reason": "The paper primarily focuses on blockchain, IPFS, and deep learning techniques for surveillance, with software engineering aspects limited to DevOps, CI/CD, and security.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T08:43:12.226342"
+    },
+    {
+      "id": 551,
+      "title": "MACD: Online Video Anomaly Detection via Multi‐Agent Counterfactual Dialectics",
+      "abstract": "Online video anomaly detection (VAD) necessitates real‐time inference without access to future temporal context. Existing training‐free methods, while promising, often suffer from correlation bias, misclassifying infrequent but benign actions (e.g., running for exercise) as anomalies due to a lack of causal reasoning. In this paper, we introduce multi‐agent counterfactual dialectics (MACD), a novel framework that reframes VAD from statistical outlier detection to causal falsification. MACD operationalizes this via a structured adversarial debate among three specialized agents: a Prosecutor for high‐recall risk screening, a Skeptic that performs instruction‐conditioned causal interventions to generate benign counterfactual explanations, and an Arbitrator that adjudicates the final verdict based on the “evidence gap.” To ground this reasoning in visual reality, we construct a visual‐semantic world model using dynamic scene graphs (DSG) and set‐of‐mark (SoM) prompting, reinforced by a visual re‐verification loop (VRL) and a contextual memory bank to mitigate hallucinations. Our “screen‐debate‐decide” protocol ensures computational efficiency by reserving expensive dialectics only for ambiguous frames. Extensive experiments on UCF‐Crime and XD‐Violence demonstrate that MACD achieves state‐of‐the‐art zero‐shot performance.",
+      "authors": [
+        "Xiaoye Ouyang",
+        "Shijie Liu",
+        "Liu Yuan",
+        "Yue Wang",
+        "Xiaoling Zhu",
+        "Jipeng Qiang"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7154694629",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper's main contribution is in the field of video anomaly detection using machine learning techniques, with software engineering aspects being minor, specifically the use of AI techniques to aid in the detection process.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T07:15:26.178202"
+    },
+    {
+      "id": 330,
+      "title": "Achieving Responsible AI through ESG: Insights and Recommendations from Industry Engagement",
+      "abstract": "As Artificial Intelligence (AI) becomes integral to business operations, integrating Responsible AI (RAI) within Environmental, Social, and Governance (ESG) frameworks is essential for ethical and sustainable AI deployment. This study examines how leading companies align RAI with their ESG goals. Through interviews with 28 industry leaders, we identified a strong link between RAI and ESG practices. However, a significant gap exists between internal RAI policies and public disclosures, highlighting the need for greater board-level expertise, robust governance, and employee engagement. We provide key recommendations to strengthen RAI strategies, focusing on transparency, cross-functional collaboration, and seamless integration into existing ESG frameworks.",
+      "authors": [
+        "Harsha Perera",
+        "Sung Une Lee",
+        "Yue Liu",
+        "Boming Xia",
+        "Qinghua Lu",
+        "Liming Zhu",
+        "Jessica Cairns",
+        "Moana Nottage"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4403704306",
+      "published_date": "2026-01-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on integrating Responsible AI (RAI) within ESG frameworks, with only minor mentions of software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T07:14:28.266334"
+    },
+    {
+      "id": 533,
+      "title": "BanaServe: Unified KV Cache and Dynamic Module Migration for Balancing Disaggregated LLM Serving in AI Infrastructure",
+      "abstract": "ABSTRACT Objective Large Language Models (LLMs) are increasingly deployed in modern AI infrastructure, creating a strong demand for high‐throughput and resource‐efficient serving systems. Disaggregated LLM serving, which decouples prompt prefill from auto‐regressive decode to accommodate their heterogeneous compute and memory characteristics, has emerged as a promising architecture. However, existing disaggregated serving systems suffer from three fundamental limitations: static resource allocation that fails to adapt to highly dynamic workloads, severe load imbalance between compute‐bound prefill and memory‐bound decode stages, and prefix‐cache‐aware routing that skews load distribution and creates performance hotspots. These issues collectively limit resource utilization, scalability, and the ability to meet service level objectives (SLOs) under real‐world workloads. Methods To address these challenges, we propose BanaServe, a dynamic orchestration framework for disaggregated LLM serving that continuously rebalances both computational and memory resources across prefill and decode instances. BanaServe introduces three key mechanisms: (i) layer‐level weight migration to enable coarse‐grained redistribution of computation, (ii) attention‐level Key–Value (KV) cache migration for fine‐grained memory load balancing, and (iii) a Global KV Cache Store with layer‐wise overlapped transmission to decouple routing decisions from cache placement. Together, these mechanisms eliminate cache‐induced hotspots and allow routers to perform purely load‐aware scheduling with minimal latency overhead. BanaServe is implemented on top of state‐of‐the‐art LLM serving frameworks, including vLLM and DistServe. Results We evaluate BanaServe under diverse and challenging workloads, including long‐context inference, bursty request arrivals, and mixed prompt–generation patterns. Experimental results show that, compared to vLLM, BanaServe improves throughput by 1.2–3.9× and reduces total processing time by 3.9%–78.4%. In comparison with DistServe, BanaServe achieves 1.1–2.8× higher throughput while reducing latency by 1.4%–70.1%. These gains are consistent across workload variations, demonstrating BanaServe's robustness under highly dynamic serving conditions. Conclusion BanaServe demonstrates that dynamic, multi‐granularity resource rebalancing and cache‐decoupled routing are essential for efficient disaggregated LLM serving. By jointly addressing resource elasticity, stage imbalance, and cache‐induced load skew, BanaServe substantially improves throughput, latency, and resource utilization in real‐world deployments. This work provides a practical and scalable foundation for next‐generation LLM serving systems operating under dynamic and heterogeneous workloads.",
+      "authors": [
+        "Yan‐Lin He",
+        "Minxian Xu",
+        "Jingfeng Wu",
+        "Juejun Hu",
+        "Chong Ma",
+        "Min Shen",
+        "Le Chen",
+        "Chengzhong Xu",
+        "Qu Lin",
+        "YE Ke-jiang"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4415275341",
+      "published_date": "2026-01-21",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Resource Management",
+        "AI Infrastructure"
+      ],
+      "reason": "The paper focuses on optimizing AI infrastructure for serving large language models, with a minor emphasis on resource management and dynamic orchestration, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T05:35:46.983195"
+    },
+    {
+      "id": 532,
+      "title": "HBAC: Hierarchical‐Based Access Control Model for Storage Management in Data Lake Environments",
+      "abstract": "ABSTRACT Background Traditional storage systems typically use simple access control models that manage permissions at the user or group level. These models, however, are not well suited for data lake environments, where large‐scale and diverse datasets must be accessed concurrently by users across multiple hierarchical levels, and they also have many limitations in terms of maintenance. Aims In this paper, we propose a novel access control model, HBAC (Hierarchical‐Based Access Control), designed to provide hierarchical access control in Ceph‐based distributed storage environments. Methods HBAC introduces a hierarchical structure into permission management, ensuring that higher‐level users are granted broader permissions than lower‐level users. Furthermore, by providing hierarchical group‐based management capabilities, HBAC overcomes the limitations of conventional ACL (Access Control List) models, which only support simple mappings between users and objects. This design also enables fine‐grained and flexible access control, particularly in collaborative, large‐scale data environments. We present a formal permission granting algorithm with specific example scenarios to ensure the stable implementation of HBAC on top of Ceph. This model leverages Ceph's metadata storage to centrally manage permissions without requiring additional software, while ensuring efficient data handling through its distributed architecture. Results and Conclusions Experimental evaluation confirms that Ceph‐based HBAC effectively reflects user hierarchies and reliably provides complex access control. Furthermore, an efficiency comparison on policy representation shows that HBAC achieves approximately a 15‐fold reduction in policy complexity compared to AWS IAM for equivalent permission configurations, and up to 21 times faster permission processing speeds compared to Ceph's default access control mechanisms, demonstrating its superior performance.",
+      "authors": [
+        "Yisac Hong",
+        "Myeong‐Seon Gil",
+        "Sanghun Lee",
+        "Yang‐Sae Moon"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7125614434",
+      "published_date": "2026-01-24",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps",
+        "CI/CD"
+      ],
+      "reason": "The paper's main contribution is a new access control model for storage management, which is more aligned with systems and security research rather than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T05:34:50.081838"
+    },
+    {
+      "id": 531,
+      "title": "Converting Binary Floating‐Point Numbers to Shortest Decimal Strings: An Experimental Review",
+      "abstract": "ABSTRACT Background When sharing or logging numerical data, we must convert binary floating‐point numbers into their decimal string representations. For example, the number π might become 3.1415927. Engineers have perfected many algorithms for producing such accurate, short strings. Aims We present an empirical comparison across diverse hardware architectures and datasets. Methods We benchmarked several established and recent algorithms for converting binary floating‐point numbers (IEEE 754 double‐precision) to their decimal string representations. We executed the conversions across multiple CPU microarchitectures, including recent Intel (Alder Lake, Skylake), AMD (Zen 3, Zen 4), and ARM (Apple M1/M2, Neoverse) processors, using recent versions of GCC, Clang, and platform‐specific compilers and several datasets. Results and Conclusions Cutting‐edge techniques like Schubfach and Dragonbox achieve up to a tenfold speedup over Steele and White's Dragon4, executing as few as 210 instructions per conversion compared to Dragon4's 1500–5000 instructions. Often per their specification, none of the implementations we surveyed consistently produced the shortest possible strings—some generate outputs up to 30% longer than optimal. We find that standard library implementations in languages such as C++ and Swift execute significantly more instructions than the fastest methods, with performance gaps varying across CPU architectures and compilers. We suggest some optimization targets for future research.",
+      "authors": [
+        "Jaël Champagne Gareau",
+        "Daniel Lemire"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7126021253",
+      "published_date": "2026-01-29",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "empirical studies of development practice",
+        "performance optimization"
+      ],
+      "reason": "The paper primarily focuses on the performance of algorithms for converting binary floating-point numbers to decimal strings, which is more aligned with general computer science. However, it includes empirical studies and performance optimization, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T05:34:19.785839"
+    },
+    {
+      "id": 241,
+      "title": "Cost-Effective Adversarial Attacks Against Code LLM With Model Attention",
+      "abstract": "Code LLMs (CLLMs) are vulnerable to adversarial attacks, where semantically identical code mutations mislead models into incorrect predictions. To address this, adversarial training has been proposed, retraining models with adversarial examples generated by attack methods. Among various attack approaches, black-box methods have attracted increasing attention due to their flexibility and applicability. However, existing black-box attack methods face two key challenges: 1) vast mutation spaces limit attack efficiency and effectiveness, and 2) resource-intensive model queries constrain scalability. These challenges hinder the practicality of black-box attacks, especially under resource constraints, prompting the critical question: <italic xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">Can we enhance the efficiency of existing attack methods without compromising their effectiveness?</i> To answer this, we conduct an empirical study using Explainable AI (XAI) techniques to investigate differences between adversarial and non-adversarial (failure) examples. After analyzing state-of-the-art attack methods against two CLLMs, we introduce the concept of <italic xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">model attention deviation</i>, which quantifies differences in the model’s focus between unmutated (original) and mutated code. Our findings reveal that adversarial examples exhibit significant attention deviations, with the direction of deviation critically affecting attack success. Building on these insights, we propose ADVSEL, an efficient adversarial attack framework comprising two proxy components: the Attention Proxy Model (APM), which quickly estimates attention deviations to filter unpromising mutations, and the Deviation Direction Proxy Model (DDPM), which assesses whether attention shifts lead toward incorrect predictions. By integrating these proxy models with existing attack methods, A<sc xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">DV</small>S<sc xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">EL</small> effectively prioritizes promising mutations, significantly improving attack efficiency. Experimental evaluations across five CLLMs, four downstream tasks, and three attack methods demonstrate that ADVSEL maintains comparable attack success rates (a slight ASR reduction of 0.62%–0.70%) while significantly reducing model queries (by 34.98%–42.91%) and runtime (by 20.84%–21.45%). Under resource constraints, ADVSEL consistently outperforms baselines, highlighting its practical advantage in cost-effective adversarial evaluation.",
+      "authors": [
+        "Weifeng Sun",
+        "Naiqi Huang",
+        "Meng Yan",
+        "Li Huang",
+        "Zhongxin Liu",
+        "Xiao Liu",
+        "David Lo"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7129106369",
+      "published_date": "2026-02-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper's main contribution is about improving the efficiency of adversarial attacks on code LLMs, which is not directly related to software engineering practices. However, it uses AI techniques that could potentially help build software.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T03:35:49.017303"
+    },
+    {
+      "id": 386,
+      "title": "Evaluating model quantization in a GenAI-enhanced weed detection pipeline",
+      "abstract": "Deep learning–based weed control systems often struggle with limited training data diversity and constrained computational resources, restricting their effectiveness in real-world deployment. To address these limitations, we introduce a Stable Diffusion–based inpainting framework that progressively augments training datasets in 25% increments, up to 200%, enriching both data volume and variability. We systematically evaluate three state-of-the-art object detection architectures, such as large, small, and nano variants of YOLO11 and YOLOv12, along with large RT-DETR models, under three precision settings (FP32, FP16, INT8) using mAP50 and mAP50-95 evaluation metrics. Experiments on NVIDIA Jetson Orin Nano, NVIDIA Jetson AGX Orin, and spo-comm rugged computing unit reveal that quantization consistently reduces latency and memory footprint, with INT8 compression producing the most compact and fastest models. While INT8 often induces accuracy degradation, we show that this loss is significantly minimized by targeted synthetic augmentation. Notably, small YOLO variants trained with augmented data match, and in some cases surpass, the detection performance of their baseline large counterparts, without added model size or inference cost. Furthermore, utilizing the INT8-quantized Stable Diffusion for data generation preserves augmentation benefits on the downstream models while minimizing generation overhead. In combination, these contributions establish a novel training and deployment strategy for embedded AI in the context of weed detection, demonstrating that small YOLO models, INT8 quantization, and targeted synthetic augmentation can jointly deliver higher efficiency without sacrificing accuracy.",
+      "authors": [
+        "Sourav Modak",
+        "Ahmet Oğuz Saltık",
+        "Anthony Stein"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7131680364",
+      "published_date": "2026-02-26",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD",
+        "code quality"
+      ],
+      "reason": "The paper's main contribution is about model quantization and synthetic data augmentation for weed detection, which are not core Software Engineering topics. However, it does discuss the deployment and efficiency of models on embedded systems, which touches on DevOps and CI/CD and code quality.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T03:33:48.957513"
+    },
+    {
+      "id": 385,
+      "title": "Enhancing IoT object integrity and energy efficiency through DBSCAN and fuzzy Logic-based self-management framework",
+      "abstract": "Ensuring the integrity of Internet of Things (IoT) objects is challenging due to their limited energy and processing resources, as well as their exposure to security threats. Remote Attestation (RA) is a widely used technique that enables a trusted entity, such as a gateway, to verify the integrity of constrained IoT devices remotely. However, applying RA in constrained environments introduces challenges, including redundant attestations, high energy consumption, and vulnerabilities, such as Time-of-Check-Time-of-Use (TOCTOU) attacks. To address these limitations, this paper proposes a novel autonomic IoT framework for self-managing the integrity of IoT objects using a lightweight remote attestation mechanism and the Autonomic Computing paradigm. The proposed approach uses a DBSCAN model to determine when attestation is required, along with a fuzzy-logic system that dynamically selects an appropriate lightweight hash function based on the device state. Meanwhile, the attestation process uses a lightweight HMAC scheme to ensure device integrity. Our proposed framework reduces redundant attestations, optimizes energy consumption, and extends the lifetime of IoT systems, making it suitable for resource-constrained environments.",
+      "authors": [
+        "Abdelhamid Garah",
+        "Nader Mbarek",
+        "Sergey Kirgizov"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7131904166",
+      "published_date": "2026-02-27",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD",
+        "code quality"
+      ],
+      "reason": "The paper focuses on enhancing IoT object integrity and energy efficiency using DBSCAN and fuzzy logic, which are not core SE topics. However, it mentions lightweight remote attestation and autonomic computing, which are related to DevOps and CI/CD practices and code quality.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T03:33:37.554977"
+    },
+    {
+      "id": 384,
+      "title": "ZTL: A block layer ZNS driver",
+      "abstract": "Solid State Disks (SSDs) utilize NAND flash for data storage. Due to the physical characteristics of NAND, host systems would require extensive modifications in order to use flash storage directly. Instead, a firmware component of the SSD, the Flash Translation Layer (FTL), enables host systems to utilize flash storage without modification. However, the FTL performs its own data placement, requiring address translation and garbage collection, leading to performance unpredictability and performance and hardware overheads, as well as an increased cost for flash storage. The Zoned Namespaces (ZNS) specification defines a novel interface for the host to interact with flash that avoids interfacing with the Flash Translation Layer and its shortcomings. In order to use the ZNS interface, a considerable amount of modification on the storage stack of the host is required, which is why F2FS is the only stable file system with ZNS support today. In this paper, we present the host-side Zoned Translation Layer (ZTL) and extend our previous work on ZTL by providing additional experiments and implementation details. ZTL provides abstractions and functionalities required by many file systems to support ZNS devices. We demonstrate the feasibility of ZTL by providing the first EXT4 implementation for ZNS devices and by comparing our implementation of ZNS support for F2FS with the native ZNS support of F2FS, showing that ZTL decreases implementation overheads for file system developers while performance is sustained or improved.",
+      "authors": [
+        "Jan Sass",
+        "André Brinkmann",
+        "Matias Bjørling",
+        "Xubin He",
+        "Reza Salkhordeh"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7133361002",
+      "published_date": "2026-03-03",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps",
+        "CI/CD"
+      ],
+      "reason": "The paper focuses on the implementation and optimization of a storage driver, which is more aligned with systems and storage research rather than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T01:35:24.515750"
+    },
+    {
+      "id": 383,
+      "title": "Certificateless privacy-preserving multidimensional data aggregation scheme with fault-tolerance for fog-based smart grids",
+      "abstract": "In fog-based smart grids, smart meters collect users’ electricity data in real time and transmit it to fog node (FN) for aggregation. Then FN sends the aggregated data to control center for in-depth analysis. Throughout this process, data privacy preservation must be implemented, for which privacy-preserving data aggregation (PPDA) serves as a viable solution. However, most existing PPDA schemes do not support multidimensional data aggregation and fault-tolerance(i.e. scheme can still achieve data aggregation even when some devices malfunction), and these schemes are vulnerable to collusion attacks and have high computational and communicational overheads. To address these issues, this paper proposes a certificateless privacy-preserving multidimensional data aggregation scheme with fault-tolerance. The scheme first employs Chinese Remainder Theorem to integrate multidimensional data into a single data, followed by data obfuscation using the updated blind factors, and subsequently encrypts the data via the Paillier homomorphic encryption. Security analysis indicates that the scheme achieves data confidentiality and authenticity while resisting collusion attacks. Performance comparisons indicate its advantages in both communicational and computational overheads.",
+      "authors": [
+        "Zejia Li",
+        "Lunzhi Deng Lunzhi Deng",
+        "Xidan Xiao",
+        "Na Wang",
+        "Lanlan Liu",
+        "Siwei Li"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7133618809",
+      "published_date": "2026-03-05",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "fault-tolerance",
+        "data privacy"
+      ],
+      "reason": "The paper focuses on data privacy and fault-tolerance in smart grids, which are adjacent to Software Engineering but not the main focus.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T01:35:15.773995"
+    },
+    {
+      "id": 220,
+      "title": "AI-driven digital twin-based security orchestration, automation and response for critical infrastructures",
+      "abstract": "Abstract The more critical infrastructures (CIs) being digitized, the more vulnerable they are regarding cyber security attacks. Digitisation-leveraging technologies in the Internet of Things (IoT) and Cyber-Physical Systems (CPS) have been largely adopted for CIs, along with the Digital Twin (DT) paradigm. However, the distributed and heterogeneous nature of IoT or CPS poses significant challenges in safeguarding against diverse attack surfaces, including physical devices, network infrastructures, and third-party integration. To tackle these challenges, we propose an AI-driven DT-based security orchestration automation and response framework (SOAR4BC). Gathering system contexts from the DT in combination with security intelligence from the security tools gives us a holistic context for SOAR, which has not been seen in the existing approaches. We leverage this holistic context into the decision-making core, which utilizes advanced algorithms, like deep reinforcement learning, to generate adaptation recommendations based on incident alerts, risk assessments, and system state observations. By rigorously evaluating tampered data and distributed denial of service (DDoS) scenarios, we validate the SOAR4BC framework’s efficacy in handling security incidents leveraging digital twin environments. We further demonstrate real-world applicability through false-data injection and DoS attacks on an operational electric-vehicle charging testbed, confirming the practical effectiveness of SOAR4BC in securing critical infrastructures. Together, these results establish SOAR4BC as a robust and explainable AI-driven SOAR framework that advances the use of digital twins for cybersecurity in IoT and CPS ecosystems, offering actionable contributions for both research and industrial deployment.",
+      "authors": [
+        "Phu Nguyen",
+        "Ashish Rauniyar",
+        "Jone Bartel",
+        "Jan Laufer",
+        "Christos Dalamagkas",
+        "Klaus Pohl"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7134270809",
+      "published_date": "2026-03-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD",
+        "Security"
+      ],
+      "reason": "The paper focuses on AI-driven security orchestration and response for critical infrastructures, which is more aligned with cybersecurity and AI fields rather than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T01:35:06.900476"
+    },
+    {
+      "id": 528,
+      "title": "Finding Minimum‐Cost Explanations for Predictions Made by Tree Ensembles",
+      "abstract": "ABSTRACT The ability to reliably explain why a machine learning model arrives at a particular prediction is crucial when used as decision support by human operators of critical systems. The provided explanations must be provably correct, and preferably without redundant information, called minimal explanations. In this paper, we aim at finding explanations for predictions made by tree ensembles that are not only minimal, but also minimum with respect to a cost function. To this end, we first present a highly efficient oracle that can determine the correctness of explanations, surpassing the runtime performance of current state‐of‐the‐art alternatives by several orders of magnitude. Secondly, we adapt an algorithm called MARCO from the optimization field (calling the adaptation m‐MARCO) to compute a single minimum explanation per prediction, and demonstrate an overall speedup factor of 2.7 compared to a state‐of‐the‐art algorithm based on minimum hitting sets (MHS), and a speedup factor of 27 compared to the standard MARCO algorithm which enumerates all minimal explanations. Finally, we study the obtained explanations from a range of use cases, leading to further insights into their characteristics. In particular, we observe that in several cases, there are more than 500,000 minimal explanations to choose from for a single prediction. In these cases, we see that only a small portion of the minimal explanations are also minimum, and that the minimum explanations are significantly less verbose, hence motivating the aim of this work.",
+      "authors": [
+        "John Törnblom",
+        "Emil Karlsson",
+        "Simin Nadjm‐Tehrani"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4327810844",
+      "published_date": "2026-03-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper's main contribution is about explainable AI, which is a neighboring field to Software Engineering. It does not focus on how software is built, tested, maintained, or evolved.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T01:34:48.928890"
+    },
+    {
+      "id": 382,
+      "title": "Supporting efficient and verifiable keyword queries on dynamic blockchain data",
+      "abstract": "The hybrid-storage blockchain relieves on-chain storage constraints by storing raw data off-chain and retaining only data hashes on-chain. An authenticated data structure (ADS) ensures secure, verifiable queries within this architecture. A significant challenge arises when on-chain nodes must update the root digest after inserting new data objects into the ADS. Most existing research has focused only on static data scenarios. This paper introduces a novel keyword query framework for encrypted data, enabling the synchronized maintenance of the ADS on-chain. The proposed ADS assigns a unique keyword to each leaf node and fixes the ADS’s tree topology based on historical data. To accommodate new data, we develop specific keyword binding and update rules. To minimize root digest updates, we separate the digest construction of the search key from the data content. The data content digest is computed using the Mercury commitment. This approach ensures the root digest remains unchanged when a new data object is added. The fixed topology makes updating the ADS’s root digest simple. Keyword binding and update rules further reduce the frequency of root digest updates associated with keywords Extensive experimental evaluation results show the superiority of our proposed method in both query time and VO size. • Efficient verifiable keyword queries of encrypted data in hybrid-storage blockchain. • Lightweight on-chain digest maintenance without full authenticated data structure. • Minimizing on-chain digest updates when inserting new data objects. • Generating separate digests for the search key and the data content.",
+      "authors": [
+        "Bo Yin",
+        "Tianliang Xie"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7135209426",
+      "published_date": "2026-03-13",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD",
+        "code quality"
+      ],
+      "reason": "The paper focuses on blockchain technology and data structures, but it mentions the maintenance of the ADS on-chain, which is related to DevOps and CI/CD practices. However, the main contribution is not directly about software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T01:34:29.116220"
+    },
+    {
+      "id": 527,
+      "title": "A Resource Efficient Ising Model‐Based Quantum Sudoku Solver",
+      "abstract": "ABSTRACT Background Quantum algorithms exploit superposition and parallelism to address complex combinatorial problems, many of which fall into the non‐polynomial (NP) class. Sudoku, a widely known logic‐based puzzle, is proven to be NP‐complete and thus presents a suitable testbed for exploring quantum optimization approaches. The Ising model—originally introduced for NP‐hard Ising spin glass problems—provides a natural mathematical framework for expressing constraints in a form amenable to quantum computation. Objective This work aims to develop a quantum Sudoku solver inspired by the Ising model that minimizes the number of logical qubits required, making it suitable for today's resource‐limited quantum hardware. The broader goal is to demonstrate a modeling strategy that may generalize to other NP optimization problems. Methods The solver construction begins by translating Sudoku constraints into mathematical expressions represented through couplings of atomic spins. These constraints are formulated into observable operators using Pauli operators, enabling the calculation of expectation values over candidate quantum states. Individual quantum algorithmic components are then integrated into a global optimization pipeline. The performance and correctness of this solver are evaluated through the Quantum Approximate Optimization Algorithm (QAOA) combined with the COBYLA classical optimizer within the IBM Qiskit SDK. A code example illustrates the implementation of multiple puzzle constraints and the verification of the resulting quantum circuits. Results The modeling approach successfully encodes Sudoku rules into an Ising Hamiltonian with reduced qubit requirements. Preliminary evaluations using QAOA and COBYLA demonstrate that the solver can identify puzzle‐consistent solutions while maintaining low resource consumption. The quantum circuit construction matches theoretical expectations, and the code snippet confirms successful constraint enforcement within the Qiskit environment. Conclusions The proposed quantum Sudoku solver highlights the potential of Ising‐based formulations to address NP optimization problems on near‐term quantum devices. By reducing logical qubit usage without sacrificing algorithmic integrity, this strategy may support broader applications in constrained optimization. The implementation serves as both a proof of concept and a practical guide for extending Ising‐inspired quantum modeling to other NP‐hard domains.",
+      "authors": [
+        "Wen‐Li Wang",
+        "Mei‐Huei Tang",
+        "Kevin Wang",
+        "Maryam Basit",
+        "Yuan Tian",
+        "Md. Sanaul Haque"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7136062778",
+      "published_date": "2026-03-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "quantum computing",
+        "optimization"
+      ],
+      "reason": "The paper's main contribution is about quantum computing and optimization, not software engineering practices.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:19:15.246580"
+    },
+    {
+      "id": 579,
+      "title": "Inferring contracts by abstract interpretation with application to pointer nullness analysis",
+      "abstract": "Abstract This paper proposes a semantic static analysis for inferring nullable or non-null pointer annotations in low level programs. The analysis is formulated on a minimalistic imperative language and it is expressed as a least fixpoint computation over pointer annotations calling a sound type-checking algorithm. Therefore, this analysis may be used for more general annotations than pointer nullability. We prove two main properties for this approach: (1) when using a sound and precise type-checker (i.e., without false alarms), it will find an annotation that guarantees the absence of run-time errors due to pointer deference, if such an annotation exists, (2) when the type-checker is only sound, the errors singled out by the analysis are real errors. We report on the implementation of this method in Codex , a static analyzer for C and binary code. Codex already provides an abstract interpretation based type-checker for a rich dependent type systems. The evaluation of our implementation on a benchmark of challenging programs shows that the inference is better than manual annotations obtained by code inspection.",
+      "authors": [
+        "Paul Robert",
+        "Matthieu Lemerre",
+        "Mihaela Sighireanu"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7136321450",
+      "published_date": "2026-03-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "program analysis",
+        "type inference"
+      ],
+      "reason": "The paper focuses on static analysis and type inference for pointer nullness, which are relevant to software engineering, but the main contribution is a theoretical approach using abstract interpretation.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:19:06.891243"
+    },
+    {
+      "id": 577,
+      "title": "Clause-reachability is undecidable in legal contracts",
+      "abstract": "Abstract is a stateful calculus in which clauses can be activated either through interactions with the external environment or by the evaluation of time expressions. Despite the apparent simplicity of its syntax and operational model, the combination of state evolution, time reasoning, and nondeterminism gives rise to significant analytical challenges. In particular, we show that determining whether a clause is never executed is undecidable. We formally prove that this undecidability result holds even for syntactically restricted fragments: namely, the time-ahead fragment, where all time expressions are strictly positive, the instantaneous fragment, where all time expressions evaluate to zero, and the determinate fragment, where the initial states of functions and events are disjoint. On the other hand, we identify a decidable subfragment: at the intersection of the instantaneous and determinate fragments reachability becomes decidable.",
+      "authors": [
+        "Giorgio Delzanno",
+        "Cosimo Laneve",
+        "Arnaud Sangnier",
+        "Gianluigi Zavattaro"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7138835127",
+      "published_date": "2026-03-19",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code optimization",
+        "static analysis"
+      ],
+      "reason": "The paper discusses the undecidability of clause-reachability in legal contracts, which is related to code optimization and static analysis in software engineering, but the main contribution is in the theoretical computer science domain.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:17:22.177243"
+    },
+    {
+      "id": 381,
+      "title": "Resource-efficient scheduling of parallel DAG tasks on identical multiprocessors",
+      "abstract": "Parallel real-time embedded applications can be modelled as directed acyclic graphs (DAGs) whose nodes represent subtasks and whose edges represent precedence constraints among subtasks. Scheduling such parallel tasks on a multicore platform with efficient use of its processing capacity can be challenging. To address this problem, we propose a new algorithm called Segmented-Flattened-and-Split (SFS) scheduling. SFS schedules high-utilisation tasks in dedicated groups of processors, called clusters, as in federated scheduling, but can also reclaim the processing capacity lost to fragmentation, by splitting the execution of parallel tasks over different existing clusters. Our approach is inspired by semi-partitioned C=D scheduling – an approach originally devised for scheduling non-parallel tasks. We prove that SFS dominates federated scheduling. Furthermore, in experiments with synthetic DAG task sets, it outperforms the best-performing variant of federated scheduling in terms of scheduling success ratio (by up to 49%) and weighted schedulability.",
+      "authors": [
+        "Shardul Lendve",
+        "Konstantinos Bletsas",
+        "Pedro F. Souto"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7139966333",
+      "published_date": "2026-03-21",
+      "relevance_class": "general_cs",
+      "se_extent": "none",
+      "se_topics": [],
+      "reason": "The paper focuses on scheduling algorithms for parallel tasks on multiprocessors, which is a topic in computer science but not directly related to software engineering practices.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:16:35.596029"
+    },
+    {
+      "id": 576,
+      "title": "Efficiently computable temporal robustness for a practical STL fragment",
+      "abstract": "Abstract Quantitative monitoring mitigates two issues observed in exhaustive, qualitative verification approaches, namely the state-space explosion problem and the rigidity of their binary verdicts. This is achieved through (i) analysing individual executions instead of building the whole state-space and (ii) providing a robustness measure instead of yes/no answers. In this paper, we consider real-time systems where executions and specifications are modelled as timed signals and Signal Temporal Logic (STL) formulae, respectively. We propose a new temporal robustness measure $\\delta $ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:mi>δ</mml:mi> </mml:math> for STL, based on a new distance that we define over timed signals. In contrast with existing measures, $\\delta $ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:mi>δ</mml:mi> </mml:math> provides a precise quantification of distances between the monitored signal and the boundary separating faulty and non-faulty executions w.r.t. an STL property. Thus, $\\delta $ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:mi>δ</mml:mi> </mml:math> is suitable for a wide range of real-life perturbations, such as those affecting exclusively a particular time window within a signal. Though we prove that computing $\\delta $ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:mi>δ</mml:mi> </mml:math> is NP-hard in general, we provide efficient algorithms for a practical fragment of STL. In particular, this fragment includes the key property of bounded response. This paper is an extension of (Rino et al. in Joint International Conference on Quantitative Evaluation of SysTems &amp; International Conference on Formal Modeling and Analysis of Timed Systems (QEST+FORMATS), 2024), published at QEST+FORMATS 2024. The extension includes implementation of algorithms to compute $\\delta $ <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"> <mml:mi>δ</mml:mi> </mml:math> in a prototype tool, and an evaluation of our approach on a case study of quality assessment of insulin controllers for diabetic patients.",
+      "authors": [
+        "Neha Rino",
+        "Mohammed Foughali",
+        "Florian Renkin",
+        "Eugène Asarin"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140075673",
+      "published_date": "2026-03-23",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing and debugging",
+        "program analysis"
+      ],
+      "reason": "The paper focuses on quantitative monitoring and temporal robustness for real-time systems, which is adjacent to software engineering but not its main focus. It involves program analysis and testing but is primarily a computer science paper.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:16:06.242318"
+    },
+    {
+      "id": 575,
+      "title": "An efficient stochastic process discovery framework based on optimization",
+      "abstract": "Abstract Process mining is concerned with deriving formal models capable of reproducing the behaviour of a given organisational process by analysing observed executions collected in an event log . The elements of an event log are finite sequences (called also traces or words ) of actions. Many effective algorithms have been introduced which issue a control flow model (commonly in Petri net form) aimed at reproducing, as precisely as possible, the language of the considered event log. However, given that identical executions can be observed several times, traces of an event log are associated with a frequency and, hence, an event log inherently yields also a stochastic language . By exploiting the trace frequencies contained in the event log, the stochastic extension of process mining, therefore, consists in deriving stochastic (Petri net) models capable of reproducing the likelihood of the observed executions. In this paper, we introduce a novel stochastic process mining approach. Starting from a non-stochastic Petri net model mined through classical mining algorithms, we employ optimization to identify optimal weights for the transitions of the mined net so that the stochastic language issued by the stochastic interpretation of the mined net closely resembles that of the event log. The optimization is either based on the maximum likelihood principle or on the earth moving distance and we study in detail the characteristics of the associated objective function in both cases. It turns out that the objective function in case of using the maximum likelihood approach lends itself better to optimization. Experiments on some popular real system logs show an improved accuracy with respect to alternative approaches.",
+      "authors": [
+        "Pierre Cry",
+        "András Horváth",
+        "Paolo Ballarini",
+        "Pascale Le Gall"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140072899",
+      "published_date": "2026-03-23",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "process mining",
+        "software tools"
+      ],
+      "reason": "The paper focuses on process mining and optimization techniques, which are adjacent to software engineering but not directly about building, testing, or maintaining software.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:15:47.188639"
+    },
+    {
+      "id": 574,
+      "title": "Epistemic ensembles in semantic, symbolic, and distributed environments",
+      "abstract": "Abstract Epistemic ensembles are systems of knowledge-based agents capable of accessing, sharing, and updating information about themselves and their peers. These agents can operate on shared or local epistemic states through actions that dynamically alter the knowledge of some or all members of the ensemble. To support abstract reasoning over such systems, we introduce the notion of focus set — a selected set of logical formulæ that provide an abstraction from the underlying system state. Based on this abstraction, we define global and distributed symbolic representations of epistemic states, along with representable epistemic actions that enable efficient symbolic updates. For formal analysis, we define a generic operational semantics and develop and relate three complementary semantic frameworks: (1) a semantic environment, where system states are modelled as epistemic states, (2) a symbolic environment, where knowledge is represented as sets of logical formulæ, and (3) a distributed environment, represented by a family of local knowledge bases where each agent has its own local symbolic state. We establish a correspondence between these environments via a notion of relative elementary equivalence. Our main result demonstrates that equivalent configurations simulate each other’s behaviour and satisfy the same dynamic epistemic formulæ, ensuring representational consistency across all three perspectives. This provides a robust foundation for reasoning about distributed knowledge and belief dynamics in cooperative multi-agent systems.",
+      "authors": [
+        "Alexander Knapp",
+        "Rolf Hennicker",
+        "Martin Wirsing"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140227893",
+      "published_date": "2026-03-24",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "multi-agent systems",
+        "knowledge bases"
+      ],
+      "reason": "The paper primarily focuses on epistemic logic and multi-agent systems, with only minor references to software engineering concepts like ensembles and autonomic systems.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T23:15:30.625958"
+    },
+    {
+      "id": 573,
+      "title": "Introduction to the special issue on timed and stochastic approaches to system evaluation",
+      "abstract": "Abstract This special issue of the International Journal on Software Tools for Technology Transfer presents extended versions of four selected papers from QEST+FORMATS 2024, the first joint edition of the International Conference on Quantitative Evaluation of Systems (QEST) and the International Conference on Formal Modeling and Analysis of Timed Systems (FORMATS). The joint conference was held in Calgary, Canada, in September 2024. The papers provide a compact snapshot of current directions in quantitative evaluation and timed systems research.",
+      "authors": [
+        "Jane Hillston",
+        "Sadegh Soudjani",
+        "Masaki Waga"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140285163",
+      "published_date": "2026-03-25",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "model checking",
+        "verification"
+      ],
+      "reason": "The paper discusses quantitative evaluation and timed systems, which are adjacent to software engineering but not its main focus.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T21:07:28.913432"
+    },
+    {
+      "id": 572,
+      "title": "Active discount factor elicitation via reward modification",
+      "abstract": "Abstract Agent behavior is shaped by latent decision parameters that govern how rewards are interpreted and traded off over time. A key example is the discount factor , which encodes time preference. Mis-specifying the discount factor can confound reward-centric behavioral models (e.g., inverse RL), motivating the need to infer time preference directly from behavior. This paper presents methods for discount factor elicitation in finite-state Markov Decision Processes via policy observations and controlled reward modifications. First, we introduce an algorithm that bounds the set of discount factors consistent with an agent’s observed (near-)optimal policy, and show how observations across heterogeneous reward settings progressively tighten these bounds. Building on this result, we propose an active elicitation framework in which an ego agent strategically adjusts rewards (with fixed dynamics) to refine its estimate of another agent’s discount factor. Through case studies, we demonstrate that active elicitation accelerates interval refinement relative to passive observation and enables targeted exploration in strategic multi-agent settings. Overall, our results establish reward modification as a principled mechanism for eliciting discount factors and improving behavioral modeling, prediction, and control.",
+      "authors": [
+        "Shadi Tasdighi Kalat",
+        "S. Sankaranarayanan",
+        "Ashutosh Trivedi"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140323116",
+      "published_date": "2026-03-25",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [],
+      "reason": "The paper focuses on reinforcement learning and Markov Decision Processes, which are not core Software Engineering topics. However, it does mention the use of algorithms and policy observations, which are related to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T21:07:15.129398"
+    },
+    {
+      "id": 571,
+      "title": "Attribute-based memory updates with priorities for collective adaptive systems",
+      "abstract": "Abstract Event-driven programming provides a natural fit for the reactive nature of pervasive systems like the Internet of Things (IoT) and Collective Adaptive Systems (CASs). Attribute-based memory Updates (AbU) is a calculus based on Event-Condition-Action (ECA) rules, well-suited for modeling such decentralized systems. This paper introduces a novel extension of AbU by incorporating ECA rule priorities . We show how this extension facilitates the natural expression of prioritized behaviors and enables the implementation of distributed data structures like Conflict-free Replicated Data Types (CRDTs). Furthermore, by leveraging the local invariants of AbU nodes and priorities we address the problem of enforcing global invariants in order to enhance the reliability and predictability of CASs. This is achieved through a syntactic transformation that projects global invariants into local ones and introduces high-priority synchronization rules, so that system-level properties can be guaranteed without relying on a central authority.",
+      "authors": [
+        "Michele Pasqua",
+        "Marino Miculan"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140321673",
+      "published_date": "2026-03-25",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Distributed Systems",
+        "Event-Driven Programming"
+      ],
+      "reason": "The paper focuses on a novel extension of Attribute-based memory Updates (AbU) for Collective Adaptive Systems, which is more aligned with distributed systems and event-driven programming rather than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T21:06:57.592637"
+    },
+    {
+      "id": 570,
+      "title": "A compositional semantics for reconfigurable multi-mode interaction in R-CHECK",
+      "abstract": "Abstract Autonomous multi-agent systems use different modes of communication to support their autonomy and ease of interaction. In order to enable modelling and reasoning about such systems, we need frameworks that combine many forms of communication. R-CHECK is a modelling, simulation, and verification environment supporting the development of multi-agent systems, providing attributed channelled broadcast and multicast communication. Another common communication mode is point-to-point, wherein agents communicate with each other directly. Capturing point-to-point through R-CHECK ’s multicast and broadcast is possible, but cumbersome and prone to interference. Here, we extend R-CHECK (and its underlying formal calculus ReCiPe ) with bidirectional attributed point-to-point communication, which can be established based on identity or properties of participants. Moreover, we provide a compositional semantics that clearly describes how different modes of interaction co-exist without interference. We also support model-checking of point-to-point interactions by extending linear temporal logic with observation descriptors related to the participants in this communication mode. We argue that these extensions simplify the design, and demonstrate their benefits by means of an illustrative case study.",
+      "authors": [
+        "Yehia Abd Alrahman",
+        "Shaun Azzopardi",
+        "Luca Di Stefano",
+        "Nir Piterman"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7140494145",
+      "published_date": "2026-03-26",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "model checking",
+        "verification"
+      ],
+      "reason": "The paper focuses on extending a framework for multi-agent systems with new communication modes and semantics, which is not directly about software engineering practices but uses software engineering techniques.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T21:06:10.980133"
+    },
+    {
+      "id": 370,
+      "title": "Enterprise modeling for the circular economy: meta-model and method component to support manufacturing enterprises",
+      "abstract": "Abstract The circular economy (CE) is an economic philosophy aimed at eliminating waste and the continual use of resources. It emphasizes designing products for longevity, reuse, and recycling to create a closed-loop system. One of the goals of enterprise modeling (EM) is to support enterprises in change processes from the current situation into a desired future state. In the context of the transition to the CE, the question arises if and how EM methods and languages must be adapted for the CE. The main contributions of this work are a better understanding of the challenges manufacturing enterprises face when preparing their product architectures for the CE, a meta-model preparing the product perspective in EM methods for CE, a QFD-based method component guiding the translation of CE goals to product properties and modules, and an investigation of what changes are required in EM methods. The work uses real-world case studies to motivate the research, identify requirements, and evaluate the findings.",
+      "authors": [
+        "Kurt Sandkuhl",
+        "Ulf Seigerroth",
+        "Dan Lennartsson",
+        "Dag Raudberget"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7141309682",
+      "published_date": "2026-03-27",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "requirements engineering",
+        "enterprise modeling"
+      ],
+      "reason": "The paper focuses on enterprise modeling for the circular economy, which is not a core Software Engineering topic. However, it does involve some aspects of requirements engineering and enterprise modeling, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T21:05:02.596381"
+    },
+    {
+      "id": 209,
+      "title": "The role of road features and vehicle dynamics in cost-effective autonomous vehicles safety testing: Insights from instance space analysis",
+      "abstract": "Simulation-based testing is a cost-efficient alternative to field testing for Autonomous Vehicles (AVs), but generating safety-critical test cases is challenging due to the vast search space. Prior work has studied static (road features) and dynamic (AV behavior) features of test scenarios separately, but their inter-dependencies are underexplored. In this paper, we describe an empirical to analyze how static and dynamic features of test scenarios, and their inter-dependencies, influence AV test scenario outcomes. This study proposes an integrated approach using Instance Space Analysis (ISA) to evaluate both types of features, identify key influences on AV safety, and predict test outcomes without execution. Our study identifies critical features affecting test outcomes (effective/ineffective, depending on whether it leads to a safety-critical condition). Results show that combining static and dynamic features improves prediction accuracy, confirmed by models trained on both feature types outperforming models trained with only one type of feature. The interplay of static and dynamic features enhances fault detection in AV testing. This research underscores the importance of integrating both types of features to create more effective testing frameworks for autonomous systems. Key contributions include: (1) a unified framework for AV safety assessment, (2) identification of influential features using ISA, and (3) efficient test outcome prediction for optimized regression testing.",
+      "authors": [
+        "Victor Crespo-Rodriguez",
+        "Christian Birchler",
+        "Neelofar",
+        "Aldeida Aleti",
+        "Sebastiano Panichella"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7141032474",
+      "published_date": "2026-03-27",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing",
+        "empirical studies"
+      ],
+      "reason": "The paper focuses on testing autonomous vehicles, which is relevant to software engineering, but the main contribution is about the analysis of road features and vehicle dynamics, which is more aligned with systems engineering or autonomous systems research.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T21:04:45.066519"
+    },
+    {
+      "id": 567,
+      "title": "Composable models and guarantees for aggregate systems",
+      "abstract": "Abstract Developing large-scale collective adaptive systems for safety-critical applications requires an extensive effort, involving the interplay of distributed programming techniques and mathematical proofs of real-time guarantees. This effort could be significantly reduced by allowing the system developer to rely on libraries of predefined algorithms. By exploiting such algorithms, distributed behaviour and (hard) real-time guarantees for the final application could be automatically inferred, effectively shifting the verification burden from the system designer to the algorithm developer. Following earlier work on real-time guarantees for aggregate computing algorithms, we argue that aggregate computing could provide a convenient framework towards this aim. As a first step, we give a detailed description of different kinds of models that can interpret corresponding classes of aggregate programs as mathematical functions. Then, building on such models, we investigate the problem of how real-time behaviour constraints can be specified in a compositional way, proposing a few composable specification patterns, and singling out a number of potential building block library algorithms that could constitute such a real-time aggregate computing library. We evaluate our proposal by means of examples, describing a series of example algorithms for each proposed model, and by investigating two possible compositions of some of them in an archetypal scenario of distributed estimation of the network diameter. In these two examples, we experimentally prove the effectiveness of the models by comparing the results of the interpretation with the simulations results, achieving a close match. Overall, the proposed framework provides a roadmap towards a real-time aggregate computing library with the potential of providing a valuable asset for supporting the rigorous engineering of safety-critical large-scale collective adaptive systems.",
+      "authors": [
+        "Giorgio Audrito",
+        "Ferruccio Damiani",
+        "Gianluca Torta"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7144209685",
+      "published_date": "2026-03-31",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "aggregate computing",
+        "real-time guarantees",
+        "distributed programming"
+      ],
+      "reason": "The paper focuses on aggregate computing and real-time guarantees for large-scale collective adaptive systems, which are relevant to software engineering but not the main focus. The main contribution is more aligned with distributed programming and mathematical proofs rather than software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T18:59:25.699409"
+    },
+    {
+      "id": 369,
+      "title": "Function-driven cyber-physical security in smart manufacturing",
+      "abstract": "Abstract As manufacturing evolves with cyber-physical systems (CPSs), ensuring security across all components—no matter how small—is critical to preventing system-wide failures. While frameworks like Reference Architectural Model Industrie 4.0 (RAMI 4.0) structure industrial processes, they overlook security, leaving CPS vulnerable to cyber-physical threats. The increasing convergence of Information Technology and Operational Technology has further expanded the attack surface, exposing industrial automation to new vulnerabilities. This study investigates how security risks in automated manufacturing systems can be managed. Our study systematically reviews the literature, employing Information System Security Risk Management-based risk assessment and threat analysis to identify gaps in existing security frameworks. To bridge these gaps, we introduce the functions, assets, security threats, and mitigation techniques (FAST) method for assessing and mitigating security risks in CPS-driven manufacturing. Our findings highlight underexplored vulnerabilities across RAMI 4.0 layers, emphasising the need for security frameworks tailored to industrial automation. The FAST method provides a structured and scalable way to CPS security, ensuring that security measures integrate seamlessly with industrial operations while addressing previously overlooked vulnerabilities.",
+      "authors": [
+        "Vjatšeslav Antipenko",
+        "Raimundas Matulevičius"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7147966072",
+      "published_date": "2026-04-01",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "security risk management",
+        "threat modeling"
+      ],
+      "reason": "The paper focuses on cyber-physical security in manufacturing, with a minor extent of Software Engineering topics such as security risk management and threat modeling.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T18:59:06.362983"
+    },
+    {
+      "id": 379,
+      "title": "On the power saving in high-speed Ethernet-based networks for supercomputers and data centers",
+      "abstract": "The increase in computation and storage has led to a significant growth in the scale of systems powering applications and services, raising concerns about sustainability and operational costs. In this paper, we explore power-saving techniques in high-performance computing (HPC) and data center networks, and their relation with performance degradation. From this premise, we propose leveraging the Energy Efficient Ethernet (EEE) protocol, with the flexibility to extend to conventional Ethernet or upcoming Ethernet-derived interconnect versions of BXI and Omnipath. We analyze the PerfBound power-saving mechanism, identifying possible improvements and modeling it into a simulation framework. Through different experiments, we examine its impact on performance and determine the most appropriate interconnect. We also study traffic patterns generated by selected HPC and machine learning applications to evaluate the behavior of power-saving techniques. From these experiments, we provide an analysis of how applications affect system and network energy consumption. Based on this, we disclose the weakness of dynamic power-down mechanisms and propose an approach that improves energy reduction with minimal or no performance penalty. This work presents a thorough analysis of PerfBound and an enhancement to the technique, while also targeting emerging post-exascale networks.",
+      "authors": [
+        "Miguel Sánchez de la Rosa",
+        "Francisco J. Andújar",
+        "Jesús Escudero‐Sahuquillo",
+        "José L. Sánchez",
+        "Francisco J. Alfaro"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4416248606",
+      "published_date": "2026-04-02",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD"
+      ],
+      "reason": "The paper primarily focuses on power-saving techniques in high-speed Ethernet-based networks for supercomputers and data centers, which is more aligned with networking and power efficiency rather than core Software Engineering practices. However, it mentions the use of simulation frameworks and the impact on performance, which are minorly related to DevOps and CI/CD.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T18:57:41.032397"
+    },
+    {
+      "id": 566,
+      "title": "Statistical model checking of a dynamic vehicle platoon",
+      "abstract": "Abstract In automotive engineering, vehicle platooning is a proposed method for improving convoy movements by coordinating them to increase the safety and efficiency of transportation systems. The complexity and stochastic nature of platooning systems provide difficulties for traditional model-checking techniques. However, Statistical Model Checking (SMC) offers a solution by using statistical inference to probabilistically evaluate system features. This paper shows that Uppaal SMC offers a robust framework for assessing platooning systems across various operational scenarios, combining statistical analysis and formal verification methodologies. The behaviour of the platoon is modelled stochastically to cover a wide range of driving scenarios and road surfaces. Using SMC, it has been possible to gauge the safety and functionality of the platoon by estimating the probability of several properties.",
+      "authors": [
+        "Cinzia Bernardeschi",
+        "Adriano Fagiolini",
+        "Giuseppe Lettieri",
+        "Dario Pagani",
+        "Federico Rossi"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7151963080",
+      "published_date": "2026-04-08",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "model checking",
+        "formal verification"
+      ],
+      "reason": "The paper primarily focuses on statistical model checking for vehicle platooning, which is not a core Software Engineering topic. However, it does involve formal verification techniques, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T16:36:07.204120"
+    },
+    {
+      "id": 378,
+      "title": "Shared caches for mixed-criticality 5G radio base station",
+      "abstract": "The advancement of telecommunication technology is necessary to support the rapid development of societies. The latest standard in telecommunications, 5G, offers unprecedented communication speeds, reach, and quality. The 5G standard supports both critical and non-critical telecommunications. The baseband units—handling wireless signal transmission and reception—divide hardware resources to ensure that high- and low-criticality communication tasks do not interfere with each other. This results in underutilized hardware platforms with high redundancy. In this paper, we propose two level 2 cache architectures that allow a single system to handle high- and low-criticality tasks and improve resource utilization while prioritizing critical tasks. The contention-tracking cache tracks contention among tasks of differing criticality for shared resources and locks those resources for critical tasks once a contention limit is exceeded. The criticality timeout cache sets timers for cache lines accessed by critical tasks and decrements them as long as the lines remain unused. Non-critical tasks are not allowed to evict these lines until the timer has finished. We evaluate the behavior of the proposed cache designs using a simulation framework and a real-world workload from a 5G baseband unit. Additionally, we implement the proposed caches in hardware, along with a baseline PLRU cache, and evaluate their performance and resource usage using the T-CREST platform. The simulation and performance results confirm that the proposed cache architectures can prioritize critical memory access, while allowing non-critical tasks to utilize the cache’s free space.",
+      "authors": [
+        "Emad Jacob Maroun",
+        "Arijus Grotuzas",
+        "Martin Schoeberl"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7154987074",
+      "published_date": "2026-04-20",
+      "relevance_class": "general_cs",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD"
+      ],
+      "reason": "The paper focuses on hardware cache architectures for 5G base stations, which is more aligned with computer architecture and networking rather than software engineering. However, it mentions the implementation and evaluation of the caches, which could be considered a minor aspect of DevOps and CI/CD.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T16:32:57.272523"
+    },
+    {
+      "id": 377,
+      "title": "Scalable transit delay prediction at city scale: A systematic approach with multi-resolution feature engineering and deep learning",
+      "abstract": "Urban bus transit agencies need reliable, network-wide delay predictions to provide accurate arrival information to passengers and support real-time operational control. Accurate predictions help passengers plan their trips, reduce waiting time, and allow operations staff to adjust headways, dispatch additional vehicles, and manage disruptions. Although real-time feeds such as GTFS-RT are now widely available, most existing delay prediction systems handle only a few routes, rely on hand-crafted features, and offer little guidance on designing a scalable, reusable architecture. We present a city-scale prediction pipeline that combines multi-resolution feature engineering, dimensionality reduction, and deep learning. The framework systematically generates spatiotemporal features by exploring aggregation combinations over spatial regions (using hexagonal hierarchical indexing), routes, segments, and temporal patterns, then compresses them using Adaptive PCA while preserving 95 % of the variance. To avoid the “giant cluster” problem that occurs when dense urban areas fall into a single spatial region, we introduce a hybrid clustering method that combines geographic and network topology information to yield balanced route clusters and enable efficient distributed training. We compare five model architectures on six months of bus operations from the Société de transport de Montréal (STM) network in Montréal. A global LSTM with cluster-aware features achieves the best trade-off between accuracy and efficiency ( R 2 = 0 . 7121 at the elementary level), outperforming transformer models by 18 % to 43 % while using 275 × fewer parameters. LSTM’s compact architecture (31,000 parameters) effectively captures short-term temporal dependencies in the compressed feature space, making it more suitable than transformer models, which are overparameterized for this task. We also report multi-level evaluation at the elementary segment, segment, and trip level using walk-forward validation and latency analysis, showing that the proposed pipeline is suitable for real-time, city-scale deployment and can be reused for other networks with limited adaptation. • Developed a scalable, systematic framework for multi-resolution feature engineering, leveraging Uber’s H3 spatial indexing system to generate spatial–temporal features across diverse aggregation levels. • Introduced a hybrid clustering method combining H3 indexing and topological structure to mitigate the issue of disproportionately large clusters, a challenge we refer to as the “giant cluster” problem, which arises in dense urban mobility data. • Demonstrated that a global LSTM architecture surpasses transformer-based models in trip-level delay prediction, achieving higher accuracy with significantly fewer parameters. • Built a complete end-to-end prediction pipeline incorporating hierarchical feature aggregation, walk-forward validation, and thorough computational efficiency analysis. • Validated the system’s robustness and generalizability through extensive evaluations across model types, spatial resolutions, and challenging conditions such as extreme weather and special events.",
+      "authors": [
+        "Emna Boudabbous",
+        "Mohamed Karaa",
+        "Lokman Sboui",
+        "Julio Montecinos",
+        "Omar Alam"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7155055137",
+      "published_date": "2026-04-21",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD"
+      ],
+      "reason": "The paper focuses on transit delay prediction using deep learning and feature engineering, with only minor mentions of software engineering practices such as scalability and real-time data processing.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T16:32:36.123554"
+    },
+    {
+      "id": 565,
+      "title": "Bridging hardware and software analysis with Btor2C: a word-level-circuit-to-C translator",
+      "abstract": "Abstract Across the broad research field concerned with analyzing computing systems, algorithms and tools revolve around the modeling languages used to describe the systems, hindering their applications to similar problems of systems in other modeling languages. For example, the research communities for formal verification and testing of hardware and software share common theoretical foundations and solving methods, including symbolic encoding, satisfiability solving, and abstraction refinement. Nevertheless, it requires significant effort for one community to benefit from the advancements of the other, as analyzers assume different modeling languages for input instances. To bridge the gap between hardware and software analysis, we propose Btor2C , a translator from word-level sequential circuits in the Btor2 language to C programs. We choose the Btor2 language as frontend because its simple syntax and bit-precise semantics make it a suitable intermediate representation for analysis purposes. Using Btor2C , we translate Btor2 circuits from the Hardware Model Checking Competitions into C programs and analyze them using tools from the Intl. Competitions on Software Verification and Testing. Our results show that software analyzers can complement hardware model checkers for enhanced quality assurance: Prominently, the software verifier Cbmc (with Btor2C for preprocessing) found more bugs than the best hardware model checkers ABC and AVR in our experiment.",
+      "authors": [
+        "Salih Ates",
+        "Dirk Beyer",
+        "Po-Chun Chien",
+        "Nian-Ze Lee"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7160164419",
+      "published_date": "2026-04-30",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Formal Verification",
+        "Testing"
+      ],
+      "reason": "The paper focuses on translating hardware descriptions to software code for analysis, which is not a core Software Engineering task. However, it involves testing and formal verification, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T14:28:49.850802"
+    },
+    {
+      "id": 193,
+      "title": "Benchmarking contextual understanding for in-car conversational systems",
+      "abstract": "In-Car Conversational Question Answering (ConvQA) systems significantly enhance user experience by enabling seamless voice interactions. However, assessing their accuracy and reliability remains a challenge. This paper explores the use of Large Language Models (LLMs) alongside advanced prompting techniques and agent-based methods to evaluate the extent to which ConvQA system responses adhere to user utterances. The focus lies on contextual understanding, the ability to provide accurate venue recommendations considering the user constraints and situational context. To evaluate the utterance/response coherence using an LLM, we synthetically generate user utterances accompanied by correct but also modified failure-containing system responses. We use input–output, chain of thought, self-consistency prompting, as well as multi-agent prompting techniques, with 13 reasoning and non-reasoning LLMs, varying in model size and providers, from OpenAI, DeepSeek, Mistral AI, and Meta. We evaluate our approach on a case study that involves a user asking for restaurant recommendations. The most substantial improvements are observed for small non-reasoning models when applying advanced prompting techniques, in particular, when applying multi-agent prompting. However, non-reasoning models are significantly surpassed by reasoning models, where the best result is achieved with single-agent prompting incorporating self-consistency. Notably, the DeepSeek-R1 model achieves the highest F1-score of 0.99 at a cost of 0.002 USD per request. Overall, the best tradeoff between effectiveness and cost/time efficiency is achieved with the non-reasoning model DeepSeek-V3. Our results demonstrate that LLM-based evaluations offer a scalable and accurate alternative to traditional human-based evaluations for benchmarking contextual understanding in ConvQA systems.",
+      "authors": [
+        "Philipp Habicht",
+        "Lev Sorokin",
+        "Abdullah Saydemir",
+        "Ken E. Friedl",
+        "Andrea Stocco"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4417447608",
+      "published_date": "2026-05-05",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing and debugging",
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper primarily focuses on evaluating conversational systems using LLMs, which is not a core SE topic. However, it does involve testing and debugging aspects of software systems.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T11:54:34.179241"
+    },
+    {
+      "id": 523,
+      "title": "Converting an Integer to a Decimal String in Under Two Nanoseconds",
+      "abstract": "ABSTRACT Objective Converting binary integers to variable‐length decimal strings is a fundamental operation in computing. Conventional fast approaches rely on recursive division and small lookup tables. The goal of this work is to develop a significantly faster method for this task. Methods We propose a SIMD‐based algorithm that leverages integer multiply‐add instructions available on recent AMD and Intel processors. Our method eliminates lookup tables entirely and computes multiple quotients and remainders in parallel. Additionally, we introduce a dual‐variant design with dynamic selection that adapts to input characteristics: a branch‐heavy variant optimized for homogeneous digit‐length distributions and a branch‐light variant for heterogeneous datasets. Results Our single‐core algorithm consistently outperforms all competing methods across the full range of integer sizes. It runs 1.4–2× faster than the closest competitor and 2–4× faster than the C++ standard library function ‘ std::to_chars ’ across tested workloads. Conclusion The proposed SIMD‐based approach with dual‐variant dynamic selection provides a substantial performance improvement for integer‐to‐decimal conversion, delivering superior speed without relying on traditional lookup tables.",
+      "authors": [
+        "Jaël Champagne Gareau",
+        "Daniel Lemire"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7160422963",
+      "published_date": "2026-05-06",
+      "relevance_class": "general_cs",
+      "se_extent": "none",
+      "se_topics": [],
+      "reason": "The paper focuses on optimizing a specific algorithm for integer-to-string conversion using SIMD instructions, which is a performance optimization technique rather than a software engineering practice.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T11:54:09.681087"
+    },
+    {
+      "id": 376,
+      "title": "Optimizing irrigation in peach trees by predicting trunk water potential using machine learning based on FloraPulse microtensiometers",
+      "abstract": "Efficient water management in agriculture is a critical challenge to ensure sustainability, especially in water-constrained regions. Advanced technologies, such as FloraPulse microtensiometers, offer an innovative solution by enabling accurate, real-time monitoring of plant water status by measuring Trunk Water Potential (TWP). This information is essential for assessing water stress and optimising irrigation decisions. This work is the first stage of an overall objective to predict the optimal timing and amount of irrigation. It is important to note that the current models were trained and tested using data from the 2023 season, when all trees were irrigated to 100% of E T c . In this first phase, predictive models are developed that uses advanced Machine Learning (ML) and Deep Learning (DL) techniques to estimate TWP, providing a key tool to anticipate plant water stress as a function of climatic and edaphic variables. According to the initial comparison where ML models (RF, SVR and KNN) and DL model (LSTM) were implemented without using the previous TWP values as input to make the next hour prediction, the LSTM model outperformed the ML models, achieving average R 2 =0.75, MAE=0.19 MPa and CVRMSE=19.22%. Using the lagged TWP values, the LSTM model showed a significant improvement, with average R 2 =0.98, MAE=0.036MPa, and CVRMSE=4%. In addition, LSTM models with 6, 12 and 24 h prediction horizons were developed, all with R 2 greater than 0.89, MAE less than 0.12 MPa and CVRMSE less than 17%. These results allow the precise prediction of future TWP values and thus offer the design of more accurate and efficient irrigation systems. • Trunk Water Potential (TWP) data were collected using the FloraPulse microtensiometer sensor. • Machine Learning (ML) and Deep Learning (DL) models were used to predict the TWP values. • Comparisons were made between ML (RF, SVR, and KNN) and DL (LSTM) models. • LSTM models of 1, 6, 12, and 24 h prediction horizons were implemented. • Results reveal great potential for TWP prediction and irrigation scheduling.",
+      "authors": [
+        "Yu Ye",
+        "María Fernanda García Cruz",
+        "Ricardo Javier Sendra Lázaro",
+        "Miguel A. Zamora-Izquierdo",
+        "Aurora González-Vidal",
+        "P. Tortosa",
+        "José Salvador Rubio-Asensio",
+        "María Fernanda Ortuño Gallud",
+        "Antonio F. Skarmeta"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7160490094",
+      "published_date": "2026-05-07",
+      "relevance_class": "not_se",
+      "se_extent": "none",
+      "se_topics": [],
+      "reason": "The paper focuses on agricultural water management and the use of machine learning for predicting plant water stress, with no significant software engineering aspects.",
+      "confidence": 1.0,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T11:53:53.640447"
+    },
+    {
+      "id": 1245,
+      "title": "Formal modelling and verifying eIDAS multi-factor authentication with interface-based threat analysis",
+      "abstract": "Abstract This paper introduces a methodology for the formal modelling and verification of multi-factor authentication (MFA) schemes utilized in eIDAS digital identity cards. Our approach employs an interface-based threat model to systematically analyse potential vulnerabilities and enumerate a range of threat scenarios based on varying attacker capabilities. We demonstrate the automated generation of ProVerif models for these scenarios using the Italian Carta di Identità Elettronica (CIE), an eIDAS-compliant digital identity card, as a practical case study. Our analysis reveals several security weaknesses; notably, an attacker possessing only Level 1 (i.e. single-factor) credentials can, in certain circumstances, achieve Level 2 multi-factor authentication without needing to compromise any communication interface. To mitigate these vulnerabilities, we propose minor modifications to the protocols. Furthermore, at Level 3, our analysis shows that the authentication scheme relying on the CieID smartphone application presents a broader attack surface compared to the method employing a PC with a smart card reader. The interface-based modelling and analysis methodology presented in this work offers a valuable framework that can be adapted for the security assessment of other eIDAS digital identity cards.",
+      "authors": [
+        "Matteo Paier",
+        "Roberto L. G. Van Eeden",
+        "Marino Miculan"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7161564598",
+      "published_date": "2026-05-18",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "security",
+        "formal methods"
+      ],
+      "reason": "The paper focuses on formal modeling and verification of multi-factor authentication schemes, which is adjacent to software engineering but not its main focus.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-16T09:45:10.769570"
+    },
     {
       "id": 1205,
       "title": "PoC-Gym: Towards More Reliable LLM-Assisted Proof-of-Concept Exploit Generation",
