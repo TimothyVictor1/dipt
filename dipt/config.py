@@ -68,6 +68,10 @@ class Settings(BaseSettings):
         netlify_site_id: The Netlify site whose feedback is imported.
         publish_min_interval_hours: Least time between two website deploys
             from scheduled cycles; ``0`` publishes every cycle.
+        github_pages_repo: ``owner/repo`` to publish the site to with GitHub
+            Pages instead of Netlify; empty keeps Netlify.
+        github_pages_branch: The branch GitHub Pages serves.
+        github_pages_token: Optional token for pushing to that repository.
         model_promote: Model used to draft the shareable social post.
         contact_email: Email used in API polite-pool headers.
         core_api_key: Optional API key for the CORE source.
@@ -158,6 +162,13 @@ class Settings(BaseSettings):
     # days. 48 hours is about 15 deploys a month. 0 publishes every cycle.
     # A publish run by hand is never held back.
     publish_min_interval_hours: float = Field(default=48.0, ge=0)
+    # GitHub Pages. When set ("owner/repo"), the site is pushed to that public
+    # repository instead of Netlify, and readers' feedback arrives as issues
+    # in it. GitHub does not charge per update, so the interval above does not
+    # apply. The token is optional: empty uses this machine's own git login.
+    github_pages_repo: str = Field(default="")
+    github_pages_branch: str = Field(default="main")
+    github_pages_token: str = Field(default="", repr=False)
 
     # Dashboard login. A salted scrypt hash, never the password itself. Set it
     # with `python -m scripts.set_dashboard_password`. Empty means the

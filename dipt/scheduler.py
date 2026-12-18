@@ -278,7 +278,8 @@ def run_pipeline(limit: int | None = None, fetch: bool = True) -> int:
         )
         if not export_ok:
             failures.append("export")
-        elif not publish_due(
+        elif not settings.github_pages_repo and not publish_due(
+            # Netlify only: GitHub Pages does not charge per update.
             repo.last_stage_run_at("publish", "ok"),
             repo.last_stage_run_at("publish", "failed"),
             settings.publish_min_interval_hours,

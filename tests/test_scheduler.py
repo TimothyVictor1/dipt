@@ -75,7 +75,9 @@ def test_a_cycle_inside_the_interval_does_not_publish() -> None:
     )
     patches = (
         patch.object(
-            scheduler, "get_settings", return_value=MagicMock(publish_min_interval_hours=48.0)
+            scheduler,
+            "get_settings",
+            return_value=MagicMock(publish_min_interval_hours=48.0, github_pages_repo=""),
         ),
         patch.object(scheduler, "configure_logging"),
         patch.object(scheduler, "Pipeline", return_value=pipeline),

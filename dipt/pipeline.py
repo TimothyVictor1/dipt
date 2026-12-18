@@ -41,6 +41,7 @@ from dipt.agents.qa_agent import QAAgent
 from dipt.agents.quality_gate import QualityGate
 from dipt.agents.scoring_agent import ScoringAgent
 from dipt.agents.selection_agent import SelectionAgent
+from dipt.feedback import import_from_github as github_feedback_import
 from dipt.feedback import import_from_netlify as feedback_import
 from dipt.agents.feedback_agent import FeedbackAgent, RepositoryFeedbackStore
 from dipt.agents.trl_agent import TRLAgent
@@ -468,7 +469,10 @@ class Pipeline:
         Args:
             limit: Optional cap on feedback items to review.
         """
+        # Netlify still holds feedback from before the move to GitHub Pages,
+        # so both are read; each is skipped when it is not configured.
         imported = feedback_import(self._repo, self._settings)
+        imported.imported += github_feedback_import(self._repo, self._settings).imported
         agent = FeedbackAgent(
             self._llm,
             RepositoryFeedbackStore(self._repo),

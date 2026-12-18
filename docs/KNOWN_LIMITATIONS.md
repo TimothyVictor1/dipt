@@ -96,19 +96,19 @@ speed per stage is shown in Stage health.
 
 ## The website
 
-**It is published at most every two days.** Netlify's free plan gives 300
-credits a month and each deploy costs 15, about 20 deploys. Publishing after
-every cycle, roughly ten times a day, used the whole allowance between 11 and
-16 December 2026, and every deploy after that was refused until the allowance
-resets on the 11th of the month. Scheduled cycles now publish at most every
-`PUBLISH_MIN_INTERVAL_HOURS` (48), about 15 deploys a month, which leaves room
-for a few by hand. Publishing more often needs a paid Netlify plan or another
-host. On a machine where Netlify is not configured, publishing is skipped.
+**It is as current as the last cycle**, published to GitHub Pages after each
+one. GitHub Pages is meant for sites like this one: a published site up to
+1 GB and about 100 GB of traffic a month, with up to ten updates an hour.
+DIPT's site is about 30 MB and updates roughly ten times a day. If GitHub's
+terms change, the code still supports Netlify (see DEPLOYMENT.md, 1b), whose
+free plan allows only about 20 updates a month; that limit is what moved the
+site off Netlify in December 2026.
 
-**Feedback goes through Netlify Forms**, which has a monthly allowance on the
-free plan; check Netlify's current terms if feedback volume grows.
-Submissions stay stored in Netlify after they are imported; deleting them
-there is the site owner's decision.
+**Feedback needs a GitHub account.** On GitHub Pages the feedback button
+opens a prefilled public issue in the site repository, because the site has
+no server to receive a form. Readers without a GitHub account cannot leave
+feedback, and what they write is public. Feedback left on the Netlify site
+before the move stays in Netlify and is still imported.
 
 **In-review papers are public.** The site shows every summarised paper,
 marked by review state, as the review asked. A paper that has not yet been

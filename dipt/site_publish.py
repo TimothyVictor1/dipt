@@ -1,19 +1,20 @@
-"""Build the public website and upload it to Netlify.
+"""Build the public website and publish it to GitHub Pages or Netlify.
 
-The site's data changes on the research machine every cycle. Rather than
-pushing commits to GitHub for Netlify to rebuild, which would need GitHub write
-credentials on the machine and fill the project history with automatic
-commits, the machine builds the static site itself and uploads it through
-Netlify's deploy API.
+The site's data changes on the research machine every cycle, so the machine
+builds the static site itself and publishes the result. The project
+repository never receives automatic commits.
 
-Each production deploy costs Netlify credits, and the free plan allows about
-20 a month, so scheduled cycles publish at most every
-``PUBLISH_MIN_INTERVAL_HOURS`` (48 by default; see ``dipt.scheduler``). Running
-this module by hand always publishes.
+GitHub Pages (``GITHUB_PAGES_REPO`` set): the built site is pushed to its own
+public repository as one commit that replaces the branch, so that repository
+holds the current site only. GitHub does not charge per update, so every
+scheduled cycle publishes.
 
-It needs Node.js 22 on the machine and two settings in ``.env``:
-``NETLIFY_API_TOKEN`` and ``NETLIFY_SITE_ID``. Without them publishing is
-skipped, not failed.
+Netlify (otherwise): the site is uploaded through Netlify's deploy API with
+``NETLIFY_API_TOKEN`` and ``NETLIFY_SITE_ID``. Each deploy costs credits and
+the free plan allows about 20 a month, so scheduled cycles publish at most
+every ``PUBLISH_MIN_INTERVAL_HOURS`` (see ``dipt.scheduler``). With neither
+configured, publishing is skipped, not failed. Running this module by hand
+always publishes. Building needs Node.js 22.
 
 Usage, from the project root:
 
@@ -28,7 +29,10 @@ Security headers for an uploaded deploy come from ``website/public/_headers``;
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import io
+import re
 import logging
 import os
 import shutil
@@ -85,6 +89,43 @@ class PublishResult:
     files: int = 0
 
 
+#: Build-time variables the website reads; see website/lib/site.js.
+_BUILD_VARIABLES: Final[tuple[str, ...]] = ("NEXT_PUBLIC_BASE_PATH", "NEXT_PUBLIC_FEEDBACK_REPO")
+
+#: Website source that changes what the built code looks like. Paper data is
+#: deliberately not part of it.
+_CODE_PATHS: Final[tuple[str, ...]] = (
+    "pages", "components", "lib", "styles", "public", "next.config.js", "package-lock.json",
+)
+
+
+def _code_fingerprint(env: dict[str, str]) -> str:
+    """A build id that changes only when the site's code or settings change.
+
+    Next.js otherwise picks a new random build id on every build, and every
+    page names it, so each cycle's upload would change every file. With a
+    stable id only the pages whose papers changed differ between uploads.
+
+    Args:
+        env: The build environment, for the variables the site reads.
+
+    Returns:
+        A short hex digest.
+    """
+    digest = hashlib.sha256()
+    for name in _BUILD_VARIABLES:
+        digest.update(f"{name}={env.get(name, '')}\n".encode())
+    for entry in _CODE_PATHS:
+        root = _SITE_DIR / entry
+        files = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else [root]
+        for path in files:
+            if not path.exists() or path.name == "rss.xml":
+                continue
+            digest.update(path.relative_to(_SITE_DIR).as_posix().encode())
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
+
+
 def _npm() -> str:
     """Return the npm executable, or raise if Node.js is not installed."""
     found = shutil.which("npm") or shutil.which("npm.cmd")
@@ -96,8 +137,13 @@ def _npm() -> str:
     raise PublishError("npm was not found. Install Node.js 22 to publish the site.")
 
 
-def build_site() -> None:
+def build_site(extra_env: dict[str, str] | None = None) -> None:
     """Install the locked dependencies if needed, then build the static site.
+
+    Args:
+        extra_env: Variables for the build, such as the GitHub Pages
+            sub-folder. They are always set, empty when not given, so a
+            variable left over in this process cannot leak into the build.
 
     Raises:
         PublishError: If either step fails.
@@ -107,6 +153,9 @@ def build_site() -> None:
     # it was found through a fallback location rather than through PATH.
     env = dict(os.environ)
     env["PATH"] = str(Path(npm).parent) + os.pathsep + env.get("PATH", "")
+    env.update(dict.fromkeys(_BUILD_VARIABLES, ""))
+    env.update(extra_env or {})
+    env["DIPT_BUILD_ID"] = _code_fingerprint(env)
     steps = []
     if not (_SITE_DIR / "node_modules").exists():
         steps.append([npm, "ci", "--no-audit", "--no-fund"])
@@ -247,19 +296,193 @@ def deploy(token: str, site_id: str, payload: bytes, timeout: float) -> dict:
     return deployment
 
 
-def publish(settings: Settings, build: bool = True) -> PublishResult:
-    """Build the site and deploy it, or skip if Netlify is not configured.
+_REPO_RE: Final[re.Pattern[str]] = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
+_PAGES_WORK_DIR: Final[Path] = Path(__file__).resolve().parents[1] / "runs" / "pages-publish"
+_GIT_TIMEOUT_SECONDS: Final[int] = 10 * 60
+#: Author of the automatic site commits in the GitHub Pages repository. They
+#: hold generated files only, never project work.
+_PAGES_AUTHOR: Final[tuple[str, str]] = ("DIPT site publisher", "noreply@dipt.invalid")
+
+
+def pages_build_env(repo: str) -> dict[str, str]:
+    """The website build variables for a GitHub Pages repository.
+
+    A repository named ``<owner>.github.io`` is served at the root; any other
+    is served from ``/<repo>/``, so the site is built with that sub-folder.
 
     Args:
-        settings: Application settings with the Netlify credentials.
+        repo: ``owner/repo``.
+
+    Returns:
+        The variables :func:`build_site` passes to the build.
+    """
+    owner, name = repo.split("/", 1)
+    base = "" if name.lower() == f"{owner.lower()}.github.io" else f"/{name}"
+    return {"NEXT_PUBLIC_BASE_PATH": base, "NEXT_PUBLIC_FEEDBACK_REPO": repo}
+
+
+def pages_url(repo: str) -> str:
+    """The address GitHub Pages serves ``owner/repo`` at."""
+    owner, name = repo.split("/", 1)
+    host = f"https://{owner.lower()}.github.io"
+    return host + ("/" if name.lower() == f"{owner.lower()}.github.io" else f"/{name}/")
+
+
+def _git_env(token: str) -> dict[str, str]:
+    """Environment for git: never prompt, and use the token if there is one.
+
+    The token goes in through environment variables, not the command line, so
+    it does not appear in the process list or in an error message.
+    """
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+    if token:
+        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+        env.update(
+            GIT_CONFIG_COUNT="1",
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+            GIT_CONFIG_VALUE_0=f"AUTHORIZATION: basic {basic}",
+        )
+    return env
+
+
+def _git(args: list[str], cwd: Path, env: dict[str, str], secret: str = "") -> str:
+    """Run one git command and return its output.
+
+    Raises:
+        PublishError: If git fails; the message never contains ``secret``.
+    """
+    git = shutil.which("git")
+    if not git:
+        raise PublishError("git was not found. Install Git for Windows to publish to GitHub Pages.")
+    try:
+        result = subprocess.run(  # noqa: S603 - fixed git commands, no shell
+            [git, *args],
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=_GIT_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise PublishError(f"git {args[0]} did not finish in time") from exc
+    if result.returncode != 0:
+        tail = (result.stderr or result.stdout or "")[-1500:]
+        if secret:
+            tail = tail.replace(secret, "***")
+        raise PublishError(f"git {args[0]} failed: {tail.strip()}")
+    return result.stdout.strip()
+
+
+def push_to_github_pages(
+    repo: str,
+    branch: str,
+    token: str = "",
+    out_dir: Path = _OUT_DIR,
+    work_dir: Path = _PAGES_WORK_DIR,
+    remote: str | None = None,
+) -> tuple[str, int]:
+    """Push the built site to a GitHub Pages repository as a single commit.
+
+    Each publish replaces the branch with one new commit holding only the
+    current site, so the repository never accumulates months of generated
+    files. The working copy is kept between publishes, so git sends only the
+    files that changed.
+
+    Args:
+        repo: ``owner/repo``.
+        branch: The branch GitHub Pages serves.
+        token: Optional access token; empty uses this machine's git login.
+        out_dir: The built site.
+        work_dir: Where the working copy is kept.
+        remote: The repository address; defaults to ``repo`` on GitHub. Tests
+            pass a local repository.
+
+    Returns:
+        The new commit id and the number of files published.
+
+    Raises:
+        PublishError: If the repository name is malformed, there is nothing to
+            publish, or git fails.
+    """
+    if not _REPO_RE.match(repo) or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch):
+        raise PublishError(f"'{repo}' / '{branch}' is not a valid repository and branch")
+    if not (out_dir / "index.html").exists():
+        raise PublishError(f"Nothing to publish in {out_dir}")
+
+    env = _git_env(token)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    if not (work_dir / ".git").exists():
+        _git(["init", "-q"], work_dir, env)
+    remote = remote or f"https://github.com/{repo}.git"
+    remotes = _git(["remote"], work_dir, env).split()
+    if "origin" in remotes:
+        _git(["remote", "set-url", "origin", remote], work_dir, env)
+    else:
+        _git(["remote", "add", "origin", remote], work_dir, env)
+
+    for child in work_dir.iterdir():
+        if child.name == ".git":
+            continue
+        if child.is_dir():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+    shutil.copytree(out_dir, work_dir, dirs_exist_ok=True)
+    # Without this GitHub Pages runs Jekyll, which drops the _next folder.
+    (work_dir / ".nojekyll").write_text("", encoding="utf-8")
+    files = sum(1 for path in work_dir.rglob("*") if path.is_file() and ".git" not in path.parts)
+
+    name, email = _PAGES_AUTHOR
+    _git(["symbolic-ref", "HEAD", "refs/heads/dipt-publish"], work_dir, env)
+    _git(["add", "-A"], work_dir, env)
+    _git(
+        ["-c", f"user.name={name}", "-c", f"user.email={email}",
+         "commit", "-q", "-m", f"Publish site {time.strftime('%Y-%m-%d %H:%M')}"],
+        work_dir,
+        env,
+    )
+    _git(["branch", "-M", "dipt-publish", branch], work_dir, env)
+    _git(["push", "--force", "-q", "origin", f"{branch}:{branch}"], work_dir, env, secret=token)
+    commit = _git(["rev-parse", "HEAD"], work_dir, env)
+    # Drop earlier publishes from the working copy; the remote keeps only the new one.
+    _git(["reflog", "expire", "--expire=now", "--all"], work_dir, env)
+    _git(["gc", "--prune=now", "--quiet"], work_dir, env)
+    return commit, files
+
+
+def publish(settings: Settings, build: bool = True) -> PublishResult:
+    """Build the site and publish it to GitHub Pages or Netlify.
+
+    GitHub Pages is used when ``GITHUB_PAGES_REPO`` is set. Otherwise the site
+    goes to Netlify, or publishing is skipped if Netlify is not configured.
+
+    Args:
+        settings: Application settings with the host's details.
         build: Whether to rebuild before uploading.
 
     Returns:
         A :class:`PublishResult`.
 
     Raises:
-        PublishError: If configured but the build or the deploy fails.
+        PublishError: If configured but the build or the upload fails.
     """
+    pages_repo = (settings.github_pages_repo or "").strip()
+    if pages_repo:
+        if not _REPO_RE.match(pages_repo):
+            raise PublishError(f"GITHUB_PAGES_REPO '{pages_repo}' is not owner/repo")
+        if build:
+            build_site(pages_build_env(pages_repo))
+        commit, count = push_to_github_pages(
+            pages_repo,
+            (settings.github_pages_branch or "main").strip(),
+            (settings.github_pages_token or "").strip(),
+        )
+        url = pages_url(pages_repo)
+        logger.info("Published %d files to %s (commit %s)", count, url, commit[:8])
+        return PublishResult(deploy_id=commit, url=url, files=count)
+
     token = (settings.netlify_api_token or "").strip()
     site_id = (settings.netlify_site_id or "").strip()
     if not token or not site_id:
@@ -310,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         A process exit code.
     """
-    parser = argparse.ArgumentParser(description="Build the website and deploy it to Netlify.")
+    parser = argparse.ArgumentParser(description="Build the website and publish it to GitHub Pages or Netlify.")
     parser.add_argument("--no-build", action="store_true", help="Upload the existing build.")
     parser.add_argument(
         "--create-site",

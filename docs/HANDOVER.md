@@ -7,11 +7,12 @@ For Professor Tony Gorschek, Michael, and whoever runs DIPT next.
 - **The research machine**, an HP Z2 Mini with 127 GB of memory, which runs
   everything: the database, the language models through Ollama, the pipeline,
   and the operator dashboard.
-- **A public website** on Netlify, rebuilt by the machine every two days,
-  listing every summarised paper with its short summary and a one-page
-  detailed summary, both scores, the papers the selection
-  left out and why, the comparison between the two scores, and a feedback
-  form on every paper.
+- **A public website** on GitHub Pages, at
+  https://timothyvictor1.github.io/dipt-site/, rebuilt by the machine after
+  every cycle, listing every summarised paper with its short summary and a
+  one-page detailed summary, both scores, the papers the selection left out
+  and why, the comparison between the two scores, and a feedback button on
+  every paper (it opens a GitHub issue the machine imports).
 - **An operator dashboard** you can open from your phone or laptop anywhere,
   over Tailscale, behind a password. From it you can add a paper of your own
   (a link or a PDF, any length), start runs, change the model each stage uses, edit the prompts, read feedback, restore excluded
@@ -27,7 +28,8 @@ closes.
 | What | Now | Should be | How |
 |---|---|---|---|
 | GitHub repository `TimothyVictor1/dipt` | A student's account, **public** | A SERL or BTH organisation | GitHub, Settings, Transfer ownership. Consider making it private. |
-| Netlify account | A project account created for DIPT | An account the group keeps | Netlify, Team settings, invite members, transfer ownership |
+| GitHub repository `TimothyVictor1/dipt-site` (the website) | A student's account, public, served by GitHub Pages | The same organisation | Transfer it too, then set `GITHUB_PAGES_REPO` and `SITE_BASE_URL` in `.env` to the new owner; the address becomes `<org>.github.io/dipt-site`. It must stay public for Pages and feedback. |
+| Netlify account | A project account; hosted the site until December 2026 and still holds older feedback | Close it once that feedback is imported, or keep it as a fallback host | Netlify, Team settings |
 | Tailscale account | A project account created for DIPT | Tony's, or the group's | Invite members from the admin console, or sign the machine in to the new account and run `tailscale serve --bg 8501` again; see DEPLOYMENT.md |
 | Windows sign-in on the machine | `sepro` | An account the group controls | Windows settings; then reinstall the sign-in tasks under it |
 | `CONTACT_EMAIL` in `.env` | A student address | A group address | Edit `.env`. It is sent to arXiv and OpenAlex as a courtesy contact. |
@@ -40,15 +42,17 @@ the repository.
 | Secret | Purpose |
 |---|---|
 | `DB_PASSWORD` | The application's database password |
-| `NETLIFY_API_TOKEN` | Publishing the site and reading website feedback |
+| `NETLIFY_API_TOKEN` | Reading feedback left on the old Netlify site |
+| `GITHUB_PAGES_TOKEN` | Optional: pushing the website. Empty means the machine's own git login is used |
 | `DASHBOARD_PASSWORD_HASH` | A hash of the dashboard password, never the password itself |
 
 ## Things to do now
 
 Done on 12 December 2026: the database password was rotated (the old one,
 which is in the public history, is refused), the dashboard password is set,
-the site is live at https://dipt-serl.netlify.app, and the dashboard is
-served over Tailscale only, at https://sedevice.tail584a51.ts.net.
+the site went live (on Netlify, since moved to GitHub Pages at
+https://timothyvictor1.github.io/dipt-site/), and the dashboard is served over
+Tailscale only, at https://sedevice.tail584a51.ts.net.
 
 1. **Give the professor access to the dashboard.** Invite them from the
    Tailscale admin console, or move the Tailscale account to them (see the

@@ -169,10 +169,11 @@ python -m dipt.site_export
 python -m dipt.site_publish
 ```
 
-Scheduled cycles publish at most every `PUBLISH_MIN_INTERVAL_HOURS` (48 by
-default), because each Netlify deploy costs 15 of the free plan's 300 monthly
-credits. A publish by hand always goes ahead and uses the same allowance, so
-keep it to a few a month.
+The site is on GitHub Pages, so every cycle publishes and a publish by hand
+costs nothing. The commit lands in a minute; GitHub Pages then takes a minute
+or two more to serve it. (If `GITHUB_PAGES_REPO` is empty the site goes to
+Netlify instead, at most every `PUBLISH_MIN_INTERVAL_HOURS`, because each
+Netlify deploy costs 15 of its free plan's 300 monthly credits.)
 
 ### Change the dashboard password
 
@@ -199,6 +200,7 @@ Open Stage health and read the latest failure.
 | `StageFailed: ... is Ollama running?` | Every paper failed; usually Ollama is down | Check Ollama is running (`ollama ps`); restart the Ollama app |
 | `LLMRequestError ... timed out` | A model took too long to load or answer | See "A model never finishes loading" below |
 | `RepositoryError` | Database unreachable or a constraint | Check the PostgreSQL service is running |
+| `PublishError ... git push failed` | This machine's GitHub login expired, or the token lacks access | Run `git push` in the project once to sign in again, or renew `GITHUB_PAGES_TOKEN` |
 | `PublishError ... NETLIFY_API_TOKEN` | Token expired or revoked | Create a new token, update `.env` |
 | `PublishError ... credits are used up` | Netlify's monthly allowance is spent | Wait for the reset on the 11th, or add credits; see "The website is out of date" |
 | `PublishError ... npm was not found` | Node.js missing | `winget install OpenJS.NodeJS.LTS` |
@@ -248,24 +250,26 @@ DEPLOYMENT.md section 3.
 
 ### The website is out of date
 
-The site is published at most every two days, so up to two days behind the
-dashboard is normal. Otherwise check the `export` and `publish` rows in Stage
-health. `publish` shows `empty` when Netlify is not configured on this
-machine. Publish by hand with the two commands above.
+The site is published after every cycle, so it should be at most one cycle
+(about two hours) behind the dashboard. Otherwise check the `export` and
+`publish` rows in Stage health, and the repository's Actions tab on GitHub,
+where "pages build and deployment" shows whether GitHub served the last
+commit. Publish by hand with the two commands above.
 
-If `publish` fails with "credits are used up", the Netlify account has spent
-its monthly allowance. Nothing is wrong on the machine and the live site
-keeps working; deploys resume when the allowance resets on the 11th of the
-month, or sooner if credits are added in Netlify (Team settings, Billing).
-Netlify's usage page shows what is left.
+On Netlify (only when `GITHUB_PAGES_REPO` is empty): if `publish` fails with
+"credits are used up", the account has spent its monthly allowance; deploys
+resume when it resets on the 11th of the month.
 
 ### Website feedback is not arriving
 
-1. In Netlify, Forms: is there a form called `paper-feedback` with
-   submissions? If there is no form, form detection is off; turn it on and
-   publish again.
-2. If submissions are in Netlify but not in the dashboard, run the `feedback`
-   stage by hand and read its output. A refused token says so.
+1. On GitHub, open the site repository's Issues. Feedback issues start with
+   "Feedback on paper". If there are none, check Issues is switched on in the
+   repository's settings.
+2. If issues are there but not in the dashboard, run the `feedback` stage by
+   hand and read its output. An issue whose "Paper:" line was deleted by the
+   reader is not feedback and is skipped.
+3. Feedback from before the move to GitHub is in Netlify, Forms,
+   `paper-feedback`, and is still imported while the `NETLIFY_*` values are set.
 
 ### The backlog is not shrinking
 

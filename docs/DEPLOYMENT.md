@@ -39,11 +39,63 @@ creates and owns the `dipt_app` schema.
 All are safe to run again; they skip anything that already exists. Do not run
 `migrations\001_support_tables.sql`; 002 replaces it.
 
-## 1. The public website on Netlify
+## 1. The public website on GitHub Pages
 
-The research machine builds the site and uploads it to Netlify after every
-scheduled cycle, so the site is never more than one cycle out of date. Nothing
-is pushed to GitHub for this, and Netlify is not connected to the repository.
+Since December 2026 the site is hosted by GitHub Pages, from its own public
+repository (`TimothyVictor1/dipt-site`), at
+https://timothyvictor1.github.io/dipt-site/. The machine builds the site after
+every scheduled cycle and pushes it there. GitHub does not charge per update,
+which is why it replaced Netlify (section 1b): Netlify's free plan allows about
+20 updates a month.
+
+The repository holds generated files only. Each publish replaces its branch
+with one commit, so it never grows with history. It is separate from the
+project repository on purpose.
+
+### 1.1 Create the repository
+
+1. On GitHub, signed in as the account that should own the site, create a new
+   **public** repository, for example `dipt-site`, with no README, .gitignore
+   or licence, so it starts empty.
+2. On the research machine, set in `.env`:
+
+   ```
+   GITHUB_PAGES_REPO=<owner>/dipt-site
+   SITE_BASE_URL=https://<owner>.github.io/dipt-site
+   ```
+
+3. Publish once: `python -m dipt.site_publish`. It pushes with this machine's
+   git login, the same one that pushes the project. For a login that can only
+   touch this one repository, create a fine-grained personal access token with
+   "Contents: Read and write" on that repository alone and set
+   `GITHUB_PAGES_TOKEN` in `.env`.
+4. In the repository, Settings, Pages: Source "Deploy from a branch", branch
+   `main`, folder `/ (root)`, Save. The site is live a minute later.
+
+A repository named `<owner>.github.io` is served at the root of that address;
+any other name is served from `/<name>/`, and the build handles both.
+
+### 1.2 Feedback
+
+GitHub Pages cannot receive forms, and the machine is deliberately not
+reachable from the internet. So the feedback button on each paper opens a
+GitHub issue in the site repository with the paper and the reader's comment
+filled in. The `feedback` stage reads those issues (it never changes them) and
+imports them into the dashboard like any other feedback. Readers need a free
+GitHub account. Keep Issues switched on in the repository settings.
+
+To move the site to another owner, such as a group organisation, transfer the
+repository on GitHub and change `GITHUB_PAGES_REPO` and `SITE_BASE_URL`; the
+address changes to the new owner's.
+
+## 1b. The previous host, Netlify
+
+Until December 2026 the site was on Netlify, and the code still supports it:
+leave `GITHUB_PAGES_REPO` empty and set the Netlify values below. Netlify's
+free plan gives 300 credits a month and an update costs 15, so scheduled
+cycles publish there at most every `PUBLISH_MIN_INTERVAL_HOURS` (48). The
+`NETLIFY_*` values are also used to import feedback submitted there before
+the move.
 
 ### 1.1 Create a Netlify account and a token
 

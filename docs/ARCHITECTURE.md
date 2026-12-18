@@ -72,8 +72,8 @@ human having looked at it.
 | `dipt/agents/note_reducer.py` | Condenses a very large paper's section notes so they fit one model call. |
 | `dipt/manual_ingest.py` | Adds one paper a person chose: arXiv link, DOI or uploaded PDF. |
 | `dipt/site_export.py` | Writes the website's data files. |
-| `dipt/site_publish.py` | Builds the website and uploads it to Netlify. |
-| `dipt/feedback.py` | Feedback validation, and import from Netlify. |
+| `dipt/site_publish.py` | Builds the website and publishes it to GitHub Pages (or Netlify). |
+| `dipt/feedback.py` | Feedback validation, and import from GitHub issues and Netlify. |
 | `dipt/auth.py` | Dashboard password hashing and lockout. |
 | `dipt/injection.py` | Detects text in a paper aimed at an AI reviewer. |
 | `dashboard/` | The Streamlit operator console, the run launcher and the schedule daemon. |
@@ -178,12 +178,15 @@ backlog no smaller, it stops draining and waits for the interval.
 
 `website/` is a static Next.js export: no server, no database. The data is
 built in from `website/data/*.json`, which `dipt/site_export.py` writes. The
-research machine builds the site and uploads it to Netlify after each cycle.
+research machine builds the site after each cycle and pushes it to its own
+GitHub Pages repository (`GITHUB_PAGES_REPO`), as one commit that replaces the
+last. Netlify is still supported when that setting is empty.
 
-Feedback uses Netlify Forms because the research machine is deliberately not
-reachable from the internet. The form is declared in `public/__forms.html` for
-Netlify to detect, and the React form posts there. The scheduler pulls new
-submissions into `paper_feedback`.
+The research machine is deliberately not reachable from the internet, so
+feedback is stored by the host and pulled in by the `feedback` stage. On
+GitHub Pages the reader files a prefilled issue in the site repository; on
+Netlify the form posts to Netlify Forms (`public/__forms.html`). Both end in
+`paper_feedback`.
 
 ## Security model
 

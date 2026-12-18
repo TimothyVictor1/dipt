@@ -297,3 +297,135 @@ def import_from_netlify(repo, settings) -> ImportSummary:
         summary.rejected,
     )
     return summary
+
+
+# ── Feedback filed as GitHub issues (site on GitHub Pages) ───────────────────
+
+_GITHUB_API: Final[str] = "https://api.github.com"
+#: The lines the website writes into a new issue; see website/components/FeedbackForm.js.
+_PAPER_LINE: Final[re.Pattern[str]] = re.compile(r"^[ \t]*Paper:[ \t]*(\d{1,10})[ \t]*$", re.MULTILINE)
+_ABOUT_LINE: Final[re.Pattern[str]] = re.compile(r"^[ \t]*About:[ \t]*([A-Za-z_]{1,40})[ \t]*$", re.MULTILINE)
+_COMMENT_LINE: Final[re.Pattern[str]] = re.compile(r"^[ \t]*Comment:[ \t]*$", re.MULTILINE)
+
+
+def parse_issue(issue: dict) -> tuple[str, str, str] | None:
+    """Read the paper, rating and comment out of a feedback issue.
+
+    Args:
+        issue: An issue object from the GitHub API. Its text was written by a
+            stranger and is returned as data, to be cleaned by
+            :func:`clean_feedback`.
+
+    Returns:
+        ``(paper_id, rating, comment)``, or ``None`` if the issue is not
+        feedback from the website (it has no ``Paper:`` line).
+    """
+    body = str(issue.get("body") or "")
+    paper = _PAPER_LINE.search(body)
+    if not paper:
+        return None
+    about = _ABOUT_LINE.search(body)
+    marker = _COMMENT_LINE.search(body)
+    comment = body[marker.end():] if marker else ""
+    return paper.group(1), (about.group(1) if about else "other"), comment
+
+
+def fetch_github_issues(repo: str, token: str, timeout: float) -> list[dict]:
+    """Read every issue in the site's repository, open or closed.
+
+    Args:
+        repo: ``owner/repo``.
+        token: Optional token; a public repository can be read without one.
+        timeout: Per-request timeout in seconds.
+
+    Returns:
+        Issue objects, without pull requests.
+
+    Raises:
+        DIPTError: If GitHub cannot be reached or refuses the request.
+    """
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "dipt-feedback-import"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    issues: list[dict] = []
+    for page in range(1, _MAX_PAGES + 1):
+        try:
+            response = requests.get(
+                f"{_GITHUB_API}/repos/{repo}/issues",
+                headers=headers,
+                params={"state": "all", "per_page": _PAGE_SIZE, "page": page},
+                timeout=timeout,
+            )
+        except requests.RequestException as exc:
+            raise DIPTError(f"Could not reach GitHub: {exc}") from exc
+        if response.status_code != 200:
+            raise DIPTError(f"GitHub returned HTTP {response.status_code} for {repo}'s issues")
+        try:
+            batch = response.json()
+        except ValueError as exc:
+            raise DIPTError("GitHub returned a response that is not JSON") from exc
+        if not isinstance(batch, list) or not batch:
+            break
+        issues.extend(i for i in batch if isinstance(i, dict) and "pull_request" not in i)
+        if len(batch) < _PAGE_SIZE:
+            break
+    return issues
+
+
+def import_from_github(repo, settings) -> ImportSummary:
+    """Pull feedback filed as issues in the GitHub Pages repository.
+
+    Issues are never closed, edited or commented on by this import; GitHub is
+    only read.
+
+    Args:
+        repo: The repository (database).
+        settings: Application settings naming ``GITHUB_PAGES_REPO``.
+
+    Returns:
+        An :class:`ImportSummary`; ``skipped`` when GitHub Pages is not used.
+
+    Raises:
+        DIPTError: If GitHub is configured but cannot be read.
+    """
+    summary = ImportSummary()
+    site_repo = (settings.github_pages_repo or "").strip()
+    if not site_repo:
+        summary.skipped = True
+        return summary
+
+    issues = fetch_github_issues(
+        site_repo, (settings.github_pages_token or "").strip(), settings.http_timeout_seconds
+    )
+    known = repo.known_paper_ids()
+    for issue in issues:
+        parsed = parse_issue(issue)
+        if parsed is None:
+            continue
+        summary.fetched += 1
+        external_id = f"gh-{issue.get('number')}"
+        login = (issue.get("user") or {}).get("login")
+        try:
+            record = clean_feedback(*parsed, login)
+        except FeedbackRejected as exc:
+            logger.info("Rejected GitHub feedback %s: %s", external_id, exc)
+            summary.rejected += 1
+            continue
+        if record.paper_id not in known:
+            logger.info("Rejected GitHub feedback %s: unknown paper %d", external_id, record.paper_id)
+            summary.rejected += 1
+            continue
+        stored = repo.save_feedback(record, source="public", external_id=external_id)
+        if stored is None:
+            summary.duplicates += 1
+        else:
+            summary.imported += 1
+
+    logger.info(
+        "GitHub feedback: fetched=%d imported=%d duplicates=%d rejected=%d",
+        summary.fetched,
+        summary.imported,
+        summary.duplicates,
+        summary.rejected,
+    )
+    return summary

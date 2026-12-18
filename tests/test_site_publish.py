@@ -15,8 +15,91 @@ from dipt.site_publish import PublishError
 
 def _settings(token: str = "fake-test-token", site: str = "site-1") -> SimpleNamespace:  # noqa: S107 - placeholder
     return SimpleNamespace(
-        netlify_api_token=token, netlify_site_id=site, http_timeout_seconds=5.0
+        netlify_api_token=token, netlify_site_id=site, http_timeout_seconds=5.0,
+        github_pages_repo="", github_pages_branch="main", github_pages_token="",
     )
+
+
+# ── GitHub Pages ─────────────────────────────────────────────────────────
+def test_a_project_repository_is_built_for_its_sub_folder() -> None:
+    env = site_publish.pages_build_env("TimothyVictor1/dipt-site")
+    assert env == {
+        "NEXT_PUBLIC_BASE_PATH": "/dipt-site",
+        "NEXT_PUBLIC_FEEDBACK_REPO": "TimothyVictor1/dipt-site",
+    }
+    assert site_publish.pages_url("TimothyVictor1/dipt-site") == "https://timothyvictor1.github.io/dipt-site/"
+
+
+def test_a_user_site_repository_is_served_at_the_root() -> None:
+    assert site_publish.pages_build_env("serl/serl.github.io")["NEXT_PUBLIC_BASE_PATH"] == ""
+    assert site_publish.pages_url("serl/serl.github.io") == "https://serl.github.io/"
+
+
+def test_the_token_never_reaches_the_command_line() -> None:
+    env = site_publish._git_env("fake-test-token")
+    assert "fake-test-token" not in env["GIT_CONFIG_VALUE_0"]
+    assert env["GIT_TERMINAL_PROMPT"] == "0"
+    assert "GIT_CONFIG_COUNT" not in site_publish._git_env("")
+
+
+def test_a_git_failure_message_hides_the_token(tmp_path) -> None:
+    failed = site_publish.subprocess.CompletedProcess([], 1, "", "denied for fake-test-token")
+    with (
+        patch("dipt.site_publish.subprocess.run", return_value=failed),
+        pytest.raises(PublishError) as info,
+    ):
+        site_publish._git(["push"], tmp_path, {}, secret="fake-test-token")
+    assert "fake-test-token" not in str(info.value)
+
+
+def test_a_malformed_repository_is_refused(tmp_path) -> None:
+    with pytest.raises(PublishError, match="not a valid"):
+        site_publish.push_to_github_pages("not a repo", "main", out_dir=tmp_path)
+
+
+def _git_log(bare, *args: str) -> str:
+    return site_publish._git(["--git-dir", str(bare), *args], bare, site_publish._git_env(""))
+
+
+def test_each_publish_replaces_the_branch_with_one_commit(tmp_path) -> None:
+    """The Pages repository holds the current site only, never its history."""
+    bare = tmp_path / "remote.git"
+    bare.mkdir()
+    site_publish._git(["init", "-q", "--bare"], bare, site_publish._git_env(""))
+    out = tmp_path / "out"
+    (out / "papers" / "1").mkdir(parents=True)
+    (out / "index.html").write_text("v1", encoding="utf-8")
+    (out / "papers" / "1" / "index.html").write_text("paper", encoding="utf-8")
+    work = tmp_path / "work"
+
+    site_publish.push_to_github_pages("o/site", "main", out_dir=out, work_dir=work, remote=str(bare))
+    (out / "papers" / "1" / "index.html").unlink()
+    (out / "index.html").write_text("v2", encoding="utf-8")
+    commit, files = site_publish.push_to_github_pages(
+        "o/site", "main", out_dir=out, work_dir=work, remote=str(bare)
+    )
+
+    assert _git_log(bare, "rev-parse", "main") == commit
+    assert _git_log(bare, "rev-list", "--count", "main") == "1"
+    tree = _git_log(bare, "ls-tree", "-r", "--name-only", "main").split()
+    assert sorted(tree) == [".nojekyll", "index.html"]
+    assert _git_log(bare, "show", "main:index.html") == "v2"
+    assert files == 2
+
+
+def test_publish_goes_to_github_pages_when_it_is_configured() -> None:
+    settings = _settings()
+    settings.github_pages_repo = "o/site"
+    with (
+        patch.object(site_publish, "build_site") as build,
+        patch.object(site_publish, "push_to_github_pages", return_value=("abc123", 7)) as push,
+        patch.object(site_publish, "deploy") as netlify,
+    ):
+        result = site_publish.publish(settings)
+    build.assert_called_once_with(site_publish.pages_build_env("o/site"))
+    push.assert_called_once_with("o/site", "main", "")
+    netlify.assert_not_called()
+    assert result.files == 7 and result.url == "https://o.github.io/site/"
 
 
 def _response(status: int, payload: dict) -> MagicMock:

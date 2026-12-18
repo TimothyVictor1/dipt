@@ -10,9 +10,16 @@ website/
   pages/          the pages: papers, a paper, topics, scores, selection, about
   components/     layout, result rows, the feedback form, the share panel
   lib/papers.js   build-time data access and display labels
+  lib/site.js     where the site is served from, and where feedback goes
   public/         rss.xml, __forms.html (Netlify form definition), _headers
   out/            the built site, created by npm run build (not committed)
 ```
+
+Two build-time variables, set by `dipt.site_publish`:
+`NEXT_PUBLIC_BASE_PATH` (the sub-folder on GitHub Pages, such as
+`/dipt-site`) and `NEXT_PUBLIC_FEEDBACK_REPO` (feedback becomes a prefilled
+GitHub issue in that repository; empty uses Netlify Forms). Plain links that
+Next.js does not rewrite must go through `sitePath()`.
 
 ## Build
 
@@ -29,13 +36,15 @@ To look at the result locally:
 python -m http.server 8090 --directory out
 ```
 
-The feedback form cannot submit locally; it needs Netlify, and says so.
+Built for GitHub Pages, the site expects to be served from its sub-folder, so
+serve the folder above it, with `out` linked as `dipt-site`. The Netlify
+feedback form cannot submit locally; the GitHub version opens GitHub.
 
 ## Deploy
 
-The research machine builds and uploads the site to Netlify after every
-scheduled cycle (`python -m dipt.site_publish`). See `docs/DEPLOYMENT.md` in
-the project root.
+The research machine builds the site after every scheduled cycle and pushes
+it to GitHub Pages (`python -m dipt.site_publish`). See `docs/DEPLOYMENT.md`
+in the project root.
 
 ## Things that are easy to break
 

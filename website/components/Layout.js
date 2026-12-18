@@ -2,6 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { sitePath } from '@/lib/site';
 
 /**
  * Page chrome: head tags, a minimal OpenAlex-style top bar (brand and nav only;
@@ -54,7 +55,7 @@ export default function Layout({ children, title, description }) {
           rel="alternate"
           type="application/rss+xml"
           title="DIPT approved papers"
-          href="/rss.xml"
+          href={sitePath('/rss.xml')}
         />
       </Head>
 
@@ -83,7 +84,7 @@ export default function Layout({ children, title, description }) {
             Sweden, Blekinge Institute of Technology. Papers are read and
             summarised by models running on the group&apos;s own machine.
             Approved papers passed an automated consistency check; others are
-            marked as in review. <a href="/rss.xml">RSS feed of approved papers</a>.
+            marked as in review. <a href={sitePath('/rss.xml')}>RSS feed of approved papers</a>.
           </p>
           <button
             type="button"

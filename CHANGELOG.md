@@ -100,6 +100,16 @@ Changes made after the final review with Tony and Michael, on branch
   the free plan's monthly deploy allowance in four days; deploys were then
   refused from 16 December 2026 until it resets on 11 January 2027. That
   refusal was reported as a bad token; it now shows Netlify's own reason.
+- From 19 December 2026 the site is hosted on GitHub Pages instead, at
+  https://timothyvictor1.github.io/dipt-site/, from its own public repository
+  (`GITHUB_PAGES_REPO`). GitHub does not charge per update, so the machine
+  publishes after every cycle again. Each publish replaces the repository's
+  branch with one commit of generated files, and the build id is derived from
+  the site's code, so only pages whose papers changed differ between
+  publishes. The feedback button now opens a prefilled GitHub issue, which
+  the `feedback` stage imports (it only reads issues). Netlify remains
+  supported when the setting is empty, and its older feedback is still
+  imported.
 
 ### Stability
 

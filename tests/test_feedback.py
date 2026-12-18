@@ -18,8 +18,63 @@ from dipt.feedback import (
     MAX_COMMENT_CHARS,
     FeedbackRejected,
     clean_feedback,
+    import_from_github,
     import_from_netlify,
+    parse_issue,
 )
+
+
+# ── feedback filed as GitHub issues ──────────────────────────────────────
+_ISSUE_BODY = (
+    "<!-- DIPT feedback. Please keep the Paper and About lines. -->\n"
+    "Paper: 926\n"
+    "About: summary_wrong\n"
+    "\n"
+    "Comment:\n"
+    "The method section is <b>wrong</b>.\n"
+)
+
+
+def test_an_issue_from_the_website_is_read_back() -> None:
+    assert parse_issue({"body": _ISSUE_BODY}) == (
+        "926", "summary_wrong", "\nThe method section is <b>wrong</b>.\n"
+    )
+
+
+def test_an_issue_that_is_not_feedback_is_ignored() -> None:
+    assert parse_issue({"body": "The site is slow on my phone."}) is None
+    assert parse_issue({"body": None}) is None
+
+
+def _pages_settings(repo: str = "o/site") -> SimpleNamespace:
+    return SimpleNamespace(
+        github_pages_repo=repo, github_pages_token="", http_timeout_seconds=5.0
+    )
+
+
+def test_github_import_is_skipped_without_a_pages_repository() -> None:
+    assert import_from_github(MagicMock(), _pages_settings("")).skipped is True
+
+
+def test_github_feedback_is_cleaned_and_stored_once() -> None:
+    repo = MagicMock()
+    repo.known_paper_ids.return_value = {926}
+    repo.save_feedback.side_effect = [1, None]
+    issues = [
+        {"number": 4, "body": _ISSUE_BODY, "user": {"login": "reader"}},
+        {"number": 4, "body": _ISSUE_BODY, "user": {"login": "reader"}},
+        {"number": 5, "body": "Paper: 999\nAbout: other\n", "user": {"login": "x"}},
+        {"number": 6, "body": "Paper: 926\nAbout: hacked\n", "user": {"login": "y"}},
+        {"number": 7, "body": "Unrelated question", "user": {"login": "z"}},
+    ]
+    with patch("dipt.feedback.fetch_github_issues", return_value=issues):
+        summary = import_from_github(repo, _pages_settings())
+
+    assert (summary.fetched, summary.imported, summary.duplicates, summary.rejected) == (4, 1, 1, 2)
+    record = repo.save_feedback.call_args_list[0].args[0]
+    assert record.paper_id == 926 and record.rating == "summary_wrong"
+    assert "<b>" not in record.comment and record.submitter_name == "reader"
+    assert repo.save_feedback.call_args_list[0].kwargs["external_id"] == "gh-4"
 
 
 # ── validation ───────────────────────────────────────────────────────────
@@ -71,7 +126,8 @@ def test_clean_feedback_rejects_an_unknown_rating() -> None:
 # ── import from Netlify ──────────────────────────────────────────────────
 def _settings(token: str = "fake-test-token", site: str = "site") -> SimpleNamespace:  # noqa: S107 - a placeholder, never a real credential
     return SimpleNamespace(
-        netlify_api_token=token, netlify_site_id=site, http_timeout_seconds=5.0
+        netlify_api_token=token, netlify_site_id=site, http_timeout_seconds=5.0,
+        github_pages_repo="", github_pages_token="",
     )
 
 
