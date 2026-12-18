@@ -4,7 +4,14 @@
     <title>DIPT - SE Research Monitor</title>
     <link>https://dipt-serl.netlify.app</link>
     <description>Newly approved Software Engineering research, summarised and scored for industrial relevance.</description>
-    <lastBuildDate>Thu, 17 Dec 2026 20:58:20 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 22:13:15 +0000</lastBuildDate>
+    <item>
+      <title>Specular: Push-Button Model Checking of Real-World Systems</title>
+      <link>https://dipt-serl.netlify.app/papers/2352</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2352</guid>
+      <description>Specular has been applied to production systems such as Google’s Spanner and Bigtable, Nvidia’s Omniverse, and Microsoft’s NVX, and is actively used by major companies. The tool provides actionable results without requiring formal-methods expertise and can be integrated into continuous integration pipelines. By automating model checking, Specular can help practitioners identify critical bugs and improve the reliability of complex real-world systems.</description>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
     <item>
       <title>Eliciting explainability requirements: comparing methods and the role of taxonomy use</title>
       <link>https://dipt-serl.netlify.app/papers/2168</link>
@@ -90,6 +97,13 @@
       <pubDate>Mon, 13 Oct 2025 00:00:00 +0000</pubDate>
     </item>
     <item>
+      <title>Ask2Solve: Teaching Coding Agents to Ask in Multi-Turn Conversations</title>
+      <link>https://dipt-serl.netlify.app/papers/2545</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2545</guid>
+      <description>The results demonstrate that multi-turn training improves agents' interaction behavior while benefiting independent coding. Practitioners can adopt Ask2Solve to improve their coding agents' performance in interactive settings. The pipeline code and data are publicly available, making it easier for practitioners to integrate this approach into their workflows.</description>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
       <title>Ask Me Anything: Towards Designing an Effective Code Chat Agent with Heterogeneous Information Sources</title>
       <link>https://dipt-serl.netlify.app/papers/2532</link>
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2532</guid>
@@ -130,6 +144,97 @@
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2485</guid>
       <description>The findings highlight the importance of considering the robustness of observed associations when interpreting review outcomes and informing review practices. Practitioners should be aware that repository-derived indicators may not accurately reflect underlying review processes. The study's results can inform the development of more effective review practices and tools that support open source collaboration.</description>
       <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>DocsQA: A Benchmark for Documentation Retrieval and Answer Coverage in Developer Support</title>
+      <link>https://dipt-serl.netlify.app/papers/2435</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2435</guid>
+      <description>The findings have implications for developer support tasks, highlighting the importance of efficient documentation retrieval and answer coverage. Practitioners can use the DocsQA benchmark to evaluate and improve their documentation retrieval systems. The results also suggest that indexed search methods can reduce computational resources while maintaining performance, making them a viable option for industry applications.</description>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Think harder, not hotter? Temperature and reasoning effort in LLM unit test generation</title>
+      <link>https://dipt-serl.netlify.app/papers/2515</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2515</guid>
+      <description>Practitioners should use reasoning effort to improve unit test generation outcomes, as it detects more distinct faults than generating extra samples within the same token budget. Using buggy-versus-fixed oracles for regression detection is recommended, rather than inferring results from coverage and mutation scores alone. The study's findings suggest that relying solely on coverage and mutation scores understates the impact of reasoning effort, and that temperature has little effect on pass rates after correction.</description>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Same Issues, Different Fixes: Code Quality in LLM-Generated and Human-Written Patches</title>
+      <link>https://dipt-serl.netlify.app/papers/2433</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2433</guid>
+      <description>Practitioners should treat test results as a necessary but incomplete criterion, focusing review efforts on control-flow growth, duplicated logic, and obsolete code rather than assuming all structural properties are degraded. Reviewers should specifically target complexity, unused imports, and broad exception handling when integrating LLM-generated patches. Organizations should use project-configured linters and interpret warnings in context rather than relying on total warning counts as universal quality scores.</description>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Few-Shot Design Matters: Understanding the Impact on LLM Performance and Cost - A Case Study on GitHub Issue Classification</title>
+      <link>https://dipt-serl.netlify.app/papers/2431</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2431</guid>
+      <description>Practitioners should be aware that ad-hoc prompt construction can lead to substantial variability in outcomes, and that prompt design significantly affects reliability and cost. The study emphasizes the need for systematic, reproducible, and cost-aware few-shot prompt construction to ensure the reliability and efficiency of LLM-based software engineering applications. Tool builders are encouraged to develop systems that automate the exploration of few-shot counts, selection strategies, and orderings to help users identify optimal performance-cost configurations efficiently.</description>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>PostScore: Measuring Incident Postmortem Quality and Its Relationship to Future Incident Rates</title>
+      <link>https://dipt-serl.netlify.app/papers/2397</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2397</guid>
+      <description>PostScore can serve as a leading indicator for risk prioritization, allowing teams to identify areas for improvement and reduce future incident rates. The tool provides writing-time feedback by identifying weak dimensions and specific text spans for authors to fix before filing. Practitioners can use PostScore to track quarterly trends and improve the quality of their incident postmortems.</description>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Software Professionals and AI: A Thinking Partner or a Substitute for Human Reasoning?</title>
+      <link>https://dipt-serl.netlify.app/papers/2390</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2390</guid>
+      <description>The findings raise concerns about skill retention as AI assumes greater autonomy, and organizations are advised to encourage investigation of generated solutions beyond task completion. Practitioners should be aware that frequent AI use may lead to reduced effort toward understanding technical details, and that reliance on AI should be assessed by examining retained technical understanding rather than just usage frequency. This has implications for human autonomy and responsibility in software development.</description>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Raw Pointers, Refined: Agentic Verification of Unsafe Rust</title>
+      <link>https://dipt-serl.netlify.app/papers/2389</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2389</guid>
+      <description>The approach suggests that agentic endogenous verification is a viable, low-cost complement to existing QA practices for preventing memory-safety errors at compile time. The Centrifuge tool and annotated crates will be open-sourced, enabling practitioners to apply this approach to their own Rust projects. The work has implications for improving the reliability and security of systems programming languages like Rust.</description>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Evaluating Vulnerability Detector Generalization to AI-Attributed Code in Open-Source Software</title>
+      <link>https://dipt-serl.netlify.app/papers/2373</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2373</guid>
+      <description>The findings highlight the importance of evaluating vulnerability detectors on diverse, external datasets rather than relying solely on established benchmarks. Practitioners should be aware that existing detectors may not generalize well to AI-attributed code, and that additional research is needed to develop detectors that can effectively identify vulnerabilities in this type of code. This has significant implications for the security of AI-assisted software development.</description>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Validate the Evaluator Before You Optimize: Scenario-Aware Diagnosis and Intervention for RAG-Based Software Systems</title>
+      <link>https://dipt-serl.netlify.app/papers/2372</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2372</guid>
+      <description>Practitioners should validate evaluators on scenario-specific labeled samples including abstention cases, use divergence for triage rather than error detection, default to semantic chunking, and re-validate systems on each new repository due to limited evidence of full transferability. The RAGLynx framework provides a reliable and actionable approach to diagnosing and fixing RAG failures, leading to improved answer correctness and reduced hallucinations. By adopting this framework, practitioners can improve the quality and reliability of their RAG-based software systems.</description>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Is Safe Really Safe? Detecting Unsound Encapsulation of Unsafe Function Calls in Rust Library Crates</title>
+      <link>https://dipt-serl.netlify.app/papers/2367</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2367</guid>
+      <description>The technique's effectiveness in complementing existing bug detectors demonstrates its potential to improve the reliability and security of Rust applications. Practitioners can use RustRewind to detect unsound encapsulation in their libraries, reducing the risk of memory errors and improving overall code quality. The tool's ability to automatically extract safety contracts and generate proof-of-concept programs makes it a valuable asset for developers and maintainers.</description>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>A Vulnerability-Labeled Dataset of AI-Assisted C/C++ Functions from Real Production Repositories</title>
+      <link>https://dipt-serl.netlify.app/papers/2355</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2355</guid>
+      <description>The LLMVul dataset supports research on vulnerability detection, security evaluation of LLM-generated code, and vulnerability patterns in AI-assisted software development. Practitioners can leverage this dataset to improve the security of AI-assisted code in production environments and address the significant security concerns raised by the widespread adoption of LLM-based coding assistants.</description>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>What Would a Specification Have Caught? An Empirical Census of Degenerate-State Defects in a Quant Library</title>
+      <link>https://dipt-serl.netlify.app/papers/2327</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2327</guid>
+      <description>The findings suggest that practitioners should use a checklist approach to enumerate documented degenerate states, assert finiteness before bounds, check consistency limits at parameter edges, and compare sibling engines on identical states. The study's results imply that proof assistants should be reserved for a small slice of derived-limit defects, while runtime checks and property-based testing should handle the majority of other defect types. The identified property list led to several merged upstream PRs and fixes by contributors.</description>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Decide Whether to Scan, Not Which Rules: A Cost Study of Selective Static Security Analysis and LLM Selectors in CI</title>
+      <link>https://dipt-serl.netlify.app/papers/2331</link>
+      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2331</guid>
+      <description>It is more economical for CI pipelines to use a decision program (written once by an LLM) to determine whether to scan, rather than calling a model on every commit to select specific rules. Running all rules is affordable if scans fit within a 10-minute budget and missed vulnerabilities are costly. A capable LLM can write a decision program once that performs as well as repeated invocation without adding latency or cost at commit time.</description>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
     </item>
     <item>
       <title>An empirical analysis of vulnerability detection tools for solidity smart contracts</title>
@@ -249,111 +354,6 @@
       <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/199</guid>
       <description>The findings suggest that fully remote onboarding may hinder the formation of organizational attachment and belonging, increasing early attrition in software engineering teams. Practitioners should consider implementing selective return-to-office practices for new hires and their teams to restore cohesion and long-term retention. This can guide HR leaders and policymakers in crafting post-pandemic work practices that balance flexibility with the need for in-person integration and social bonding.</description>
       <pubDate>Fri, 03 Apr 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Assessing reusable web applications: The Django ecosystem case</title>
-      <link>https://dipt-serl.netlify.app/papers/353</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/353</guid>
-      <description>Developers should verify that reusable applications support recent Django and Python versions to avoid blocking upgrades. They should prefer applications that explicitly state their maintenance status to mitigate risks associated with abandoned projects. Compatibility with specific Python and Django versions is critical for developers, as outdated dependencies can hinder upgrades and introduce security risks.</description>
-      <pubDate>Thu, 19 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Interest in Working Remotely: What Factors Are at Play?</title>
-      <link>https://dipt-serl.netlify.app/papers/239</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/239</guid>
-      <description>The findings suggest that organizational recommendations for work location must consider task design and work dynamics, particularly around collaboration intensity and commuting burden. Practitioners should be aware that RTO initiatives may not have a uniform impact on all employees, and that other contextual factors may play a more decisive role in shaping individual preferences. By understanding these factors, organizations can design more equitable and effective work policies.</description>
-      <pubDate>Sun, 01 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Energy Consumption of Web Applications: Measurement Challenges in Practice</title>
-      <link>https://dipt-serl.netlify.app/papers/338</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/338</guid>
-      <description>The study highlights the need to adapt commercial tools to hybrid infrastructure realities and address measurement challenges in industrial environments. Practitioners can improve energy efficiency by modernizing legacy systems, adopting modern frontend technologies like Angular, and using efficient serialization formats like Protobuf. These changes can lead to significant reductions in energy consumption.</description>
-      <pubDate>Mon, 15 Dec 2025 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>TreeRanker: Fast and Model-agnostic Ranking System for Code Suggestions in IDEs</title>
-      <link>https://dipt-serl.netlify.app/papers/1160</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/1160</guid>
-      <description>TreeRanker provides a model-agnostic solution that bridges the gap between large language models' capabilities and the low-latency demands of local IDE tools. The approach is viable for integration into local development environments because it operates within native single-pass inference pipelines, avoiding the need for model modification or retraining. TreeRanker's efficiency and effectiveness make it a promising solution for improving developer productivity in IDEs.</description>
-      <pubDate>Mon, 04 Aug 2025 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Quality attributes of test cases and test suites – importance &amp;amp; challenges from practitioners’ perspectives</title>
-      <link>https://dipt-serl.netlify.app/papers/363</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/363</guid>
-      <description>Organizations should analyze their specific software-testing contexts before seeking tools or support to improve test quality, aiming to boost confidence in testing outcomes. Practitioners should prioritize Fault Detection, Usability, Maintainability, Reliability, and Coverage when defining and measuring test quality attributes. The study highlights the need for researchers to focus on the challenging areas of defining, measuring, and maintaining quality attributes, and to account for contextual differences in their solutions.</description>
-      <pubDate>Wed, 15 Jan 2025 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>How Do Issue Reports Generate Demand for Developer Effort in Open Source?: A Case Study</title>
-      <link>https://dipt-serl.netlify.app/papers/2529</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2529</guid>
-      <description>The findings suggest that popular projects acting as end-user or end-programmer software are particularly prone to being overwhelmed with effort demand, specifically questions. Practitioners can use the identified signals to prioritize issues and allocate effort more effectively. The study's results also imply that treating Open Source software as a Common Pool Resource rather than a public good can improve sustainability by acknowledging the subtractive nature of maintenance effort.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Scaling Commonsense Test Oracles: Automatically Mining Testing Commonsense from Mobile App Bug Reports</title>
-      <link>https://dipt-serl.netlify.app/papers/2528</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2528</guid>
-      <description>The approach demonstrates that testing commonsense can be acquired, generalized, and reused at scale with manageable computational overhead, effectively separating oracle knowledge acquisition from downstream detection techniques. Practitioners can benefit from improved functional bug detection by integrating the mined knowledge into existing GUI bug-detection techniques. The approach can help reduce the effort required for manual construction of testing commonsense knowledge.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Evaluating Large Language Models for Multilingual Vulnerability Detection at Dual Granularities</title>
-      <link>https://dipt-serl.netlify.app/papers/2492</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2492</guid>
-      <description>The study's findings have significant implications for practitioners, as they highlight the effectiveness of large language models in multilingual vulnerability detection. The results suggest that GPT-4o with instruction tuning and few-shot prompting can be a valuable tool for detecting vulnerabilities in real-world security applications. Additionally, the study's findings on the performance of different models and prompting strategies can inform the development of more effective vulnerability detection systems.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Detecting Protracted Vulnerabilities in Open Source Projects</title>
-      <link>https://dipt-serl.netlify.app/papers/2476</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2476</guid>
-      <description>The study's findings highlight the need for open-source developers to enhance security expertise, incentivize security contributions, and enforce structured public disclosure policies. Authorities should streamline reporting workflows, standardize submission processes, and integrate automated triage tools to reduce manual bottlenecks. The proposed DeeptraVul approach can help practitioners detect protracted vulnerabilities more effectively, reducing security threats in open-source projects.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Complete, Sound, and Scalable Identification of Minimal Failure-Causing Schema</title>
-      <link>https://dipt-serl.netlify.app/papers/2475</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2475</guid>
-      <description>Practitioners should care about NoPend because it provides a reliable and efficient method for identifying Minimal Failure-Causing Schemas, which is crucial for fault localization and debugging in software testing. NoPend's scalability and soundness make it a valuable tool for industries that rely on complex software systems. By adopting NoPend, practitioners can improve the accuracy and efficiency of their testing processes.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Revisiting Vulnerability Patch Identification on Data in the Wild</title>
-      <link>https://dipt-serl.netlify.app/papers/2466</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2466</guid>
-      <description>Practitioners should utilize mixed training datasets including unreported patches and leverage both commit messages and code changes to effectively identify silent security patches in realistic deployment settings. The study's findings highlight the importance of considering the limitations of current datasets and the need for more diverse and representative data to improve the robustness of security patch detection models. By incorporating unreported patches into their training data, practitioners can develop more effective models that can detect security vulnerabilities in real-world settings.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>As Long As I See It—OSVHunter: Understanding and Detecting Open-Secret Vulnerabilities in Smart Contracts</title>
-      <link>https://dipt-serl.netlify.app/papers/2464</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2464</guid>
-      <description>Practitioners should care about OSVs because they pose significant security risks to smart contracts, which can result in financial losses. The prevalence of OSVs in popular contracts underscores the need for developers to be aware of these vulnerabilities and take measures to prevent them. The OSVHunter tool can aid in the detection and mitigation of OSVs.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Novice Developers’ Perspectives on Adopting LLMs for Software Development: A Systematic Literature Review</title>
-      <link>https://dipt-serl.netlify.app/papers/2457</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2457</guid>
-      <description>Software team leaders should be aware of LLM pitfalls and monitor over-reliance on AI, promoting team collaboration to prevent negative effects. Educators should instruct novice developers on LLM limitations, such as context-dependent performance, and incorporate realistic industry scenarios into their teaching. Future research is recommended to investigate the impact of LLMs on novice developers, including their mental health and job readiness.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>A Systematic Literature Review of Parameter-Efficient Fine-Tuning for Large Code Models</title>
-      <link>https://dipt-serl.netlify.app/papers/2454</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2454</guid>
-      <description>The study's findings have implications for practitioners looking to adopt PEFT in software engineering tasks, particularly in resource-constrained environments. The results suggest that PEFT can achieve performance comparable to full fine-tuning while reducing the number of learned parameters, making it a robust optimization paradigm for greener, faster, and smarter fine-tuning. Practitioners can use the study's taxonomy and findings to inform their choice of PEFT methods and architectures for specific software engineering tasks.</description>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-    <item>
-      <title>Group Decision-Making and Reasoning in Software Architecture Choices</title>
-      <link>https://dipt-serl.netlify.app/papers/2174</link>
-      <guid isPermaLink="true">https://dipt-serl.netlify.app/papers/2174</guid>
-      <description>The findings of this study have implications for software development teams, highlighting the importance of group discussion and collaboration in software architecture decision-making. Practitioners can benefit from incorporating structured reasoning and group discussion into their decision-making processes to improve the quality of software architecture decisions. By understanding the impact of these factors, teams can develop more effective decision-making strategies.</description>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
     </item>
   </channel>
 </rss>

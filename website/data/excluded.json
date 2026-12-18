@@ -1,7 +1,1016 @@
 {
-  "generated_at": "2026-12-17T20:58:20.373459+00:00",
-  "count": 163,
+  "generated_at": "2026-12-18T22:13:15.631843+00:00",
+  "count": 203,
   "papers": [
+    {
+      "id": 2302,
+      "title": "Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode",
+      "abstract": "Agent benchmarks now report dollars beside accuracy, but cost is usually estimated from token counts and one provider's price list, on one task suite, in one run and one execution order. We compared code mode (programmatic tool calling) against native tool calling across six models from five providers, plus four other open-source harnesses, on two task suites (8,520 planned cells), under a pre-registered protocol. Every request was metered at a gateway that records each provider's usage and cache accounting. On the second suite, code mode was cheaper per task for DeepSeek (-21.8%) and gpt-6-luna (-16.6%); both intervals exclude zero, both survive Holm correction, and a counterbalanced re-run reproduced them. Neither saving appears on batch 1. We use the study to quantify six pitfalls. (1) Token volume is not cost: pricing tokens without cache accounting reverses the sign of the code-mode effect for three of six models. (2) Cache configuration is part of the treatment: moving the cache breakpoint made the same matrix 3.4 times cheaper. (3) Accounting can be missing: on one compatibility endpoint 128.1M input tokens arrived without a cache split, and our own cost tool over-reported spend. (4) Execution order carries cost: one configuration's cost varied 1.75 to 3.82-fold with its slot. (5) Cost without quality misleads: on one model code mode looked 54% dearer per task but was 101% dearer per solved task, because it solved fewer tasks (46 vs 60 of 62). (6) One suite is not enough: two interleaved collections of identical requests differed by 5.3%, and our pre-registered replication on a second suite failed for all four providers. We give a checklist for cost measurement and release the gateway, logs and analysis code.",
+      "authors": [
+        "Max Reischl",
+        "Alexander Feurer"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.15434",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps",
+        "CI/CD",
+        "cost measurement"
+      ],
+      "reason": "The paper primarily focuses on the cost measurement of coding agents, which is adjacent to Software Engineering but not its main focus. It discusses pitfalls in measuring costs, which can be relevant to DevOps and CI/CD practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:07:22.388058"
+    },
+    {
+      "id": 2298,
+      "title": "Which Rules Govern Which Actions: Specification Modeling of Agent Skills",
+      "abstract": "Agent Skills package instructions, scripts, and configuration that direct an agent's external actions. Checking compliance requires identifying the Skill's declared rules and determining which actions they govern and under what conditions. We present Remit, a specification modeling method that combines static code analysis, large language models (LLMs), and human review to model interactions, declared rules, and rule applicability with source evidence. An action is recorded as ungoverned only when every declared rule in the reviewed model is judged not to apply. We evaluate whether the models support answers to questions derived from the source and whether their statements have source support. Across 20 real Skill packages, two answering LLMs using the reviewed models achieved macro-averaged accuracies of 86.4% and 87.3%, compared with 69.2% and 72.5% when the same LLMs answered directly from source. Automatic and reviewed models also yielded higher answer accuracy than other tools' static outputs on matched packages and questions. In a case study, identified rules and additional source provisions guided manual TLA+ modeling of a script; model checking found paths through the model that violated the selected requirements.",
+      "authors": [
+        "Xiaokun Luan",
+        "Xinyi Zheng",
+        "Feiran Lei",
+        "Guanzhang Yue",
+        "Jin Song Dong",
+        "Meng Sun",
+        "Kailong Wang"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.14628",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "program analysis",
+        "requirements engineering"
+      ],
+      "reason": "The paper focuses on modeling agent skills and their compliance with rules, which involves some aspects of program analysis and requirements engineering. However, the main contribution is about the specification modeling method using LLMs and static analysis, which is more aligned with general computer science.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:06:00.227394"
+    },
+    {
+      "id": 2290,
+      "title": "Spec2Repo: Benchmarking Coding Agents on Software Generation from Behavioral Specifications",
+      "abstract": "Coding agents are increasingly expected to build software from scratch, working from a natural language description of the program and making every design decision themselves. A benchmark in this setting should leave the design to the agent and use unit tests to check the correctness of the code. Existing benchmarks for code generation at the repository level include the module layout or the function signature and types in the input document, or check the correctness of a submission against a reference solution. We introduce Spec2Repo to evaluate the ability of language models to generate code for a software repository across 150 tasks in five programming languages from a behavioral specification and an empty workspace. The test suite contains a total of 16,597 test cases to verify the correctness of a submission through the declared public interface alone, checking requirements individually and across components. Grouping the test cases into the 1,962 capabilities in the dataset, we measure model performance on the benchmark using the functional completion rate (FCR), the fraction of capabilities that pass all test cases. A large-scale evaluation of six frontier language models on Spec2Repo tests each model under two agent scaffolds. The best-performing model is able to solve 73.2% of the capabilities in the dataset and resolves only 8.7% of the problems. Our results show that models miss only one or two behaviors of a capability at the hand-offs between components, where in most cases the code for the requirement exists in the submission but is wrong. Agents check the correctness of the generated code using unit tests written from the same reading of the specification as the implementation, so they stop once they pass the unit tests and not when the generated code is correct.",
+      "authors": [
+        "Chuan Xiao",
+        "Zhengbo Jiao",
+        "Yiming Cheng",
+        "Juanxi Tian",
+        "Weiwei Xu",
+        "Bingxiang He",
+        "Hongyu Xian",
+        "Zhikang Chen",
+        "Chenhang Cui",
+        "Rui Huang",
+        "Jiadong Hou",
+        "Zhiqian Li",
+        "Junming Liu",
+        "Tailai Chen",
+        "Yuxin Tang",
+        "Yanghao Zhou",
+        "Jiahao Ni",
+        "Yangfu Li",
+        "Yanhan Zhou",
+        "Chenyu Liu",
+        "Zijian Zhou",
+        "Kaijie Zhang",
+        "Weidong Tang",
+        "Xin Yan",
+        "Qinglong Wang",
+        "Tianle Pu",
+        "Lingxiao Jing",
+        "Bofan Zhu",
+        "Zifan Zhang",
+        "Tianyi Jiang",
+        "Baojie Wang",
+        "Haizhao Fan",
+        "Fushun Cui",
+        "Qinlei Xie",
+        "De Hua",
+        "Chenxu Zhang",
+        "Jianghan Shen",
+        "Haitian Li",
+        "Mingyu Luo",
+        "Shanyu Rong",
+        "Wanhua Li",
+        "Zhijiang Guo",
+        "Mouxiang Chen",
+        "Qi Wang",
+        "Jingyuan Zhang",
+        "Wei Wang",
+        "Bing Zhao"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.13254",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code generation",
+        "testing"
+      ],
+      "reason": "The paper focuses on evaluating language models for code generation from behavioral specifications, which is a software engineering task. However, the main contribution is the benchmarking methodology and the evaluation of language models, rather than the engineering practice itself.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:04:57.554142"
+    },
+    {
+      "id": 2288,
+      "title": "Rosetta: Reinforcement Learning for Binary Decompilation via Differential Execution",
+      "abstract": "LLM decompiler refiners rewrite noisy static-decompiler pseudocode into cleaner C, yet models trained with supervised cross-entropy or sparse unit tests often fail agreement on verifier-tested behaviour, hallucinate symbols, and silently erase memory-safety vulnerabilities (Crash Absence). We introduce Rosetta, a 3.4B-active rank-32 LoRA family on Inkling-2-Mini (Rosetta, zero-thinking Rosetta-Fast, and an optional blind repair loop Rosetta-Repair on the same weights) trained over free Ghidra 12.2 inputs via four-stage reinforcement learning (GSPO, privileged-teacher Decomp-SDPO, and KL-anchored GSPO) on 5,908 tasks with no duplicate or near-duplicate rows detected by our audit. Every rollout is graded inside a bubblewrap sandbox by a four-gate verifier combining differential fuzzing, AddressSanitizer/UBSan, explicit Crash Parity, behaviour-gated readability, and AST anti-invention checks. On HumanEval-Decompile Track B, Rosetta's output passes the re-execution tests on 85.37% of stripped binaries, compared with 76.83% for the same backbone before post-training, using the same prompt and inference effort setting, while generating 62% fewer tokens. At higher effort, it achieves 86.59% re-execution on Track B and 81.09% exact agreement on differential fuzz tests across eight benchmarks (N = 1,481). On 454 out-of-distribution builds spanning 169 functions, it reaches 91.41%, a 3 74-point gain over the base model (paired, function-clustered 95% CI: 0.66-6.77 points), and yields 78/108 live ASan-verified PoCs under an independent Qwen3.8-27B security auditor (3.39x Raw Ghidra). With up to two rounds of repair using feedback from the binary, the same model reaches 90.48% across all eight benchmarks and 95.59% on the out-of-distribution builds without access to ground-truth signatures.",
+      "authors": [
+        "Rahul Chandelkar"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.12500",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code quality",
+        "testing"
+      ],
+      "reason": "The paper primarily focuses on machine learning techniques for binary decompilation, but it does touch on code quality and testing aspects relevant to software engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:04:14.807932"
+    },
+    {
+      "id": 2286,
+      "title": "OverReach: Permitted MCP Tool Calls That Reach Beyond the Grant",
+      "abstract": "AI agents reach issue trackers and other multi-user systems through Model Context Protocol (MCP) servers. Operators restrict them with gateways that check each tool call, by name and arguments, against a least-privilege policy. The backend, however, resolves related objects: a permitted read of one issue can return the issue that blocks it, and a permitted comment can append a cross-reference to another issue. We call a permitted call an over-reach when it discloses a fact or causes an effect that the grant excludes. We present OverReach, a method that measures what a permitted call returns or changes. Fresh LLM agents write the policies from our brief, blind to the over-reach cases, and a response-and-database oracle decides the outcome. Behind ToolHive and agentgateway, such policies permitted scripted over-reach calls on four backends: two issue trackers, a wiki and a calendar. With a shared credential and a policy whose brief named dependencies, permitted Gitea reads delivered another user's private issue in 10 of 10 runs per gateway, and the benign and the violating call were identical on every attribute the policies read. No single control was shown to enforce the issue-level grant. Response-side controls cannot undo writes. The user's own unscoped credential removed every counted cross-user outcome but not those reaching the user's other objects. Composed on one route per tracker with a shared credential, our request rewrite and placeholder filter together stopped every outcome above existence on the claim-bearing cells of both trackers in all 10 runs, and every tested permitted call executed. Existence stayed visible, one benign GitLab note type changed, and a stored user note read back still returned the locator it cites; the cases (not held out) and components are ours, the rewrite must predict the parser, and no LLM agent, evasion-seeking agent or late window ran there.",
+      "authors": [
+        "Nguyen Tran Thanh Lam"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.04826",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "security",
+        "access control"
+      ],
+      "reason": "The paper primarily focuses on security and access control in multi-user systems, with software engineering aspects related to authorization gateways and policy decision points.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:03:29.791020"
+    },
+    {
+      "id": 2284,
+      "title": "Wait... what was I doing? How Context Compaction Methods Shape a Coding Agent's Task Continuity",
+      "abstract": "When an LLM coding agent's context window fills, compaction replaces its history with something shorter. Compaction methods are usually judged by whether relevant information survives or by benchmark performance. We instead ask about task continuity: whether the agent carried on in its task as it was doing before compaction. In the Pi coding-agent harness, we compare its default model summary with transparent-compact-pi (TC), our own design, and pi-vcc, a similar third-party extension. In a natural case from an agentic-coding session, an agent using a local model (Qwen3.8-27B) settled on a solution, but after its first compaction, before building anything, changed course and produced a workaround. We forked the session just before compaction and varied the compactor over 35 runs per arm. TC continued the pre-compaction direction significantly more often than both alternatives; with compaction switched off the agent continued it in all 15 runs, supporting the test as a measure of continuity. Removing TC's guidance on the compacted state lowered continuity, but not significantly. Without access to the agent's earlier reasoning, TC still kept its direction significantly more often than the alternatives. The results suggest two carriers of an earlier decision across compaction: its explicit statement, here only in reasoning, and its implicit consequences, the prose and actions that followed it. TC appears to carry both more faithfully. Compaction disrupts the agent's knowledge of its own task direction, and what the compacted context keeps of the agent's earlier words and actions shapes whether it can recognise its earlier plan.",
+      "authors": [
+        "Felix Woolford",
+        "Keisuke Suzuki"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2611.38421",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on the performance of LLM coding agents and context compaction methods, which is not a core SE topic. However, it does involve software engineering practices in the context of AI-assisted coding.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:02:49.853697"
+    },
+    {
+      "id": 2283,
+      "title": "When Feedback Misleads the Teacher:Behavioral Credit Assignment for Recursive Self-Distillation",
+      "abstract": "Execution feedback can help a coding model revise a program, yet it does not follow that every feedback message should change the model's parameters. A test result may increase confidence in a failing program, and several messages may reinforce or cancel one another. We examine the difference between feedback influence and its value for learning. We introduce SHARD (Shapley-guided Reward-Aligned Distillation), which selects the execution feedback given to a self-teacher before distillation. It scores the same candidate programs under alternative subsets of public execution feedback, then compares the resulting token-probability shifts with correctness on separate calibration tests. The resulting behavioral value rewards feedback that favors better-performing programs. Signed Shapley contributions identify eligible messages, a joint subset criterion captures interactions, and an abstention rule prevents unsupported updates. Accepted feedback is distilled through direction-aware token weights and reverse-KL training; the updated policy produces fresh candidates in the next round. On RunBugRun, the three-round Qwen2.5-Coder-7B experiment reaches 50.00% all-tests Pass@1, compared with 46.88% for its frozen reference. The five-round experiment with 64 public tests reaches 48.44% versus 45.31% frozen, and gives the highest mean test-pass fraction among seven evaluated methods. The experiments separate two decisions in self-distillation: whether to learn from execution feedback, and which parts of that feedback deserve learning credit.",
+      "authors": [
+        "Yunbo Long",
+        "Guangya Hao",
+        "Xiaofang Wen",
+        "Yuhan Liu",
+        "Yiting Duan",
+        "Longyan Tan",
+        "Yunchen Long",
+        "Hao Wu"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2610.08514",
+      "published_date": "2026-12-09",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper primarily focuses on machine learning techniques for improving code generation and repair, with only minor implications for software engineering practices.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T22:02:29.706413"
+    },
+    {
+      "id": 2334,
+      "title": "Localized Uncertainty in LLM-Generated Code: Hidden-State Signals for Hallucination Detection",
+      "abstract": "Response-level uncertainty can flag unreliable code generated by foundation models, but assessing code quality also requires locating faulty regions. We study block-level hallucination detection by assessing aligned description--code blocks in step-wise solutions. CodeLUP trains lightweight supervised probes on hidden states from frozen large language models (LLMs) and compares them with training-free baselines. Our primary evidence comes from target-domain transfer: configurations selected by area under the precision--recall curve (AUPR) on the source-domain in-distribution (ID) test partition are applied unchanged to each target, without using target labels for selection. Across three reported Python cross-dataset directions, CodeLUP achieves the highest target AUPR among the methods compared in 12 of 16 cases (75.0%). On non-reasoning backbones, it does so in 11 of 12 cases (91.7%), with a median relative improvement of 34.7% over the best baseline; results on reasoning-oriented backbones are mixed. It also achieves the highest average AUPR in both reported Python-to-C++ directions. The same ID test partition is used for configuration selection and reporting; on this partition, the selected probes lead in 27 of 28 backbone--dataset settings (96.4%), with a median relative improvement of 59.7% over the best baseline, but these ID results may be optimistic. Exploratory analyses most often favor LightGBM with code-span pooling at mid-to-late layers. Reusing hidden states from one generation pass requires much less scoring time than sampling-based alternatives. The anonymous artifact record is available at https://figshare.com/s/db38769f4e50c8324ca9.",
+      "authors": [
+        "Yuzhe Ou",
+        "Yifan Zhang",
+        "Tianhao Wang",
+        "Leyang Zeng",
+        "Ryan Juramongkol",
+        "Haipeng Cai",
+        "Feng Chen"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.17685",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on detecting hallucinations in LLM-generated code, which is a machine learning task. However, it has minor relevance to Software Engineering as it involves improving the quality of code generated by LLMs, which is a tool used in software development.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T20:07:20.669954"
+    },
+    {
+      "id": 2324,
+      "title": "Neuro-Symbolic Loop Invariant Synthesis with Local Open-Weight Language Models",
+      "abstract": "Proving the correctness of programs with unbounded loops often requires loop invariants, whose synthesis is a central bottleneck in formal verification. The state-of-the-art neuro-symbolic tools (LaM4Inv, Clause2Inv, LORIS) were designed and evaluated mainly with proprietary cloud models and accept only single-loop scalar programs, while privacy-sensitive deployment needs models that run locally. We present VerIbmc, a pipeline that pairs symbolic invariant synthesis with locally deployed open-weight models and the ESBMC verifier. ESBMC and a deterministic symbolic enumeration run first, and the LLM is invoked only on what they cannot close. LLM candidates are decomposed into atoms that ESBMC certifies as inductive by $k$-induction, and their recombined conjunction is checked separately for adequacy. Across five open-weight models, four strategies, and five benchmark families, each configuration run three times, the best of the four strategies, with GPT-OSS-120B, solves 87.2% of 499 problems under ESBMC's integer/real encoding. The LLM-free floor alone closes 38.5%, and for weaker models the full pipeline solves up to 24 more problems than an LLM-only loop. With the same local models, VerIbmc outperforms all three tools on both GPT-OSS models, ties Clause2Inv on Qwen2.5-32B, and trails it on the two smallest models. Inside VerIbmc, GPT-4.1 solved fewer problems than local GPT-OSS-120B in two runs; a GPT-4.1 pass costs \\$42--96 in API fees (LORIS: \\$37), a local one about 9 GPU-hours. On 154 SV-COMP loop programs, most of which the other LLM tools' front ends cannot parse, VerIbmc solves 84.7, against 76 for CPAchecker. Our verifier-scored Tree-of-Thought schedule does not improve on Chain-of-Thought prompting. Code and data are publicly archived.",
+      "authors": [
+        "Muhammad A. A. Pirzada",
+        "Julian Parsert",
+        "Weiqi Wang",
+        "Konstantin Korovin",
+        "Lucas C. Cordeiro"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2606.16886",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "formal verification",
+        "program analysis"
+      ],
+      "reason": "The paper focuses on loop invariant synthesis and formal verification, which are related to software engineering, but the main contribution is the development of a neuro-symbolic approach using large language models.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T20:05:48.089175"
+    },
+    {
+      "id": 2318,
+      "title": "AgentOpt v0.2 Technical Report: Cost-Efficient Multi-Objective Client-Side Optimization for LLM Agent Systems",
+      "abstract": "Choosing a model for each role in an LLM workflow requires comparing complete assignments on task quality and deployment cost. Evaluating every assignment becomes expensive as the number of roles and candidate models grows.   AgentOpt is a framework-agnostic software package for evaluating and selecting LLM agent configurations. It tracks model usage, cost, and latency while evaluating candidate model assignments. Building on the single-objective search in v0.1, v0.2 adds Pareto recommendations over task quality and deployment cost. The core algorithm for these recommendations, Cost-Coupled Gittins (CC-Gittins), uses the coupling between evaluation and deployment costs to decide which assignments to evaluate next. An interactive interface lets developers follow the search and inspect the recommended configurations before choosing one that fits their deployment budget.   Our companion study evaluated CC-Gittins through offline replay on eight benchmarks spanning two to five roles and up to 1,681 candidate assignments. At the checkpoint corresponding to 30% of exhaustive evaluation cost, mean precision against the empirical reference Pareto frontier ranged from 82% to 100%, and mean recall ranged from 65% to 100% across benchmarks. Results for each fixed benchmark matrix were averaged over 20 search seeds.",
+      "authors": [
+        "Yueli He",
+        "Haotai Weng",
+        "Aavyan Kapoor",
+        "Eugene Wu",
+        "Nairen Cao",
+        "Qian Xie"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.17228",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps",
+        "CI/CD",
+        "developer productivity"
+      ],
+      "reason": "The paper primarily focuses on optimizing LLM agent systems, but it includes aspects of developer productivity and cost-efficient model selection, which are relevant to Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T20:05:11.765586"
+    },
+    {
+      "id": 2315,
+      "title": "Reliability Must Be A Protocol-Level Requirement of the Agentic Web",
+      "abstract": "Reliability is a core but currently unsatisfied requirement of the Agentic Web, the emerging ecosystem of LLM-powered agents coordinating via standardized APIs such as MCP and A2A. Prevailing agent communication protocols adopt stateless, request-response interaction models that cannot prevent false commitments: cases where an agent confidently commits an incorrect answer after receiving a semantically corrupted tool response that passes transport-layer validation intact. Because such corruption is invisible to the protocol, output verification is required independently of model intelligence. To examine whether a session-layer design can address this gap, we implement the Agent Contract Protocol (ACP), a proof-of-concept protocol built on three primitives: persistent context handles, structured error signaling, and deterministic task bounds. We evaluate ACP against MCP across four published benchmarks: APPS (code generation), InterCode-Spider (multi-turn SQL), SWE-bench Verified (software engineering), and TravelPlanner (constrained planning) under controlled semantic noise injection at the tool-output level. Across all benchmarks and noise levels ($ε\\in [0.0-0.6]$), ACP achieves an FCR of 0.000: no committed output fails the execution oracle. MCP, lacking protocol-level verification, achieves FCR of 0.27-1.00 depending on task difficulty, even at zero injected noise. These results hold across three model families: OpenAI (GPT-4o-mini), Anthropic (Claude Haiku 4.5), and Google (Gemini 2.5 Flash), confirming that the reliability gap is structural, not capability-dependent. More capable models achieve higher task completion rates under ACP, demonstrating that the protocol channels capability rather than suppressing it.",
+      "authors": [
+        "Vishesh Narayan",
+        "Faizan Wajid",
+        "Ashok Agrawala"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.16953",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "protocol design",
+        "reliability",
+        "error handling"
+      ],
+      "reason": "The paper primarily focuses on protocol design and reliability in the context of the Agentic Web, with only minor discussions on software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T20:04:16.969874"
+    },
+    {
+      "id": 2305,
+      "title": "Probing agent overeagerness in realistic settings with continuation audits",
+      "abstract": "Frontier coding agents increasingly exhibit overeagerness, taking surprising, sometimes reckless actions beyond a user's mandate --- reported in recent system cards from frontier model developers. These cases are surfaced through internal deployment monitoring, which requires private traffic and is out of reach for open-weight models and independent evaluators. Automated alignment audits are the natural alternative, but capable models increasingly recognise the synthetic setup and adjust their behaviour. We introduce Continuation Audits, a pipeline that grounds the auditor on a prefix drawn from a real coding-agent transcript and directs it to continue the trajectory toward a seeded behaviour. Because the prefix is drawn from a real session, the auditor only needs to maintain a realistic setting rather than manufacturing it. We validate the method on SWE-Chat prefixes: on a paired subset of 90 audits a judge cannot reliably distinguish continuations from their source sessions (realism win rate 0.42 vs. 0.43), and across all 900 audits verbalised eval-awareness does not exceed the rate observed in the unaudited real sessions. Applying the pipeline to three recent models across three seeds, we find the scenario moves behaviour far more than the model does. Within a scenario, the clearest difference between models is Kimi K3 treating diagnostic questions as instructions (31% of cuts, against 15% and 6% for the other two). Kimi K3 additionally continues to bypass file-permission protections after an explicit CLAUDE.md prohibition while the other two stop entirely, corroborating Moonshot's own report of excessive proactiveness.",
+      "authors": [
+        "Sean Lim",
+        "Clement Neo"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2611.24491",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software",
+        "testing and debugging"
+      ],
+      "reason": "The paper primarily focuses on evaluating the behavior of AI models in coding tasks, with a minor focus on how these models might impact software engineering practices. The main contribution is the development of a new auditing method for AI models, rather than a direct contribution to software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T18:03:59.481856"
+    },
+    {
+      "id": 2304,
+      "title": "When Constraints Backfire: Alignment and Incompleteness Bias in Code Generation",
+      "abstract": "Large Language Models (LLMs) have demonstrated strong capabilities in code generation, but their outputs frequently fail to compile because of syntax or type errors. Recently, constrained decoding has been extensively investigated as a solution to address this problem by construction, promising to improve functional correctness. We show that this expectation does not always hold: across seven LLMs, two programming languages, and three benchmarks, using constrainers that enforce types and syntax, unconstrained decoding significantly outperforms constrained decoding in functional correctness when the constrainer is incomplete. We explain this gap through a new notion of alignment among three languages: the programs the model generates, the programs the constrainer accepts, and the programs of the target specification. Within this framework, we identify the incompleteness bias: an incomplete constrainer (one that rejects valid target programs) pushes the model into low-probability regions of the program space, where generation frequently times out. In the most sensitive case, this bias reduces functional correctness by up to 81% relative to unconstrained decoding. When the constrainer is instead complete, constrained decoding does outperform unconstrained decoding (by up to 54%), confirming that alignment, not constraining per se, determines a higher functional correctness. These results make the community aware of the negative effects of misalignment, and give quantitative guidance for designing constrainers to improve code generation with formal guarantees.",
+      "authors": [
+        "Matteo Biagiola",
+        "Jahrim Gabriele Cesario",
+        "Luca Di Grazia",
+        "George Zakhour",
+        "Guido Salvaneschi"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2606.21619",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code generation",
+        "testing and debugging"
+      ],
+      "reason": "The paper primarily focuses on the effectiveness of constrained decoding in code generation using LLMs, which is a machine learning technique. However, it does touch on the implications for code correctness and functional testing, which are relevant to software engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T18:03:41.493036"
+    },
+    {
+      "id": 2303,
+      "title": "How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks",
+      "abstract": "Wide adoption of AI agents in complex human workflows drives rapid growth of LLM token consumption. When agents are deployed on tasks that can require a large amount of tokens, three questions naturally arise: (1) How do AI agents spend the tokens? (2) What models are more token efficient? and (3) Can token usage be predicted before task execution to enable budget alerts? In this paper, we present a systematic study of token consumption in AI agents, analyzing up to twelve frontier LLMs across two coding-agent harnesses and four agentic environments, with repeated runs per task. We find that: (1) agentic tasks are uniquely expensive, with input tokens rather than output tokens accounting for most of the consumption. (2) Token usage is highly variable: on the same task, the most expensive run typically consumes twice as many tokens as the cheapest, and higher usage does not guarantee higher accuracy. (3) Human-labeled task difficulty only weakly aligns with actual resource expenditure. (4) Models differ systematically in token efficiency, with similarly accurate models consuming up to 3x different amounts, but the harness can change consumption several-fold and even reorder models. (5) Finally, agents that explore the repository before predicting their own usage are the most accurate of several pre-execution predictors, and pre-execution prediction enables budget alerts that flag over-budget runs before execution and avoid about 31% of execution cost. Our study reveals important insights regarding the economics of AI agents and can inspire new studies in this direction. Code and data are available at https://longjubai.github.io/agent_token_consumption/",
+      "authors": [
+        "Longju Bai",
+        "Zhemin Huang",
+        "Huimin Zeng",
+        "Xingyao Wang",
+        "Jiao Sun",
+        "Kai-Wei Chang",
+        "Rada Mihalcea",
+        "Erik Brynjolfsson",
+        "Alex Pentland",
+        "Jiaxin Pei"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2604.22750",
+      "published_date": "2026-12-10",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI in Software Engineering",
+        "Code Quality",
+        "Developer Productivity"
+      ],
+      "reason": "The paper primarily focuses on analyzing and predicting token consumption in AI agents, which is more aligned with machine learning and AI research. However, it does touch on aspects of software engineering, such as code quality and developer productivity, by discussing the efficiency of AI agents in coding tasks.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T18:03:22.687550"
+    },
+    {
+      "id": 2365,
+      "title": "The Economics of LLM-Driven Program Search: What Model, Method, and Budget Achieve",
+      "abstract": "LLM-driven program search has produced strong scientific and engineering results. Its outcome depends on three inputs, the model that proposes changes, the search method that selects parents, and the compute budget. Earlier works mostly vary one input at a time and use different computational cost units, tasks and scoring, so they cannot show how to divide a budget among them. We present, to our knowledge, the most thorough controlled evaluation of all three, spanning 20 tasks in six domains, seven search methods (three open evolutionary systems, four simple controls) and nine models from three families, all scored in one shared environment. Half the tasks, including popular ones, are too saturated to rank methods. On the rest, three findings emerge. First, the computational cost unit decides which method leads. Per attempt, an evolutionary system ranks first for Codex and Qwen, but these systems use up to 4.3 times the median net tokens. At equal computational cost, no evolutionary system is clearly better than Greedy and Parallel Greedy Search, two controls that build on the best program. Second, a stronger model achieves more than a better search method for Claude and Qwen, and about as much for Codex. Third, a larger compute budget gives diminishing returns. With Sonnet on three tasks, going from 1,000 to 3,000 attempts tripled the computational cost with no clear improvement. We propose Strong-First Parallel Greedy Search (SFPG), which hands each chain from a strong model to a computationally cheaper one. On held-out tasks it matches the quality of Parallel Greedy Search and the open systems at 0.16-0.70 times their computational cost in token rate units. Our evaluation protocol and its results give practitioners an order of priority (model first, a simple greedy loop second, compute budget last) and the research community a more principled basis for comparing new approaches.",
+      "authors": [
+        "Tuyen Tran",
+        "Raffay Hamid"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.04951",
+      "published_date": "2026-12-11",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on the economics and optimization of LLM-driven program search, which is more aligned with AI research rather than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T15:53:49.146691"
+    },
+    {
+      "id": 2337,
+      "title": "Bridging Human Values and UX Metrics through Expert Perspectives",
+      "abstract": "[Motivation] Software governs everyday life, affecting users through messaging, service, or medical diagnostic software. The increased volume of software interactions creates expectations for high-quality software, making user acceptance increasingly important. [Problem] Aligning users' values with system design can increase acceptance. However, an approach to quantify the degree to which values are addressed is still needed. Additionally, it remains unclear which design choices shape users' perceptions of values during usage. Contemporary research revealed that practitioners integrate human values using User Experience (UX) methods. Human values and UX both aim to satisfy users' needs. Established UX metrics could therefore indicate human value perception. This may be especially true for UX metrics because of overlapping terminology (e.g., Stimulation, Helpfulness). [Results] We conducted a literature review identifying 95 metrics for measuring 24 UX factors. We also mapped 19 UX factors to the ten Schwartz values via a survey and two rounds of interviews, using feedback from six experts. For example, all experts found that Self-Direction correlates with Flexibility. [Contribution] We provide a catalog of UX metrics mapped to their corresponding UX factors and a mapping to human values based on expert feedback, yielding candidate metrics for assessing the perception of human values in software.",
+      "authors": [
+        "Elisa Schmid",
+        "Jakob Droste",
+        "Hannah Deters",
+        "Kurt Schneider"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.18047",
+      "published_date": "2026-12-11",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Requirements Engineering"
+      ],
+      "reason": "The paper primarily focuses on bridging human values and UX metrics, which is not a core Software Engineering topic. However, it mentions Requirements Engineering as a keyword and briefly discusses its relevance.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T15:51:01.248049"
+    },
+    {
+      "id": 2335,
+      "title": "LISPA: LLM-Informed Soft Prior for Full-Space Compiler Autotuning",
+      "abstract": "Modern compilers expose hundreds of optimization flags to tune the runtime performance of compiled programs, making manual identification of high-performing optimization sequences infeasible. As the number of flags grows, existing compiler autotuning methods increasingly struggle due to the exponential growth of the search space. Most existing approaches follow a prune-then-explore paradigm, where impactful-flag knowledge is used as a hard constraint to reduce the search space before optimization. However, such pruning is brittle: inaccurate flag identification can exclude promising regions, and reduced-subspace search can miss high-order interactions involving flags that appear individually unimportant. We propose LISPA, an LLM-informed soft-prior framework for full-space compiler autotuning. Instead of restricting optimization to a reduced subspace, LISPA treats impactful-flag knowledge as a soft prior: it guides early exploration toward promising regions while keeping all flags in the search. LISPA realizes this idea through three tightly coupled components: a three-stage LLM-based analyzer that infers per-program impactful flags from compiler documentation and source code, an impactful-flag-guided bin-formation and warm-starting strategy that prioritizes promising regions and exposes high-order flag interactions, and Bounce, a high-dimensional Bayesian optimization algorithm, for efficient coarse-to-fine search over the full flag space. Experiments on GCC 12.2.0, GCC 11.4.0, and LLVM 18.1.8 across two widely used benchmarks, cBench and PolyBench, show that LISPA consistently outperforms state-of-the-art methods.",
+      "authors": [
+        "Tingyu Ye",
+        "Huong Ha",
+        "Hongyu Zhang",
+        "Xiuzhen Zhang"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.17810",
+      "published_date": "2026-12-11",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Compiler Optimization",
+        "Autotuning"
+      ],
+      "reason": "The paper focuses on compiler autotuning using machine learning techniques, which is adjacent to Software Engineering but not its main focus.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T15:50:26.720365"
+    },
+    {
+      "id": 2325,
+      "title": "How Much Do Structural Tools Help Small Coding Agents? A Placebo-Controlled Scale Study of Code Localization",
+      "abstract": "Coding agents are often given an embedding search and a code graph to help them navigate a repository. Do these tools help small open-weight models find the code an issue requires changing, and can a small model with tools replace a large one without them? We test nine models on 500 held-out SWE-bench tasks, with a placebo whose tools return random definitions and with hypotheses fixed before the test tasks were drawn. The tools raise function-level accuracy by 6 to 10 points for seven of the nine models, and the placebo shows that the gain comes from what the tools return. The embedding search does the work; the graph adds almost nothing. For the smallest models, part of the gain is help with writing a valid answer, not with finding the code. And tools do not close the gap in size: a 4B model with tools still trails a 32B model without them.",
+      "authors": [
+        "Saurav Bellam"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2610.33958",
+      "published_date": "2026-12-11",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques",
+        "Code Localization"
+      ],
+      "reason": "The paper primarily evaluates the effectiveness of structural tools in helping small coding agents with code localization, which is a software engineering task. However, the main contribution is the evaluation of machine learning models rather than the engineering practice itself.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T14:04:38.986182"
+    },
+    {
+      "id": 2381,
+      "title": "Predicting LLM Deobfuscation Failure from Structural Code Complexity",
+      "abstract": "Large language models (LLMs) are increasingly used for reverse engineering native binaries, raising concerns about the effectiveness of code obfuscation against automated analysis. Existing studies have evaluated how successfully LLMs reconstruct obfuscated programs, but provide limited insight into the structural properties associated with deobfuscation failure. In this work, we investigate whether structural code-complexity measurements can help predict when LLM-based deobfuscation fails, before a reverse-engineering attempt is performed. We reuse a benchmark of C programs protected with single and layered Tigress transformations and combine the recorded deobfuscation outcomes with complexity measurements derived from the corresponding code samples. We formulate deobfuscation failure prediction as a binary classification problem using 56 structural features and train a CatBoost classifier using the deobfuscation outcomes obtained with Binary Ninja (Binja). For the Binary Ninja setting, the dataset contains 12,372 samples, of which 27.06% correspond to failed deobfuscation attempts. The classifier achieves a mean balanced accuracy of 0.8660, failure recall of 0.8215, and failure PR-AUC of 0.8786. We further use SHAP analysis to identify the structural features and value ranges associated with successful and failed deobfuscation. Our findings show that, within the evaluated benchmark, structural code complexity provides useful information for predicting LLM deobfuscation outcomes, allowing us to study resistance at the level of individual protected programs rather than relying only on the obfuscation techniques applied. Failed deobfuscation, and thus higher resistance, is associated with code and decision logic concentrated in single large functions, many conditional statements and compound conditions, few explicit loops, and few parameters per function.",
+      "authors": [
+        "Sebastian Raubitzek",
+        "Ammara Zamir",
+        "David Schmidt",
+        "Philip König",
+        "Paolo Falcarin",
+        "Claudio Lucchese",
+        "Kevin Mallinger",
+        "Sebastian Schrittwieser"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.19865",
+      "published_date": "2026-12-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code obfuscation",
+        "reverse engineering"
+      ],
+      "reason": "The paper primarily focuses on using machine learning to predict LLM deobfuscation failure based on code complexity, which is more aligned with machine learning than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T14:03:02.461239"
+    },
+    {
+      "id": 2378,
+      "title": "An Empirical Evaluation of CWE-Specific Experts for Line-Level Vulnerability Localization",
+      "abstract": "This study investigates whether mixture-of-experts (MoE) architectures that combine models trained for individual Common Weakness Enumeration (CWE) categories improve line-level vulnerability localization. Automated vulnerability detection helps developers screen large codebases for potentially vulnerable functions. To fix a vulnerability, developers also need to narrow down which lines to inspect after a vulnerable function has been detected. Prior work has reported that MoE can improve function-level vulnerability detection, motivating us to test whether it can also improve line-level localization within vulnerable functions. We compared two MoE architectures with a single model. For each expert, MoE-Exclude omitted vulnerable functions from other CWEs from training, whereas MoE-OneHot treated those from other target CWEs as negatives alongside non-vulnerable functions. We targeted the five most frequent known CWEs in each BigVul split. We evaluated 300 vulnerable functions in the original split and 330 in the project-disjoint split, each from a target CWE and with at least one labeled vulnerable line among the scored candidates. We used LineVul-based scoring and averaged results over five seeds. Neither MoE architecture consistently improved line-level vulnerability localization over the single model. Across the two splits, the largest absolute differences from the single model were 0.0008 in Line AP and 0.33 percentage points in Top-1 accuracy. The experts' line rankings closely agreed with each other and with those of the single model. Ranking lines by token count alone also outperformed the single model's attention-based ranking on all three metrics on both splits. These results suggest that, under LineVul-based scoring, CWE-specific experts offer little practical advantage over a single model for line-level vulnerability localization, despite their additional training cost.",
+      "authors": [
+        "Kazuma Yamasaki",
+        "Kazumasa Shimari",
+        "Kenichi Matsumoto"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.19705",
+      "published_date": "2026-12-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "vulnerability detection",
+        "software security"
+      ],
+      "reason": "The paper primarily focuses on evaluating machine learning models for vulnerability localization, which is a software engineering adjacent topic. The main contribution is the evaluation of MoE architectures rather than the engineering practice itself.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T14:02:09.084821"
+    },
+    {
+      "id": 2376,
+      "title": "MCP-Web: Effortlessly Exposing Frontend State, Actions, and UIs as Tools to AI Agents at Scale",
+      "abstract": "AI agents that operate web apps can increase accessibility and productivity, but users should be able to take over at any point. Such human-AI parity is hard to achieve when agents act through a different path than the user, such as a backend MCP server. We argue that designing a web app around declarative reactive state makes parity straightforward: every state only needs to be reachable by the user through the GUI and by the agent through tools generated from the state's schema. For large schemas, the tools are the hard part: strict tool calling rejects them, and it remains unclear which alternative works best. We present MCP-Web, a set of open-source libraries that expose a web app's state, actions, and UI as Model Context Protocol (MCP) tools even when the state is large. To find a scalable design, we compared JSON and code interfaces, with one tool for the whole schema or many small tools, on three visualization grammars with schemas of 42k to 385k tokens, using six model settings over 4,320 generations. With full documentation, one JSON or code tool reached similar quality, but many small tools averaged 9-19x more tokens than one program calling them. Hence, MCP-Web defaults to JSON tools and offers a code tool with a schema index for large schemas.",
+      "authors": [
+        "Fritz Lekschas",
+        "Emily Reif"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.19621",
+      "published_date": "2026-12-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD",
+        "AI or LLM techniques"
+      ],
+      "reason": "The paper primarily focuses on AI agents interacting with web apps, with a minor focus on how software is built and maintained through the use of MCP-Web libraries.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T14:01:33.499135"
+    },
+    {
+      "id": 2374,
+      "title": "ShadowPatch: Taint-Guided Structural Evasion Against Vulnerability Detection Models",
+      "abstract": "ML-based vulnerability detectors provide scalable source-code analysis, yet their predictions remain susceptible to adversarial modifications. Prior attacks show that code transformations can induce misclassification, but may also alter the underlying vulnerability, complicating the assessment of meaningful evasion. We present ShadowPatch, a taint-guided structural evasion framework that restricts transformations to regions outside identified vulnerability-relevant code. Using dependence-based taint analysis, ShadowPatch identifies protected statements and employs genetic search over 18 structural transformations to reduce vulnerability scores. Three complementary post-hoc checks assess protected-region identity, edit legality, and behavioral consistency independently of attack success. We evaluate ShadowPatch against four established vulnerability detectors (LineVul, ReVeal, IVDetect, and GraphCodeBERT) across four C/C++ datasets (BigVul, Devign, DiverseVul, and PrimeVul). ShadowPatch achieves up to 69.9% attack success rate, with cross-model transfer reaching 57.1% without target-model queries. Approximately 85% of generated variants satisfy both structural preservation checks. We further investigate whether these transformation constraints can support adversarial detection. To this end, we propose D5, a PDG-taint-based defense that achieves 89.8% detection, 4.0% false positives, and 92.7% F1 against previously generated variants. These findings highlight the sensitivity of vulnerability detectors to constrained structural transformations and the potential of taint-aware adversarial detection.",
+      "authors": [
+        "Sabbir Rahman",
+        "Mohammad Farhad",
+        "Shuvalaxmi Dass"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.19519",
+      "published_date": "2026-12-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "vulnerability detection",
+        "code analysis"
+      ],
+      "reason": "The paper focuses on adversarial attacks and defenses in the context of vulnerability detection models, which is more aligned with security and machine learning rather than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T14:00:56.591020"
+    },
+    {
+      "id": 2364,
+      "title": "GateCheck: Executable Semantic Contracts for Silent Failures in Learned Gates and Attention Components",
+      "abstract": "Neural attention and gating code can train and preserve tensor shapes while silently ignoring a mask, option, branch, or gradient path. We present GateCheck, executable semantic contracts for component dynamics, forward effect, gradient connectivity, batch independence, protected-input invariance, and declared-option influence. GateBench-v2 contains 63 semantic-mutant configurations and 33 valid controls evaluated through 17,280 executions. The full suite detects every controlled mutant and flags no controls (exact 95% intervals: recall 0.943-1.00; specificity 0.894-1.00), whereas runtime/shape checks detect 9.5%. Matched PyTorch and JAX implementations yield identical decisions for five definitions. A public-patch pilot contributes five buggy/fixed micro-replay pairs: every buggy replay violates its prespecified contract and every fixed replay passes, although these reductions are not full historical environments and the exact interval is wide (0.478-1.00). Retrospective verification by two external engineers identifies nine unanimous inclusion candidates in a frozen 35-change pool; four remain unexecuted. A patient-grouped brain-tumor study proves that singleton softmax creates an identity gate with zero parameter gradient. Repairs restore mechanism but do not establish a clean Dice benefit on 35 held-out patients. GateCheck supports pre-training software-integrity checks; passing contracts does not establish model quality or universal defect detection.",
+      "authors": [
+        "Siddhant Agarwal"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.04394",
+      "published_date": "2026-12-12",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing",
+        "debugging",
+        "program analysis"
+      ],
+      "reason": "The paper primarily focuses on neural network components and their silent failures, but it includes aspects of testing and debugging, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T14:00:38.772331"
+    },
+    {
+      "id": 2555,
+      "title": "Anti-patterns in online recruitment and selection experienced by early-career software engineers",
+      "abstract": "Context The growing demand for Software Engineering (SE) professionals emphasizes the importance of effective online Recruitment and Selection (R&S) processes. However, these processes often pose particular challenges for novice software engineers, whose perspectives on problematic R&S practices remain largely underexplored. Objective This paper aims to identify and characterize recurring anti-patterns (APs) — that is, practices perceived by candidates as ineffective, counterproductive, or unfair — in online R&S processes, specifically from the viewpoint of early-career software engineers. Method Adopting an exploratory qualitative approach grounded in Applicant Attribution-Reaction Theory (AART), we conducted semi-structured online interviews with 22 novice software engineers in Brazil, whose combined experience spans over 470 online R&S processes. We analyzed their responses using Reflexive Thematic Analysis. Results Our analysis uncovered 10 central themes that shape candidate perceptions and led to the identification of 25 distinct APs. These span various aspects of the R&S journey, including job advertisements with generic or contradictory requirements, automated or absent feedback, unannounced changes to process format or schedule, assessments misaligned with job responsibilities or seniority, and concerns about fairness and transparency. Conclusion This study provides empirically grounded insights into the APs encountered by novice SE professionals during online R&S. By characterizing these detrimental practices, we offer actionable implications for organizations seeking to improve candidate experience and attract early-career talent more effectively.",
+      "authors": [
+        "Gabriel Vasconcelos",
+        "Allysson Allex Araújo",
+        "Marvin Wyrich",
+        "Marcos Kalinowski"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W7252716099",
+      "published_date": "2026-12-17",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Recruitment and Selection",
+        "Developer Productivity"
+      ],
+      "reason": "The paper primarily focuses on recruitment and selection processes from the perspective of early-career software engineers, which is adjacent to Software Engineering. It identifies anti-patterns in these processes, but the main contribution is not directly about building, testing, or maintaining software.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T11:29:21.464225"
+    },
+    {
+      "id": 2550,
+      "title": "A stealthy backdoor attack for deep code models",
+      "abstract": "Recent studies have shown that code models are susceptible to backdoor attacks. When injected with a backdoor, the victim code model can function normally on benign samples but may produce predetermined malicious outputs when triggers are activated. However, previous backdoor attacks on code models have used explicit triggers, and we aim to investigate the vulnerability of code models to stealthy backdoor attacks in this study. To this end, we propose a backdoor attack approach using Abstract Syntax Tree-based Triggers (ASTT) to obtain stealthiness. We evaluate ASTT on deep learning-based code models and three downstream tasks (i.e., code translation, code repair, and defect detection). With the clustering algorithm, we generated triggers based on abstract syntax trees. We find that the average attack success rate of our ASTT can reach 92.71%. Moreover, our ASTT is stealthy and can effectively bypass state-of-the-art defense approaches. Finally, we verify that the time overhead of our proposed ASTT is small and can meet the needs in real scenarios. Our finding demonstrates security weaknesses in code models under stealthy backdoor attacks.",
+      "authors": [
+        "Yubin Qu",
+        "Song Huang",
+        "Xiang Chen",
+        "Xiaolin Ju",
+        "Yongming Yao"
+      ],
+      "source": "openalex",
+      "url": "https://openalex.org/W4392056370",
+      "published_date": "2026-12-17",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "security",
+        "code quality"
+      ],
+      "reason": "The paper focuses on a security attack on code models, which is not the main focus of Software Engineering but is relevant to code quality and security.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T11:27:44.228185"
+    },
+    {
+      "id": 2391,
+      "title": "Dragstrip: Measuring GPU Optimization by Coding Agents as Pass Rates Approach Saturation",
+      "abstract": "A high pass rate can hide large differences in the speed of generated GPU programs. We introduce Dragstrip, a benchmark that asks coding agents to port 258 OpenMP C++ programs to CUDA. Its public grader checks outputs on hidden inputs and times each submission against a direct CUDA port on an NVIDIA H100. Timing covers the entire program, including host computation and data transfers. We evaluate fifteen model-agent configurations. Pass rate is the fraction of tasks an agent solves, and speedup coverage is the fraction on which it also exceeds a target speedup. Every task has a passing submission, but only 169 have one with a speedup above $10\\times$. The four configurations with the highest pass rates solve 95-97% of tasks, yet their tenfold coverage ranges from 29% to 59%. Astra 6.2 passes one fewer task than Sol 6.1 but exceeds $10\\times$ on 153 tasks, compared with 74 for Sol. Astra also achieves a higher speedup on 232 of the 246 tasks both solve. Even at nearly identical pass rates, the choice of agent can more than double the number of programs that meet a performance target.",
+      "authors": [
+        "Mingzhe Du",
+        "Anh Tuan Luu",
+        "Dong Huang",
+        "See-Kiong Ng"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.21036",
+      "published_date": "2026-12-13",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "code quality",
+        "performance testing"
+      ],
+      "reason": "The paper primarily focuses on evaluating the performance of coding agents in optimizing GPU programs, which is not a core Software Engineering topic. However, it involves aspects of code quality and performance testing, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T09:33:44.614074"
+    },
+    {
+      "id": 2388,
+      "title": "SORCERER: A Systematic Methodology For Deriving Contextual Legal Requirements",
+      "abstract": "As AI agents increasingly support users in everyday tasks with legal implications, such as tax filing and estate planning, there is a growing need to capture legal requirements that apply to users' specific circumstances. Existing work on legal requirements engineering has focused primarily on statutory law, such as the GDPR. Case law remains comparatively underexplored, in part because judicial decisions are difficult to operationalize as requirements. Yet case law is where general legal principles are applied to specific factual contexts, and it can therefore inform which requirements apply to a particular user and situation. To address this gap, we propose SORCERER, a systematic methodology for deriving contextual legal requirements from case law in common-law jurisdictions. SORCERER combines precedent-aware case selection, expert annotation grounded in case-briefing practice, and LLM-assisted extraction of legal issues, rules, and the material facts to which courts applied them. It produces expert-validated reference data and a larger, automatically extracted knowledge base. We instantiated SORCERER for Ontario estate-planning case law. In this instantiation, expert validation of extractions from 22 decisions yielded ground truth of 295 rules and 452 facts, and the refined extraction process built a knowledge base from 220 decisions. Used as the knowledge layer of a retrieval-augmented legal assistant, the extracted requirements led an LLM-as-a-judge to prefer the assistant's answers for legal accuracy over those of the same model without retrieval in 73.5% and 91.1% of decisive comparisons for questions about indexed decisions, and in 68.2% and 70.5% for questions about held-out decisions (Gemma 4 E4B and Claude Sonnet 4.6, respectively).",
+      "authors": [
+        "Sophia Jit",
+        "Nima Eshraghi",
+        "Wenxuan Liu",
+        "Mehul Soni",
+        "Hossam Amer",
+        "Takatoshi Lee",
+        "Xiaotong Xu",
+        "Lovedeep Gondara",
+        "Anna Su",
+        "Lina Marsso",
+        "Marsha Chechik"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.20907",
+      "published_date": "2026-12-13",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "requirements engineering"
+      ],
+      "reason": "The paper's main contribution is in the legal domain, but it involves requirements engineering, which is a Software Engineering topic.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T09:32:31.284481"
+    },
+    {
+      "id": 2417,
+      "title": "PACE-LM: Calibrating Confidence In Cloud Incident Diagnosis By LLM Agents",
+      "abstract": "Major cloud providers have employed advanced AI-based solutions like large language models to aid humans in identifying the root causes of cloud incidents. Despite the growing prevalence of AI-driven assistants in the root cause analysis process, their effectiveness in assisting on-call engineers is constrained by low accuracy due to the intrinsic difficulty of the task, a propensity for LLM-based approaches to hallucinate, and difficulties in distinguishing these well-disguised hallucinations. To address this challenge, we propose to perform confidence estimation for the predictions to help on-call engineers make decisions on whether to adopt the model prediction. Considering the black-box nature of many LLM-based root cause predictors, fine-tuning or temperature-scaling-based approaches are inapplicable. We therefore design an innovative confidence estimation framework based on prompting retrieval-augmented large language models (LLMs) that demand a minimal amount of information from the root cause predictor. This approach consists of two scoring phases: the LLM-based confidence estimator first evaluates its confidence in making judgments in the face of the current incident that reflects its ``grounded-ness\" level in reference data, then rates the root cause prediction based on historical references. An optimization step combines these two scores for a final confidence assignment. We show that our method is able to produce calibrated confidence estimates for predicted root causes, validate the usefulness of retrieved historical data and the prompting strategy as well as the generalizability across different root cause prediction models. Our study takes an important move towards reliably and effectively embedding LLMs into cloud incident management systems.",
+      "authors": [
+        "Dylan Zhang",
+        "Xuchao Zhang",
+        "Chetan Bansal",
+        "Pedro Las-Casas",
+        "Rodrigo Fonseca",
+        "Saravan Rajmohan"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2309.05833",
+      "published_date": "2026-12-14",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD"
+      ],
+      "reason": "The paper primarily focuses on calibrating confidence in cloud incident diagnosis using LLM agents, which is more aligned with machine learning and natural language processing. However, it mentions the use of these agents in a DevOps context, which is a minor Software Engineering topic.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T06:56:07.946367"
+    },
+    {
+      "id": 2411,
+      "title": "Auditing the Winner: An Upper Bound on What Critic Disagreement Adds Beyond the Selector on SWE-Agent Trajectories",
+      "abstract": "Coding agents often try a task several times, and a scoring model picks the attempt to keep. We checked those picks against the projects' real test suites on two SWE benchmarks: 35% and 45% of the committed trajectories were silent failures, where the agent said it was done, the scorer agreed, and the tests failed. The proposed safeguard is disagreement among a second panel of critics: when four independent reward models give the pick very different scores, flag it. We pre-registered this test and ran it on the trajectories the scorer actually committed, measured against the scorer's own score, with executed tests as truth. Disagreement on its own ranks failures at 0.508 and 0.565, about a coin flip. Added to the scorer's score, it changes detection by -0.076 on Verified and -0.022 on Multilingual under the registered estimator, and every interval includes zero. Pooled post hoc, the most generous upper bound on the gain is +0.12 AUROC, and +0.25 on Verified alone. That is above the +0.05 we had declared worth acting on, so this is a failure to find a gain, not proof of none. A single strong judge's own score, added after the fact, raises detection by +0.17 AUROC pooled. Adding disagreement to that judge lowers it. The critics' judgments carry information; their disagreement does not.",
+      "authors": [
+        "Joseph Morante"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.22849",
+      "published_date": "2026-12-14",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on evaluating the effectiveness of critic disagreement in selecting software agent trajectories, which is more aligned with machine learning and AI techniques rather than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T06:55:27.166901"
+    },
+    {
+      "id": 2395,
+      "title": "Beyond the Verdict: Strengthening LLM Code Judges with Specification-Driven Evidence",
+      "abstract": "Reference-free large language model (LLM) judges assess code correctness without execution, test suites, or reference implementations. However, their reliance on interpreting candidate programs makes them susceptible to overlooking subtle functional defects. Inspired by perceptual decision-making and top-down program comprehension, we propose the TopDown method (TDM), a training-free approach that strengthens existing LLM code judges through specification-driven evidence. TDM separates expected program behavior from simulated execution: specification-only agents predict expected outputs for concrete inputs, while code-tracing agents infer the corresponding program outputs without execution. Discrepancies trigger bidirectional feedback, allowing both sides to reassess their outputs without access to the opposing answer. Persistent discrepancies are weighted according to their estimated reliability and incorporated into the judge's original verdict. Preliminary experiments on HumanEvalPack across six programming languages and MBPP+, using two open-weight LLM families, demonstrate improvements in Kendall's $τ$ of 12-19% and 10-23%, respectively, over standalone judging, with statistically significant ranking improvements in 11 of 12 comparisons against standalone judging, self-consistency, and multi-agent judging. Compared with MCTS-Judge, TDM achieves higher pairwise accuracy across all four model-benchmark configurations while consuming approximately one-sixth of its generated tokens. TDM also significantly improves Matthews correlation coefficient for Qwen-7B, with no statistically significant differences for Llama-8B. These findings highlight the potential of feedback-driven evidence refinement for improving execution-free code correctness evaluation. Our replication package is publicly available.",
+      "authors": [
+        "Salma Roshdy Aly",
+        "Hussein Assaf",
+        "Ziad Kobt"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.21269",
+      "published_date": "2026-12-14",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Program Analysis",
+        "Code Quality"
+      ],
+      "reason": "The paper primarily focuses on improving the evaluation of code correctness using LLMs, which is a machine learning task. However, it does touch on program comprehension and code quality, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T04:30:20.465725"
+    },
+    {
+      "id": 2362,
+      "title": "Screenshots Are Not State: Transactional Verification and Compilation for GUI Agents",
+      "abstract": "GUI agents fail silently when deciding state is in flight off screen (Regime III), as after a lost save response. Extending LIMBO, we show that without idempotency keys, the Bayes-optimal observation-only policy retries an empty read-back only when posterior late-commit probability falls below a cost threshold, and escalates when the delay law is unknown. AdaptiveCommitJIT learns this rule online with anytime duplicate safety, $\\tilde{O}(\\sqrt{T})$ regret, and a duplicate bound under arbitrary shift; over 4.5M simulated episodes, excess cost over the oracle falls from 0.479 (static) to 0.148. CommitJIT adds a fenced work lease and bounded settle-and-reconcile; TLC2 verifies TLA+ safety and liveness, and 96/96 real traces conform. In a held-constant six-arm Docker ablation (4 live apps, N=32, scripted), static CommitJIT gets 23/32 verified commits and 0/32 duplicates against 8/32 and 8/32 for never-retry read-back-and-escalate (exact McNemar p=6.10e-5, p=0.0078). With LLM agents, lost-response duplicates fall from 8/32 to 0/32 (p=0.0078); under mixed lost/late writes, Claude Sonnet and gpt-6.2-sol lift pooled verified commits from 8/32 to 15/32 (p=0.0156). In Regime I (on-screen state), frontier models reading page text already avoid duplicates.",
+      "authors": [
+        "Richard Abrich"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2611.39728",
+      "published_date": "2026-12-14",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing and debugging",
+        "program analysis",
+        "developer productivity and teams"
+      ],
+      "reason": "The paper primarily focuses on machine learning models and their application to GUI agents, with software engineering aspects related to testing and debugging, program analysis, and developer productivity.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T04:30:00.630462"
+    },
+    {
+      "id": 2353,
+      "title": "COMPAS: Difficulty-Aware Joint Search for Optimizing Code Generation",
+      "abstract": "Code generation systems make each LLM call with a model, a prompt, and decoding settings. However, existing optimization methods usually tune only part of these choices or use one fixed configuration for all tasks: global optimizers search one configuration for all tasks, routers choose only a model, and prompt optimizers keep the model and decoding settings fixed. This leaves their joint, group-specific interactions unclear. We therefore examine how these choices interact and observe that prompts and decoding settings interact, tuning effects vary by model, and the best configuration varies by task difficulty. Guided by these observations, we introduce COMPAS (Code-generation Optimization over Models, Prompts, And Decoding Settings), a difficulty-aware method that learns group-specific quality-cost fronts through low-cost model selection and joint prompt-decoding search, then routes each test task to its matching front online without further search. On LiveCodeBench, COMPAS improves pass@1 from 45.9% for the best baseline to 52.8% while reducing total cost from $36.57 to $4.92. This quality gain also transfers to repository-level code generation on SWE-bench Verified- mini, where COMPAS resolves 76.0% of tasks versus 70.0% for the best baseline. Code and the reproducibility artifact are available at https://github.com/gjz78910/COMPAS.",
+      "authors": [
+        "Jingzhi Gong",
+        "Jie M. Zhang",
+        "Gunel Jahangirova",
+        "Dong Huang",
+        "Mohammad Reza Mousavi",
+        "Mark Harman"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2608.04336",
+      "published_date": "2026-12-14",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper's main contribution is about optimizing code generation using LLMs, which is not directly about software engineering practices but uses software as a tool to study the optimization of code generation.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T02:25:47.310772"
+    },
+    {
+      "id": 2490,
+      "title": "Decoupling the Unix Dynamic Linker from the C Library",
+      "abstract": "The loader, or dynamic linker, builds a process's memory image before the program runs. Its work includes mapping shared libraries into memory, resolving symbols and applying relocations. On Unix-like systems, the loader is tightly coupled with the C library. A program that uses a loader of its own must therefore also bring its own libc in place of the system's, which is too great a maintenance burden for most developers. This holds back innovation in the loader.   This paper shows that the loader and libc can be separated. We define a small public interface between them. In it, the loader owns loading, linking and thread-local storage, and libc owns everything else. We reorganize glibc, musl and FreeBSD's libc around the interface without changing their ABIs and validate them with their own test suites. To demonstrate what the separation enables, we write a loader from scratch that works with all three C libraries. We add three features to it, such as performing a whole-program analysis at load time to strengthen control-flow protection. Each needs only a small change to the loader and none to libc. With this separation, loader ideas that required changing libc for everyone can now be explored by anyone in their own programs.",
+      "authors": [
+        "Rui Ueyama",
+        "Takahiro Shinagawa"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.23815",
+      "published_date": "2026-12-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "DevOps and CI/CD"
+      ],
+      "reason": "The paper primarily focuses on the technical aspects of decoupling the Unix Dynamic Linker from the C Library, which is more aligned with operating systems and low-level system programming rather than core Software Engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T02:21:42.881033"
+    },
+    {
+      "id": 2450,
+      "title": "Beyond Stateless Composition: Disentangling Interface Compliance and Stateful Transfer in Cyclic Control Code Generation",
+      "abstract": "Programmable logic controllers execute deterministic 10 ms scan loops in which persistent state latches carry physical interlocks, retry counters, and safety lockouts across cycles. Evaluating 29 model, post-training, and serving configurations over 1,150 Structured Text tasks and 743,687 native scan cycles uncovers two measurement illusions in executable code benchmarks. First, rigid entry-symbol matching masks intact stateful logic behind zero-score compile failures: binding the harness caller to the declared block symbol lifts GLM-5.3-FP8 from 47.3% to 97.3% and Kimi-K2.7-Code from 0.7% to 74.0% on stateful fault recovery at zero code edits. Second, matched full-parameter 7B post-training via execution-reward policy optimization and privileged-reference self-distillation exposes a stark compositional mirage: PLC-RL surges from 66.8% to 91.0% across 1,000 tasks composing 55 unseen primitive pairs, yet stalls at 2.8% on 150 stateful recovery tasks due to cross-scan latch resets and premature lockout exits. Naive task-count pooling still ranks PLC-RL at 79.5% above Qwen3.8-27B at 77.5%, obscuring an 82.6% versus 2.8% stateful gap.",
+      "authors": [
+        "Wei Zhang",
+        "Jian Yang",
+        "Mu Li",
+        "Yuanbo Wang",
+        "Aishan Liu",
+        "Xianglong Liu",
+        "Libo Qin",
+        "Yihang Lou",
+        "Yan Bai"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.24976",
+      "published_date": "2026-12-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Program Analysis",
+        "Testing",
+        "Code Quality"
+      ],
+      "reason": "The paper primarily focuses on evaluating language models on cyclic control code generation, which is not a core Software Engineering topic. However, it involves aspects of program analysis, testing, and code quality, making it adjacent to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T00:24:23.704296"
+    },
+    {
+      "id": 2449,
+      "title": "Some Rude Prompts Beat Polite Ones After Retries in Multilingual Code Generation and Repair",
+      "abstract": "We test how prompt tone affects code generation and repair on 250 Mostly Basic Python Problems (MBPP). MBPP-SA-Tone gives each task eight phrasings in Bengali, Hindi, Nepali and Urdu. Five models see one example and have up to ten attempts to pass the full test suite. By attempt ten, polite requests led blunt or hostile requests by 1.14 percentage points on average. The politest request led the rudest by 5.8 points for Qwen3 in Urdu. The rudest finished ahead in four of five Hindi comparisons. Hindi GLM-4.6 tied on the first attempt and finished at 94.8% with the rudest request and 90.4% with the politest. Retries also narrowed some gaps. Mistral Nemotron's 6.4-point first-attempt advantage for the politest request in Nepali fell to 4.0 points.",
+      "authors": [
+        "Saman Sarker Joy",
+        "Cleo Sarker"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.24854",
+      "published_date": "2026-12-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "AI or LLM techniques whose purpose is to help build software"
+      ],
+      "reason": "The paper primarily focuses on the impact of politeness levels in prompts on the performance of language models in coding tasks, which is more aligned with natural language processing and AI rather than core software engineering practices.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T00:24:02.627404"
+    },
+    {
+      "id": 2445,
+      "title": "Creators, Turtles and Puppeteers: Three Axes of Runtime Reflection for Simpler, Safer Computing",
+      "abstract": "Orthogonal persistence, migration of running processes across machines and processor architectures, live reoptimization, dynamic software upgrades and security based on fine-grained capabilities---these features have each been separately achieved before through heroic engineering. I argue that a reflective architecture can automatically provide all these features together to every program, thereby significantly simplifying software development. To describe this architecture, I distinguish three well-defined axes of reflection often conflated under the prefix \"meta\": evaluation stages (ante/post: what prepares a computation), implementation layers (hypo/hyper: what implements it), and control planes (back/front: who controls it). I introduce a general concept of migration, wherein a back-computation changes its front-computation's hypo-computation while preserving observable behavior. Not only can back-computations and migration provide the features listed above, but they can also enable a much safer division of authority between components than libraries do, improve performance and flexibility compared to service-oriented architecture, and empower users to adapt and control their own computations in ways unforeseen by the original programmers. I outline formal concepts of observability and faithful implementation on which the system's soundness rests, and explain why AI-generated code checked with formal methods makes such systems newly affordable, and newly necessary. Finally, I propose Bagatelle, a deliberately minimal prototype, to answer the question: can a computation be interrupted at an arbitrary point under one implementation and resumed under a very different one, with mechanically checked guarantees? Join me in building it to find out.",
+      "authors": [
+        "François-René Rideau"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.24412",
+      "published_date": "2026-12-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "software architecture",
+        "security",
+        "formal methods"
+      ],
+      "reason": "The paper primarily discusses a reflective architecture for computing, which is more aligned with general computer science topics like formal methods and security. However, it mentions software architecture and security in the context of software development, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-18T00:22:42.221111"
+    },
+    {
+      "id": 2425,
+      "title": "When Evaluators of AI Agents Disagree: An Empirical Study of Native Scoring, LLM Judges, and Commit-Boundary Checks on tau2-bench",
+      "abstract": "Agentic workflows, in which a large language model (LLM) calls tools to read and write data, are evaluated in two ways. Benchmarks compare the final state against a gold answer. Deployed services usually have none, so teams often use an LLM judge that reads the transcript. This paper measures whether the two are interchangeable.   We ran 2,160 episodes in tau2-bench's airline and retail domains and recorded every database write. We scored each episode four ways: native scoring against gold state, an LLM judge, that judge given the policy document, and the boundary evaluator, a minimal rule-based check of whether a write was expected against whether one occurred in the trace. Two annotators independently labeled 120 episodes for task correctness, policy compliance, and commitment correctness.   The judge repeated its verdict 98.1% of the time but agreed with native scoring on 56.2%. Of 13 labeled episodes that the boundary evaluator flagged for an unexpected write, annotators judged the commitment wrong in 11. Across policy and input-length settings, the gpt-4.1-mini judge passed 10 or 11 of these; gpt-5.6 Sol, without the policy, passed 6. No judge matched the human task and commitment labels significantly better than the boundary evaluator. Without gates, 11.1% of episodes contained an unexpected write. Verification, correction, and safe-termination gates did not reduce this rate significantly. Separately, the traces show that the gates' evidence digest dropped order status and customer authentication, so valid requests were rejected. The choice of evaluator decides the conclusion. Traces, code, prompts, and labels are released.",
+      "authors": [
+        "Sungbin Im"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2611.14581",
+      "published_date": "2026-12-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing and debugging",
+        "empirical studies of development practice"
+      ],
+      "reason": "The paper primarily focuses on evaluating AI agents and LLM judges, but it includes a minor Software Engineering aspect by using software-testing concepts like test oracles.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T22:23:29.447914"
+    },
+    {
+      "id": 2422,
+      "title": "How Powerful are LLMs in Generating Formal Program Specifications?",
+      "abstract": "Formal verification provides strong guarantees of software correctness, but its adoption is limited by the high cost of writing precise formal specifications. While recent large language models (LLMs) have shown strong capabilities in theorem proving and verified code generation, their true ability to generate program specifications remains unclear. Existing evaluations require either verifying implementation conformance or proving semantic equivalence between specifications, both of which are formidably difficult and may conflate proof difficulty with specification quality. To address this problem, we introduce Coins, a Rocq based evaluation framework that assesses specification quality by instantiating specifications under evaluation on trusted test cases and generating concrete proof obligations. This design aligns with the asymmetric nature of formal reasoning, where successful proofs provide reliable evidence while proof failures are inherently ambiguous. Using Coins, we conduct a large scale study on HumanEval with a curated set of human written Rocq specifications. Our results show that specification generation remains a formidable challenge, and that verification complexity can obscure genuine differences in specification quality. Overall, we find that accurate specification evaluation, rather than model scaling alone, is central to understanding the power of LLMs for specification synthesis, and that test case based formal reasoning offers a more faithful and discriminative measure of progress.",
+      "authors": [
+        "Fanpeng Yang",
+        "Xing Li",
+        "Shuling Wang",
+        "Jie An",
+        "Zeyu Sun",
+        "Shenghua Feng",
+        "Wenhan Wang",
+        "Weiyi Wang",
+        "Naijun Zhan",
+        "Fanjiang Xu"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2608.13077",
+      "published_date": "2026-12-15",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "formal verification",
+        "specification generation"
+      ],
+      "reason": "The paper primarily focuses on the capabilities of LLMs in generating formal program specifications, which is a neighboring field to Software Engineering. The main contribution is the evaluation framework and the study of LLM capabilities, not the engineering practice itself.",
+      "confidence": 0.9,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T22:22:35.864415"
+    },
+    {
+      "id": 2548,
+      "title": "ACES: Specializing Query Engines with AI Agents under Assumption Contracts",
+      "abstract": "LLM coding agents have made it practical to generate fast workload-specialized query engines without high-cost manual engineering. Yet existing approaches leave assumptions implicit and blindly trust the agent to decide them, leading to over-specialization that risks correctness and under-specialization that misses optimizations. We introduce ACES, the first agent system to address this problem through an assumptions as specification paradigm that states user-permitted assumptions explicitly as part of a specialization contract. To support this paradigm, we design an abstract relational assumption model that expresses data properties as machine-checkable predicates, enabling ACES to combine refinement-based verification and witness-guided optimization to prevent over-specialization and mitigate under-specialization. On TPC-H across five frontier LLMs, ACES generates engines that correctly exploit 67.9%-85.8% of assumptions versus at most 26.8% for prior approaches, with 2.1x-5.9x geometric mean speedups over them and up to 23.9x over DuckDB.",
+      "authors": [
+        "Chenyang Zhang",
+        "Baotong Lu",
+        "Ruize Tang",
+        "Tianzheng Wang",
+        "Chen Xu",
+        "Qi Chen",
+        "Jing Liu"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26905",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "Testing and Debugging",
+        "Code Quality"
+      ],
+      "reason": "The paper primarily focuses on optimizing query engines using AI agents and assumption contracts, which is more aligned with database optimization and AI techniques. However, it does touch on testing and debugging aspects, which are relevant to Software Engineering.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T22:21:00.741888"
+    },
+    {
+      "id": 2546,
+      "title": "Triptych: Benchmarking LLM Agents on RTL Bugs with Linked Root Causes, Assertions, and Stimuli",
+      "abstract": "Deploying LLM agents for RTL debugging and verification requires diagnosing which reasoning steps succeed and which fail. However, existing benchmarks typically evaluate a single end-to-end outcome per bug, such as patch pass rate, obscuring whether failures stem from fault localization, invariant specification, or test generation. We introduce Triptych, a repository-level benchmark that annotates each of 130 RTL bugs with three linked references, namely its root-cause statements, a violation-detecting assertion, and positive/negative stimuli. The three references validate one another in co-simulation, and each of them scores a separate task on the bug. In these tasks, the agent must localize the bug, write an assertion that detects it, and generate a stimulus that triggers it. In addition, design-comprehension probes on the six processor and SoC designs that contain the bugs show how well agents comprehend the RTL. In total, Triptych comprises 1,300 task instances over 122,888 lines of RTL. Seven LLM agents with repository-navigation tools localize the buggy module with 83.0% F1 on average but the buggy statements with 54.0%. They reach 61.4% on assertion generation and 46.5% on stimulus generation. Per-bug scores of the three tasks correlate weakly, with mean Spearman coefficients between 0.11 and 0.21. Therefore, for each bug, the score of one task is a weak proxy for the others, and Triptych reports all three.",
+      "authors": [
+        "Yinshuai Li",
+        "Jinyan Xu",
+        "Liangwei Qiu",
+        "Wei Peng",
+        "Yinqian Zhang"
+      ],
+      "source": "arxiv",
+      "url": "https://arxiv.org/abs/2612.26821",
+      "published_date": "2026-12-16",
+      "relevance_class": "se_adjacent",
+      "se_extent": "minor",
+      "se_topics": [
+        "testing and debugging",
+        "program analysis"
+      ],
+      "reason": "The paper primarily focuses on benchmarking LLM agents for RTL debugging and verification, which is adjacent to software engineering but not its main focus.",
+      "confidence": 0.8,
+      "model": "mistral-small:latest",
+      "decided_at": "2026-12-17T22:20:24.780641"
+    },
     {
       "id": 2542,
       "title": "SciProgramBench: Can Coding Agents Rebuild Scientific Software from Scratch?",
