@@ -286,8 +286,10 @@ def run_pipeline(limit: int | None = None, fetch: bool = True) -> int:
             # Not recorded in stage_runs: Stage health keeps showing the last
             # real deploy, which is what tells an operator how fresh the site is.
             logger.info(
-                "Website published less than %g hours ago; not publishing this cycle",
+                "Not publishing the website this cycle: the last deploy was less "
+                "than %g hours ago, or the last attempt failed less than %g hours ago",
                 settings.publish_min_interval_hours,
+                min(_PUBLISH_RETRY_HOURS, settings.publish_min_interval_hours),
             )
         else:
             # Skipped, not failed, until Netlify is configured on this machine.
